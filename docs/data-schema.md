@@ -208,7 +208,7 @@
 | Field         | Type           | Notes |
 | ------------- | -------------- | ------------------------------------------------------------- |
 | id            | string         | Primary key                                                   |
-| user_id       | string \| null | Optional owner of the record                                   |
+| user_id       | string \| null | Owner, taken from the caller's access token by `healthkit-ingest` |
 | device        | string \| null | Device name from the mobile app                                |
 | recorded_at   | string         | Timestamp of the HealthKit sample                              |
 | steps         | string \| null | Latest step count value                                        |
