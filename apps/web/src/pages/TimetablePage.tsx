@@ -7,7 +7,10 @@ import { RatingSelector } from '../components/RatingSelector'
 import { Button } from '../components/ui/Button'
 import { StatusMessageNotification } from '../components/ui/StatusMessageNotification'
 import { DesktopOnly } from '../components/visibility/DeviceVisibility'
-import { TIMETABLE_ATTENDANCE_KEY } from '../constants/storageKeys'
+import {
+  TIMETABLE_ATTENDANCE_KEY,
+  TIMETABLE_CLUB_KEY,
+} from '../constants/storageKeys'
 import { appTokens } from '../constants/tokens'
 import {
   createAttendanceFormState,
@@ -19,6 +22,12 @@ import {
   writeTimetableAttendanceState,
 } from '../features/timetable/domain/timetableAttendanceStorage'
 import { timetableCache } from '../features/timetable/domain/timetableCache'
+import {
+  isValidTimetableClubId,
+  readStoredTimetableClubId,
+  resolveInitialTimetableClubId,
+  writeStoredTimetableClubId,
+} from '../features/timetable/domain/timetableClubStorage'
 import {
   formatTimetableAvailability,
   formatTimetableDateLabel,
@@ -55,8 +64,11 @@ export function TimetablePage() {
   const [attendanceForm, setAttendanceForm] = useState<AttendanceFormState>(
     () => createAttendanceFormState(),
   )
-  const [selectedClubId, setSelectedClubId] = useState(
-    () => user?.gymName?.trim() ?? '',
+  const [selectedClubId, setSelectedClubId] = useState(() =>
+    resolveInitialTimetableClubId(
+      user?.gymName,
+      readStoredTimetableClubId(window.localStorage, TIMETABLE_CLUB_KEY),
+    ),
   )
   const [isChangingClub, setIsChangingClub] = useState(false)
   const [clubChangeMessage, setClubChangeMessage] = useState<string | null>(
@@ -124,16 +136,14 @@ export function TimetablePage() {
     [effectiveGymBrand, activeGymName],
   )
 
+  // Follow the profile's club when it loads or changes. This must not depend on
+  // selectedClubId, or picking a new club would be reset straight away.
+  const profileClubId = user?.gymName?.trim() ?? ''
   useEffect(() => {
-    if (user?.gymName?.trim()) {
-      setSelectedClubId(user.gymName.trim())
-      return
+    if (profileClubId) {
+      setSelectedClubId(profileClubId)
     }
-
-    if (!isLoggedIn && !selectedClubId) {
-      setSelectedClubId('')
-    }
-  }, [isLoggedIn, user?.gymName, selectedClubId])
+  }, [profileClubId])
 
   useEffect(() => {
     // Prefill handling from query params (e.g. ?prefill=class)
@@ -285,36 +295,40 @@ export function TimetablePage() {
     setErrorMessage(null)
   }
 
-  const handleClubChange = async () => {
-    const nextClubId = selectedClubId.trim()
+  /** Shows the chosen club's timetable and remembers the choice. */
+  const handleClubChange = async (value: string) => {
+    const nextClubId = value.trim()
 
     if (!nextClubId) {
       setClubChangeMessage('Choose a Virgin Active club to continue.')
       return
     }
 
-    if (!/^\d+$/.test(nextClubId)) {
+    if (!isValidTimetableClubId(nextClubId)) {
       setClubChangeMessage('Choose a valid Virgin Active club.')
       return
     }
 
-    setIsChangingClub(true)
+    setSelectedClubId(nextClubId)
     setClubChangeMessage(null)
+    setErrorMessage(null)
+    setActiveDayKey('all')
+    setActiveInstructor('all')
+    setActiveClassName('all')
+
+    if (!isLoggedIn) {
+      writeStoredTimetableClubId(
+        window.localStorage,
+        TIMETABLE_CLUB_KEY,
+        nextClubId,
+      )
+      return
+    }
+
+    setIsChangingClub(true)
 
     try {
-      if (isLoggedIn) {
-        await updateGymName(nextClubId, rawGymBrand || 'Virgin')
-      }
-      timetableCache.delete(nextClubId)
-      if (clubId) {
-        timetableCache.delete(clubId)
-      }
-      setRefreshVersion((current) => current + 1)
-      setLastRefreshedAt(new Date().toLocaleString())
-      setErrorMessage(null)
-      setActiveDayKey('all')
-      setActiveInstructor('all')
-      setActiveClassName('all')
+      await updateGymName(nextClubId, rawGymBrand || 'Virgin')
     } catch (error: unknown) {
       reportUiError('Timetable club change failed', error, {
         nextClubId,
@@ -414,25 +428,20 @@ export function TimetablePage() {
             {clubSelectionViewModel.helperText}
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="min-w-60">
-            <GymClubSelector
-              value={selectedClubId}
-              onChange={setSelectedClubId}
-              placeholder="Select a club"
-            />
-          </div>
-          <Button
-            tone="blue"
-            onClick={handleClubChange}
+        <div className="min-w-60">
+          <GymClubSelector
+            value={selectedClubId}
+            onChange={(nextClubId) => void handleClubChange(nextClubId)}
+            placeholder="Select a club"
             disabled={isChangingClub}
-            className="shrink-0"
-          >
-            {isChangingClub ? 'Saving…' : 'Use this club'}
-          </Button>
+          />
         </div>
       </div>
-      {clubChangeMessage ? (
+      {isChangingClub ? (
+        <p role="status" className="mt-3 text-sm text-slate-600">
+          Saving your club…
+        </p>
+      ) : clubChangeMessage ? (
         <p className="mt-3 text-sm text-slate-600">{clubChangeMessage}</p>
       ) : null}
     </div>
