@@ -71,8 +71,7 @@ The Xcode project also includes build phases that run SwiftFormat in lint mode a
 }
 ```
 
-- Your Supabase Edge Function should accept this payload and write it to your database or downstream service.
-- If your function expects a different field shape or auth scheme, I can adjust it to match.
+- The `healthkit-ingest` Edge Function requires `Authorization: Bearer <signed-in user's access token>` and stores the row for that user. It ignores any `user_id` in the body and returns 401 without a valid token.
 
 ## WebView support
 

@@ -174,15 +174,29 @@ async function handleGetAuthUser(
 async function handleListAuthUsers(
   adminClient: ReturnType<typeof createAdminClient>,
 ) {
-  const { data, error } = await adminClient.auth.admin.listUsers()
+  // listUsers returns one page (50 users by default), so read every page
+  const perPage = 1000
+  const users: SupabaseAuthUser[] = []
 
-  if (error) {
-    return jsonResponse({ error: 'Could not list auth users.' }, 400)
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await adminClient.auth.admin.listUsers({
+      page,
+      perPage,
+    })
+
+    if (error) {
+      return jsonResponse({ error: 'Could not list auth users.' }, 400)
+    }
+
+    const pageUsers = data.users ?? []
+    users.push(...pageUsers.map(mapAuthUser))
+
+    if (pageUsers.length < perPage) {
+      break
+    }
   }
 
-  return jsonResponse({
-    users: (data.users ?? []).map(mapAuthUser),
-  })
+  return jsonResponse({ users })
 }
 
 export default {
@@ -212,6 +226,10 @@ export default {
           return jsonResponse({ error: 'Unsupported action' }, 400)
       }
     } catch (error) {
+      console.error(
+        'Error in admin-user-management:',
+        error instanceof Error ? error.message : error,
+      )
       return jsonResponse(
         { error: 'Internal server error' },
         500,

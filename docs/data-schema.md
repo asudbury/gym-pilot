@@ -208,7 +208,7 @@
 | Field         | Type           | Notes |
 | ------------- | -------------- | ------------------------------------------------------------- |
 | id            | string         | Primary key                                                   |
-| user_id       | string \| null | Optional owner of the record                                   |
+| user_id       | string         | Owner, taken from the caller's access token by `healthkit-ingest` |
 | device        | string \| null | Device name from the mobile app                                |
 | recorded_at   | string         | Timestamp of the HealthKit sample                              |
 | steps         | string \| null | Latest step count value                                        |
@@ -258,6 +258,8 @@
 | role       | admin \| trainer \| client \| guest | Assigned role          |
 | created_at | string                              | Creation timestamp     |
 | updated_at | string                              | Last update timestamp  |
+
+Row-level security: users can read their own roles and admins can read all roles. Only admins can insert, update or delete roles, so a user cannot grant themselves a role.
 
 ### User session — user_workout
 

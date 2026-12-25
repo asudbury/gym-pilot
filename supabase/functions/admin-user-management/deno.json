@@ -1,7 +1,8 @@
 {
   "imports": {
-    "hono": "https://deno.land/x/hono@v4.3.11/mod.ts",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@^2",
+    "@supabase/functions-js": "jsr:@supabase/functions-js@^2",
+    "@supabase/server": "npm:@supabase/server@^1",
     "@shared": "../_shared/supabaseClient.ts"
   }
 }
