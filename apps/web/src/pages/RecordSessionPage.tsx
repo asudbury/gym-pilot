@@ -1,7 +1,6 @@
 import {
   logger,
-  saveWorkoutItemsForSession,
-  updateUserSession,
+  saveSessionOrQueue,
   usePlan,
   type UserSessionWorkoutItem,
 } from '@gym-pilot/shared'
@@ -10,6 +9,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { PageCard } from '../components/PageCard'
 import { RatingSelector } from '../components/RatingSelector'
+import { RestTimer } from '../components/RestTimer'
 import { SessionWorkoutEditor } from '../components/SessionWorkoutEditor'
 import { Heading1, UpperCaseParagraph } from '../components/Typography'
 import { Button } from '../components/ui/Button'
@@ -31,15 +31,6 @@ import {
   type SessionType,
 } from '../features/session-record/domain/sessionConstruction'
 
-export function resolvePersistedSessionId(
-  savedSession: { id?: string | null } | null | undefined,
-  fallbackId: string,
-): string {
-  return savedSession?.id && typeof savedSession.id === 'string'
-    ? savedSession.id
-    : fallbackId
-}
-
 export function RecordSessionPage() {
   const { user } = useAuth()
   const { users } = usePlan()
@@ -49,7 +40,10 @@ export function RecordSessionPage() {
     candidate.roles.includes('trainer'),
   )
 
-  const trainer = trainers.find((trainer) => trainer.id === user?.id)
+  // The user list needs a connection, so fall back to the signed-in user.
+  const trainer =
+    trainers.find((trainer) => trainer.id === user?.id) ??
+    (user?.roles?.includes('trainer') ? user : undefined)
 
   const initialSessionType = resolveInitialSessionType(searchParams.get('type'))
 
@@ -91,6 +85,7 @@ export function RecordSessionPage() {
         sessionId: userSessionId,
         userId: user.id,
         sessionType,
+        name,
         startAt,
         duration,
         notes,
@@ -100,29 +95,7 @@ export function RecordSessionPage() {
         trainerName: trainer?.name ?? null,
       })
 
-      const { data: savedSession, error } = await updateUserSession(userSession)
-      if (error) {
-        throw error
-      }
-
-      const persistedSessionId = resolvePersistedSessionId(
-        savedSession,
-        userSessionId,
-      )
-
-      if (persistedSessionId && workoutItems.length > 0) {
-        const workoutSaveResult = await saveWorkoutItemsForSession(
-          persistedSessionId,
-          workoutItems,
-          user!.id,
-        )
-
-        if (!workoutSaveResult.success) {
-          throw (
-            workoutSaveResult.error ?? new Error('Could not save workout items')
-          )
-        }
-      }
+      await saveSessionOrQueue(userSession, workoutItems, user.id)
 
       navigate(-1)
     } catch (err: unknown) {
@@ -271,7 +244,9 @@ export function RecordSessionPage() {
                 </Button>
               </div>
 
-              <div className="mt-2">
+              <RestTimer className="mt-3" />
+
+              <div className="mt-3">
                 <SessionWorkoutEditor
                   items={workoutItems}
                   onChange={setWorkoutItems}

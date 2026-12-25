@@ -1,5 +1,6 @@
 import {
   getSupabaseClient,
+  isNetworkError,
   loadSupabaseProfileAccessState,
   loadSupabaseProfileSnapshot,
   logger,
@@ -17,6 +18,9 @@ import type { AuthUser } from '../domain/authTypes'
 /**
  * Resolves the authenticated Supabase user into the app's auth user shape,
  * including profile-derived metadata and role access state.
+ *
+ * Throws when Supabase cannot be reached, so that callers can tell a dropped
+ * connection apart from a session that has really ended.
  */
 export async function resolveSupabaseAuthUser(
   users: User[] = [],
@@ -35,6 +39,9 @@ export async function resolveSupabaseAuthUser(
 
     if (error) {
       logger.warn('[Auth] Could not read Supabase session', error)
+      if (isNetworkError(error)) {
+        throw error
+      }
       return null
     }
 
@@ -110,6 +117,9 @@ export async function resolveSupabaseAuthUser(
     }
   } catch (error) {
     logger.warn('[Auth] Supabase session lookup failed', error)
+    if (isNetworkError(error)) {
+      throw error
+    }
     return null
   }
 }

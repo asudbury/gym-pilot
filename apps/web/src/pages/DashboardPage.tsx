@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { PageCard } from '../components/PageCard'
 import SessionActions from '../components/SessionActions'
+import { WorkoutStreakCard } from '../components/dashboard/WorkoutStreakCard'
 import { DecorativeIcon } from '../components/ui/DecorativeIcon'
 import WorkoutCalendar from '../components/WorkoutCalendar'
 import { resolveDashboardViewModel } from '../features/dashboard/domain/dashboardLayout'
@@ -51,12 +52,16 @@ export function DashboardPage() {
 
         <div className="mt-4">
           <PageCard as="section" className="w-full">
+            {user ? (
+              <WorkoutStreakCard userId={user.id} importedWorkouts={workouts} />
+            ) : null}
             {(() => {
               const sessionActionsProps = {
                 showViewSessionsButton: true,
                 showClassSessionAction: canShowTimetable,
                 showPTSessionAction: canShowPTSession,
                 showViewWorkoutsTemplateButton: true,
+                showPersonalBestsButton: true,
               }
               return (
                 <>

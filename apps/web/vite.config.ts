@@ -81,6 +81,22 @@ export default defineConfig(({ command, mode }) => {
 
           runtimeCaching: [
             {
+              // Keep recently viewed exercise media available offline
+              urlPattern: ({ sameOrigin, url }) =>
+                sameOrigin && /\/(images|videos)\//.test(url.pathname),
+
+              handler: 'CacheFirst',
+
+              options: {
+                cacheName: 'exercise-media',
+                expiration: {
+                  maxEntries: 300,
+                  purgeOnQuotaError: true,
+                },
+              },
+            },
+
+            {
               urlPattern: ({ request }) => request.mode === 'navigate',
 
               handler: 'NetworkFirst',

@@ -4,6 +4,7 @@ import ActionButton from './ui/ActionButton'
 type SessionActionsProps = {
   showViewSessionsButton?: boolean
   showViewWorkoutsTemplateButton?: boolean
+  showPersonalBestsButton?: boolean
   showActions?: boolean
   showClassSessionAction?: boolean
   showPTSessionAction?: boolean
@@ -13,6 +14,7 @@ type SessionActionsProps = {
 function SessionActions({
   showViewSessionsButton = true,
   showViewWorkoutsTemplateButton = true,
+  showPersonalBestsButton = false,
   showActions = true,
   showClassSessionAction = true,
   showPTSessionAction = true,
@@ -45,6 +47,16 @@ function SessionActions({
           mobileLabel="View sessions"
           tone="default"
           to="/sessions"
+        />
+      ) : null}
+
+      {showPersonalBestsButton ? (
+        <ActionButton
+          icon="chart"
+          label="Personal bests"
+          mobileLabel="Personal bests"
+          tone="default"
+          to="/personal-bests"
         />
       ) : null}
 

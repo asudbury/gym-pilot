@@ -1,5 +1,6 @@
 import {
   getSupabaseClient,
+  isOffline,
   logger,
   recordSupabaseUserActivity,
   signInWithPassword,
@@ -20,6 +21,7 @@ import {
   resolveAuthUserProfileNameUpdate,
 } from '../domain/authTransitions' // Moved from authSession to authTransitions
 import type { AuthUser } from '../domain/authTypes'
+import { keepKnownRoles } from '../domain/knownRoles'
 import {
   // These are correctly from authSession, dealing with Supabase interaction
   resolveSupabaseAuthUser,
@@ -36,9 +38,30 @@ import {
   readStoredSession,
 } from '../services/authStorage'
 
+type SessionCheck =
+  { reachable: true; user: AuthUser | null } | { reachable: false }
+
+/**
+ * Checks the session with Supabase. When Supabase cannot be reached, the result
+ * says so, and the signed-in user is kept rather than signed out.
+ */
+async function checkSupabaseSession(users: User[]): Promise<SessionCheck> {
+  if (isOffline()) {
+    return { reachable: false }
+  }
+
+  try {
+    return { reachable: true, user: await resolveSupabaseAuthUser(users) }
+  } catch (error) {
+    logger.warn('[Auth] Supabase is unreachable; keeping local session', error)
+    return { reachable: false }
+  }
+}
+
 export function useAuthModule(users: User[]) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [sessionExpired, setSessionExpired] = useState(false)
+  const [isReady, setIsReady] = useState(false)
   const userRef = useRef<AuthUser | null>(null)
   const hasHydratedSessionRef = useRef(false)
   const hadAuthenticatedUserRef = useRef(false)
@@ -51,10 +74,21 @@ export function useAuthModule(users: User[]) {
       setUser(storedUser)
       hadAuthenticatedUserRef.current = true
       persistCurrentUserId(storedUser.id)
+      setIsReady(true)
     }
 
     // Always validate against Supabase to detect sessions that expired between visits
-    const supabaseUser = await resolveSupabaseAuthUser(users)
+    const check = await checkSupabaseSession(users)
+
+    setIsReady(true)
+
+    if (!check.reachable) {
+      hasHydratedSessionRef.current = true
+      return
+    }
+
+    const supabaseUser =
+      check.user && keepKnownRoles(check.user, userRef.current, users)
 
     if (supabaseUser) {
       userRef.current = supabaseUser
@@ -80,7 +114,14 @@ export function useAuthModule(users: User[]) {
       return
     }
 
-    const supabaseUser = await resolveSupabaseAuthUser(users)
+    const check = await checkSupabaseSession(users)
+
+    if (!check.reachable) {
+      return
+    }
+
+    const supabaseUser =
+      check.user && keepKnownRoles(check.user, userRef.current, users)
 
     if (supabaseUser) {
       if (JSON.stringify(userRef.current) !== JSON.stringify(supabaseUser)) {
@@ -310,6 +351,7 @@ export function useAuthModule(users: User[]) {
     user,
     setUser,
     isAuthenticated,
+    isReady,
     sessionExpired,
     hydrateSession,
     refreshSupabaseSession,

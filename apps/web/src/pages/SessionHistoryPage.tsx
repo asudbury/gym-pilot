@@ -5,6 +5,8 @@ import { PageLayout } from '../layouts/PageLayout'
 import { StatusMessageNotification } from '../components/ui/StatusMessageNotification'
 import {
   getUserSessions,
+  isNetworkError,
+  isOffline,
   type UserSession,
   deleteUserSession,
 } from '@gym-pilot/shared'
@@ -38,7 +40,15 @@ export function SessionHistoryPage() {
         return
       }
 
-      const { data } = await getUserSessions(userId)
+      const { data, error } = await getUserSessions(userId)
+      if (error) {
+        setErrorMessage(
+          isOffline() || isNetworkError(error)
+            ? "Your sessions can't be loaded without a connection."
+            : error.message,
+        )
+        return
+      }
       setEntries(sortSessionEntries(data ?? []))
       setErrorMessage(null)
     } catch (error) {
@@ -109,7 +119,7 @@ export function SessionHistoryPage() {
             className="mb-3"
           />
         ) : null}
-        {entries.length === 0 ? (
+        {entries.length === 0 && !errorMessage ? (
           <StatusMessageNotification
             message="No session entries yet."
             tone="info"

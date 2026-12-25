@@ -15,6 +15,10 @@ Gym Pilot is a monorepo for a fitness planning workspace with a React web app, s
 - Organise favourites and quick links
 - Export plan tabs to Excel workbooks using ExcelJS
 - Persist data locally in the browser and optionally sync to Supabase
+- See personal bests and a progress chart for each exercise
+- Time rests between sets while recording a session
+- Track weekly workout streaks on the dashboard
+- Record sessions offline and upload them automatically on reconnecting
 - Support authenticated profile and access state flows
 - Guide new users through a welcome step that records terms-and-conditions acceptance before access is granted
 
