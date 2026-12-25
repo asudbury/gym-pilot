@@ -1,12 +1,14 @@
 export * from "./appSettings";
 export * from "./appSettingsService";
 export * from "./adminAuth";
+export * from "./connectivity";
 export * from "./data";
 export * from "./dataServices/importedWorkoutsDataService";
 export * from "./dataServices/types";
 export * from "./dataServices/userSessionDataService";
 export * from "./dataServices/userSessionWorkItemDataService";
 export * from "./dataServices/workoutAssignmentDataService";
+export * from "./dataServices/workoutHistoryDataService";
 export * from "./exerciseSchema";
 export {
   bookSession,
@@ -54,6 +56,7 @@ export {
   shouldPersistAuditLogs,
   shouldPersistErrorLogs,
 } from "./logging";
+export * from "./pendingSessions";
 export * from "./planContext";
 export * from "./profilePersistence";
 export type { SupabaseProfileUpdatePayload } from "./profilePersistence";

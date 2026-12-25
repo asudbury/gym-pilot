@@ -310,9 +310,20 @@ The shared Supabase helpers in [packages/shared/src/gymPilotSupabase.ts](package
 | Activity logging        | `recordSupabaseUserActivity()` uses `insert` into `user_activity`; it skips inserts when the app is running on localhost-style hosts                                                                                                                                                                                                                                                        | `user_activity`                                                                        |
 | Session recording       | `saveTimetableAttendance()` inserts role-based session records with optional notes and a 1-5 rating for a session/class                                                                                                                                                                                                                                                                               | `user_workout`                                                                         |
 | Workout items           | `loadWorkoutItemsForSession()` and `saveWorkoutItemsForSession()` read/write ordered workout rows for a session                                                                                                                                                                                                                                                                                       | `gym_pilot_user_session_workout_item`                                                            |
+| Workout history         | `loadWorkoutHistorySessions()` and `loadWorkoutHistoryItems()` page through `select` reads for personal bests, progress charts and streaks | `user_workout`, `gym_pilot_user_session_workout_item` |
+| Offline sessions        | `saveSessionOrQueue()` uploads a recorded session, or stores it locally if Supabase can't be reached. `syncPendingSessions()` uploads stored sessions later | `user_workout`, `gym_pilot_user_session_workout_item` |
 | Imported workouts       | Import pipeline and CSV/GPX/connected-service imports — `importWorkout()` and related helpers read/write imported workout rows                                                                                                                                                                                                                                                                        | `imported_workout`                                                                            |
 | Templates               | Create and reuse workout templates via `createWorkoutTemplate()`, `loadWorkoutTemplates()` and related helpers                                                                                                                                                                                                                                                                                         | `workout_template`, `workout_template_exercise`                                          |
 | Error and audit logging | `persistErrorLog()` and `persistAuditLog()` write to `error_log` and `audit_log` only when the matching app settings are enabled                                                                                                                                                                                                                                                  | `error_log`, `audit_log`                                                     |
+
+### Local-only records
+
+These records stay on the device and are never copied to Supabase as key/value data.
+
+| Store | Key | Contents |
+| --- | --- | --- |
+| IndexedDB `records` | `pending-session:<userId>:<sessionId>` | A recorded session and its workout rows, waiting to upload. Removed once uploaded. |
+| localStorage | `gym-pilot:rest-timer-seconds` | The last rest length chosen |
 
 ### Entity relationship overview
 

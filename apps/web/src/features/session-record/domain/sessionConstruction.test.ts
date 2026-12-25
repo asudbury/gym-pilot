@@ -14,6 +14,7 @@ const makeSession = (
   sessionId: 'session-1',
   userId: 'user-1',
   sessionType: 'solo',
+  name: '',
   startAt: '2024-01-15T09:00',
   duration: 60,
   notes: '',
@@ -30,6 +31,22 @@ const makePlanSession = (
 ): PlanSession => ({
   id,
   planItems: items,
+})
+
+describe('session name', () => {
+  it('saves a trimmed name for solo sessions', () => {
+    expect(
+      buildUserSession(makeSession({ name: ' Leg day ' })).class_name,
+    ).toBe('Leg day')
+  })
+
+  it('leaves the name empty when blank or not a solo session', () => {
+    expect(buildUserSession(makeSession({ name: '  ' })).class_name).toBeNull()
+    expect(
+      buildUserSession(makeSession({ sessionType: 'class', name: 'Leg day' }))
+        .class_name,
+    ).toBeNull()
+  })
 })
 
 describe('resolveInitialSessionType', () => {

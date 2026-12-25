@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { PageActionGroup, PageActionRow } from '../components/PageActionRow'
 import { PageCard } from '../components/PageCard'
 import { Heading1, Paragraph } from '../components/Typography'
@@ -7,6 +8,7 @@ import { ExerciseImage } from '../components/exercises/ExerciseImage'
 import { ExerciseMetaBadges } from '../components/exercises/ExerciseMetaBadges'
 import { ExerciseSteps } from '../components/exercises/ExerciseSteps'
 import { YouTubeExerciseSearchButton } from '../components/exercises/YouTubeExerciseSearchButton'
+import { ExerciseProgressPanel } from '../components/progress/ExerciseProgressPanel'
 import BackLink from '../components/ui/BackLink'
 import { Button } from '../components/ui/Button'
 import { useAppShell } from '../features/app-shell/hooks/useAppShell'
@@ -20,6 +22,7 @@ export function ExercisePage() {
     handleToggleFavoriteExercise: onToggleFavoriteExercise,
     isExerciseFavorite,
   } = useAppShell()
+  const { user } = useAuth()
   const { slug } = useParams()
   const [searchParams] = useSearchParams()
   const [copied, setCopied] = useState(false)
@@ -94,6 +97,13 @@ export function ExercisePage() {
         />
         <YouTubeExerciseSearchButton exerciseName={exercise.name} />
         <ExerciseSteps steps={exercise.instruction_steps.en} className="mt-8" />
+        {user ? (
+          <ExerciseProgressPanel
+            userId={user.id}
+            exerciseId={exercise.id}
+            className="mt-8"
+          />
+        ) : null}
         <PageActionGroup className="mt-6 flex-col sm:flex-row sm:justify-end">
           <Button
             onClick={handleOpenFavouritePicker}

@@ -40,6 +40,9 @@ const ImportedWorkoutAnalysisPage = lazy(async () => ({
   default: (await import('../pages/ImportedWorkoutAnalysisPage'))
     .ImportedWorkoutAnalysisPage,
 }))
+const PersonalBestsPage = lazy(async () => ({
+  default: (await import('../pages/PersonalBestsPage')).PersonalBestsPage,
+}))
 const RecordSessionPage = lazy(async () => ({
   default: (await import('../pages/RecordSessionPage')).RecordSessionPage,
 }))
@@ -75,6 +78,7 @@ export function createProtectedRoutes() {
         <Route path="/sessions" element={<SessionHistoryPage />} />
         <Route path="/sessions/:entryId/edit" element={<SessionEditPage />} />
       </Route>
+      <Route path="/personal-bests" element={<PersonalBestsPage />} />
       <Route path="/analysis" element={<ImportedWorkoutAnalysisPage />} />
       <Route path="/workout-assignments" element={<WorkoutAssignmentsPage />} />
       <Route

@@ -22,6 +22,8 @@ import { useAuthModule } from '../features/auth/hooks/useAuthModule'
 type AuthContextValue = {
   user: AuthUser | null
   isAuthenticated: boolean
+  /** False until the saved session has been checked after the app opens. */
+  isReady: boolean
   themePreference: 'light' | 'dark'
   login: (email: string, password: string) => Promise<boolean>
   logout: () => void
@@ -46,6 +48,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const navigate = useNavigate()
   const {
     user,
+    isReady,
     sessionExpired,
     hydrateSession,
     refreshSupabaseSession,
@@ -74,6 +77,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     window.addEventListener('gym-pilot-auth-updated', handleAuthStateChanged)
+    // Session checks are skipped while offline, so run one on reconnecting.
+    window.addEventListener('online', handleAuthStateChanged)
 
     void hydrateSession()
     void refreshSupabaseSession()
@@ -83,6 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         'gym-pilot-auth-updated',
         handleAuthStateChanged,
       )
+      window.removeEventListener('online', handleAuthStateChanged)
     }
   }, [hydrateSession, refreshSupabaseSession])
 
@@ -181,6 +187,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     () => ({
       user,
       isAuthenticated: Boolean(user && !isUserAccessBlocked(user)),
+      isReady,
       themePreference,
       login: handleLogin,
       logout,
@@ -191,7 +198,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setThemePreference,
       hasAccess,
     }),
-    [user, themePreference],
+    [user, isReady, themePreference],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

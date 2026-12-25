@@ -104,3 +104,24 @@ export async function listJsonRecords() {
     })(),
   }));
 }
+
+/** Lists the readable records whose key starts with `prefix`. */
+export async function listJsonRecordsByPrefix<T>(
+  prefix: string,
+): Promise<Array<{ key: string; value: T }>> {
+  await ensureDbOpen();
+
+  const records = await gymPilotDb.records
+    .where("key")
+    .startsWith(prefix)
+    .toArray();
+
+  return records.flatMap((record) => {
+    try {
+      return [{ key: record.key, value: JSON.parse(record.value) as T }];
+    } catch (error) {
+      logger.error("Corrupt IndexedDB record:", record.key, error);
+      return [];
+    }
+  });
+}

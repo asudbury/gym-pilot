@@ -14,7 +14,7 @@ export function RequireAuth({
   requiredRole,
   requireClubId = false,
 }: RequireAuthProps) {
-  const { isAuthenticated, hasAccess, user } = useAuth()
+  const { isAuthenticated, isReady, hasAccess, user } = useAuth()
   const location = useLocation()
   const { termsAccepted, mustChangePassword, isChecking } =
     useRequireAuthGuards()
@@ -25,6 +25,11 @@ export function RequireAuth({
 
   if (isPublicRoute(location.pathname)) {
     return <Outlet />
+  }
+
+  // Wait for the saved session, or a signed-in user is sent to log in again
+  if (!isReady) {
+    return null
   }
 
   if (!isAuthenticated) {

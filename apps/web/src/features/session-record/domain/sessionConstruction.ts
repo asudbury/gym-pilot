@@ -65,6 +65,8 @@ export type BuildSessionParams = {
   sessionId: string
   userId: string
   sessionType: SessionType
+  /** Optional name, only used for solo sessions. */
+  name: string
   startAt: string
   duration: number | undefined
   notes: string
@@ -77,6 +79,7 @@ export type BuildSessionParams = {
 /**
  * Constructs a UserSession object from validated form state.
  * The `session_id` field is only set for solo and personal_training types.
+ * The `class_name` field holds the session name for solo sessions.
  * The `trainer_id` and `trainer_name` fields are only set for personal_training.
  *
  * @param params - The validated session form parameters.
@@ -87,6 +90,7 @@ export function buildUserSession(params: BuildSessionParams): UserSession {
     sessionId,
     userId,
     sessionType,
+    name,
     startAt,
     duration,
     notes,
@@ -106,7 +110,7 @@ export function buildUserSession(params: BuildSessionParams): UserSession {
     attendance_type: null,
     capacity: null,
     class_id: null,
-    class_name: null,
+    class_name: sessionType === 'solo' ? name.trim() || null : null,
     duration_minutes: duration ?? null,
     gym_club_id: null,
     location: null,

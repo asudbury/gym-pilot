@@ -2,6 +2,7 @@ import { Suspense, useEffect } from 'react'
 import { Routes, useLocation } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import { Header } from './components/navigation/Header'
+import { PendingSessionsNotice } from './components/PendingSessionsNotice'
 import { Button } from './components/ui/Button'
 import { BottomNavigation } from './features/app-shell/components/BottomNavigation'
 import { useAppShell } from './features/app-shell/hooks/useAppShell'
@@ -81,6 +82,8 @@ function App() {
         onAuthClick={handleAuthClick} // This prop is still needed for auth actions
         onToggleMobileMenu={() => setMobileMenuOpen((current) => !current)} // This prop is still needed for mobile menu
       />
+
+      <PendingSessionsNotice userId={user?.id} />
 
       {currentRouteVisibility && !isCurrentRouteVisible ? (
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 sm:px-6 lg:px-8">
