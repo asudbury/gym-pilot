@@ -15,3 +15,83 @@ export function resolveWorkoutLinkState(
 
   return 'linked'
 }
+
+/** "YYYY-MM-DD" for the date in the device's time zone. */
+export function toLocalDateKey(date: Date): string {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
+export type DailyWorkoutSummary = {
+  count: number
+  /** The most attention-needing state on the day: no-link, then unassigned. */
+  linkState: WorkoutLinkState
+}
+
+const LINK_STATE_PRIORITY: WorkoutLinkState[] = [
+  'no-link',
+  'unassigned',
+  'linked',
+]
+
+/**
+ * Workout counts and combined link state per local day, keyed by
+ * `toLocalDateKey`. Workouts with an invalid start date are skipped.
+ */
+export function buildDailyWorkoutSummary(
+  workouts: Array<{ start_date: string; session_id: string | null }>,
+): Map<string, DailyWorkoutSummary> {
+  const summary = new Map<string, DailyWorkoutSummary>()
+
+  for (const workout of workouts) {
+    const date = new Date(workout.start_date)
+
+    if (Number.isNaN(date.getTime())) {
+      continue
+    }
+
+    const key = toLocalDateKey(date)
+    const current = summary.get(key)
+    const linkState = resolveWorkoutLinkState(workout.session_id)
+
+    summary.set(key, {
+      count: (current?.count ?? 0) + 1,
+      linkState:
+        LINK_STATE_PRIORITY.find(
+          (state) => state === linkState || state === current?.linkState,
+        ) ?? 'linked',
+    })
+  }
+
+  return summary
+}
+
+/** Workouts that start in the local calendar month containing `month`. */
+export function filterWorkoutsInMonth<T extends { start_date: string }>(
+  workouts: T[],
+  month: Date,
+): T[] {
+  return workouts.filter((workout) => {
+    const date = new Date(workout.start_date)
+
+    return (
+      date.getFullYear() === month.getFullYear() &&
+      date.getMonth() === month.getMonth()
+    )
+  })
+}
+
+/** Workouts that start on the same local day as `day`. */
+export function filterWorkoutsOnDay<T extends { start_date: string }>(
+  workouts: T[],
+  day: Date,
+): T[] {
+  const key = toLocalDateKey(day)
+
+  return workouts.filter(
+    (workout) => toLocalDateKey(new Date(workout.start_date)) === key,
+  )
+}

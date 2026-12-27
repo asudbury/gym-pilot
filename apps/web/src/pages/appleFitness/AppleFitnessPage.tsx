@@ -296,7 +296,6 @@ export const AppleFitnessPage: React.FC = () => {
           <div className="mt-8">
             <WorkoutCalendar
               workouts={currentWorkouts}
-              title="Workout Overview Calendar"
               initialDate={initialDate}
               onDateChange={handleDateChange}
             />
