@@ -2,19 +2,21 @@ import { saveTimetableAttendance } from '@gym-pilot/shared'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { GymClubSelector } from '../components/GymClubSelector'
-import { RatingSelector } from '../components/RatingSelector'
+import { TimetableAttendanceForm } from '../components/timetable/TimetableAttendanceForm'
+import { TimetableClubPicker } from '../components/timetable/TimetableClubPicker'
+import { TimetableSessionCard } from '../components/timetable/TimetableSessionCard'
+import { TimetableToolbar } from '../components/timetable/TimetableToolbar'
 import { Button } from '../components/ui/Button'
-import { StatusMessageNotification } from '../components/ui/StatusMessageNotification'
-import { DesktopOnly } from '../components/visibility/DeviceVisibility'
 import {
   TIMETABLE_ATTENDANCE_KEY,
   TIMETABLE_CLUB_KEY,
 } from '../constants/storageKeys'
-import { appTokens } from '../constants/tokens'
 import {
   createAttendanceFormState,
+  getTimetableAttendanceKey,
   openAttendanceForm,
+  resolveAttendanceInstructorName,
+  resolveAttendanceSaveErrorMessage,
   type AttendanceFormState,
 } from '../features/timetable/domain/attendanceState'
 import {
@@ -29,10 +31,6 @@ import {
   writeStoredTimetableClubId,
 } from '../features/timetable/domain/timetableClubStorage'
 import {
-  formatTimetableAvailability,
-  formatTimetableDateLabel,
-  formatTimetableTimeLabel,
-  isPastTimetableSession,
   resolveNextActiveDayKey,
   resolveTimetableAttendanceAction,
   resolveTimetableClubSelectionViewModel,
@@ -79,26 +77,9 @@ export function TimetablePage() {
   const classSelectRef = useRef<HTMLSelectElement | null>(null)
   const [highlightClassFilter, setHighlightClassFilter] = useState(false)
 
-  // Convenience accessors from the consolidated form state
-  const attendancePendingSession = attendanceForm.pendingSession
-  const attendanceNotes = attendanceForm.notes
-  const attendanceRating = attendanceForm.rating
-  const attendanceSaving = attendanceForm.saving
-  const attendanceMessage = attendanceForm.message
-  const attendanceSelection = attendanceForm.selection
-
-  const setAttendancePendingSession = (session: TimetableSession | null) =>
-    setAttendanceForm((current) => ({ ...current, pendingSession: session }))
-  const setAttendanceNotes = (notes: string) =>
-    setAttendanceForm((current) => ({ ...current, notes }))
-  const setAttendanceRating = (rating: number | null) =>
-    setAttendanceForm((current) => ({ ...current, rating }))
-  const setAttendanceSaving = (saving: boolean) =>
-    setAttendanceForm((current) => ({ ...current, saving }))
-  const setAttendanceMessage = (message: string | null) =>
-    setAttendanceForm((current) => ({ ...current, message }))
-  const setAttendanceSelection = (selection: 'attended' | 'taught' | null) =>
-    setAttendanceForm((current) => ({ ...current, selection }))
+  const pendingSession = attendanceForm.pendingSession
+  const updateAttendanceForm = (patch: Partial<AttendanceFormState>) =>
+    setAttendanceForm((current) => ({ ...current, ...patch }))
 
   const rawGymBrand = user?.gymBrand?.trim() ?? ''
   const effectiveGymBrand = rawGymBrand || (isLoggedIn ? '' : 'Virgin')
@@ -343,121 +324,86 @@ export function TimetablePage() {
   }
 
   const handleAttendanceSubmit = async () => {
-    if (!attendancePendingSession || attendanceSaving || savingRef.current) {
+    if (!pendingSession || attendanceForm.saving || savingRef.current) {
       return
     }
 
-    const attendanceKind = attendanceSelection ?? attendanceAction.kind
+    const attendanceKind = attendanceForm.selection ?? attendanceAction.kind
 
     if (!attendanceKind) {
-      setAttendanceMessage('Choose whether you attended or taught this session')
+      updateAttendanceForm({
+        message: 'Choose whether you attended or taught this session',
+      })
       return
     }
 
     savingRef.current = true
-    setAttendanceSaving(true)
-    setAttendanceMessage(null)
+    updateAttendanceForm({ saving: true, message: null })
 
     try {
-      const attendanceKey =
-        attendancePendingSession.id ??
-        `${attendancePendingSession.classId ?? 'unknown'}-${attendancePendingSession.startTime ?? 'unknown'}`
-
       const result = await saveTimetableAttendance({
-        sessionId: attendancePendingSession.id,
-        classId: attendancePendingSession.classId,
-        className: attendancePendingSession.className,
-        instructorName:
-          attendancePendingSession.instructorName != null
-            ? String(attendancePendingSession.instructorName)
-            : attendancePendingSession.instructorId != null
-              ? String(attendancePendingSession.instructorId)
-              : null,
-        startedAt: attendancePendingSession.startTime,
+        sessionId: pendingSession.id,
+        classId: pendingSession.classId,
+        className: pendingSession.className,
+        instructorName: resolveAttendanceInstructorName(pendingSession),
+        startedAt: pendingSession.startTime,
         attendanceType: attendanceKind,
-        notes: attendanceNotes,
-        rating: attendanceRating,
+        notes: attendanceForm.notes,
+        rating: attendanceForm.rating,
         userId: user?.id,
       })
 
       if (result.success) {
         setAttendanceState((current) => ({
           ...current,
-          [attendanceKey]: attendanceKind,
+          [getTimetableAttendanceKey(pendingSession)]: attendanceKind,
         }))
-        setAttendanceMessage('Session saved.')
-        setAttendancePendingSession(null)
-        setAttendanceNotes('')
-        setAttendanceRating(null)
-        setAttendanceSelection('attended') // StatusMessage will handle parsing
-        navigate('/sessions', { replace: true }) // StatusMessage will handle parsing
+        setAttendanceForm({
+          ...createAttendanceFormState(),
+          message: 'Session saved.',
+        })
+        navigate('/sessions', { replace: true })
       } else {
-        const errorMessage =
-          result.error instanceof Error
-            ? result.error.message
-            : typeof result.error === 'object' &&
-                result.error !== null &&
-                'message' in result.error &&
-                typeof result.error.message === 'string'
-              ? result.error.message
-              : 'Could not save session.'
-        setAttendanceMessage(errorMessage)
+        updateAttendanceForm({
+          message: resolveAttendanceSaveErrorMessage(result.error),
+        })
       }
-    } catch (err: unknown) {
-      const rawMessage =
-        err instanceof Error ? err.message : 'An unexpected error occurred.'
-      if (rawMessage.includes('violates row-level security policy')) {
-        setAttendanceMessage(
-          'You do not have permission to record this session. Please contact support if you believe this is an error.',
-        )
-      } else {
-        setAttendanceMessage(rawMessage)
-      }
+    } catch (error: unknown) {
+      updateAttendanceForm({
+        message: resolveAttendanceSaveErrorMessage(
+          error,
+          'An unexpected error occurred.',
+        ),
+      })
     } finally {
       savingRef.current = false
-      setAttendanceSaving(false)
+      updateAttendanceForm({ saving: false })
     }
   }
 
-  const clubSelectorBlock = clubSelectionViewModel.showPicker ? (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-slate-900">Club</p>
-          <p className="mt-1 text-sm text-slate-600">
-            {clubSelectionViewModel.helperText}
-          </p>
-        </div>
-        <div className="min-w-60">
-          <GymClubSelector
-            value={selectedClubId}
-            onChange={(nextClubId) => void handleClubChange(nextClubId)}
-            placeholder="Select a club"
-            disabled={isChangingClub}
-          />
-        </div>
-      </div>
-      {isChangingClub ? (
-        <p role="status" className="mt-3 text-sm text-slate-600">
-          Saving your club…
-        </p>
-      ) : clubChangeMessage ? (
-        <p className="mt-3 text-sm text-slate-600">{clubChangeMessage}</p>
-      ) : null}
-    </div>
+  const header = {
+    title: headerViewModel.title,
+    subtitle: headerViewModel.subtitle,
+    description: headerViewModel.description,
+    icon: 'calendar' as const,
+  }
+
+  const clubPicker = clubSelectionViewModel.showPicker ? (
+    <TimetableClubPicker
+      clubId={selectedClubId}
+      helperText={clubSelectionViewModel.helperText}
+      isSaving={isChangingClub}
+      message={clubChangeMessage}
+      onChange={(nextClubId) => void handleClubChange(nextClubId)}
+    />
   ) : null
 
   if (!clubId) {
     return (
       <PageLayout className="w-full gap-6">
-        <PageCardLayout
-          title={headerViewModel.title}
-          subtitle={headerViewModel.subtitle}
-          description={headerViewModel.description}
-          icon="calendar"
-        >
+        <PageCardLayout {...header}>
           <div className="space-y-4">
-            {clubSelectorBlock}
+            {clubPicker}
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
               Select a valid gym club to view the timetable.
             </div>
@@ -467,163 +413,51 @@ export function TimetablePage() {
     )
   }
 
-  if (attendancePendingSession) {
+  if (pendingSession) {
     return (
       <PageLayout className="max-w-6xl">
-        <PageCardLayout
-          title={headerViewModel.title}
-          subtitle={headerViewModel.subtitle}
-          description={headerViewModel.description}
-          icon="calendar"
-        >
-          <div className="space-y-6">
-            <div className="m-0 bg-gray-100 p-0 sm:m-4 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-4 shadow-sm">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {attendancePendingSession.className ?? 'PT Session'}
-                  </p>
-                  <p className="text-sm text-slate-600">
-                    {attendancePendingSession.room ?? 'Room TBD'}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 space-y-1 text-sm text-slate-600">
-                <p>
-                  <span className="font-medium text-slate-700">Day:</span>{' '}
-                  {formatTimetableDateLabel(attendancePendingSession.startTime)}
-                </p>
-                <p>
-                  <span className="font-medium text-slate-700">Time:</span>{' '}
-                  {formatTimetableTimeLabel(attendancePendingSession.startTime)}{' '}
-                  – {formatTimetableTimeLabel(attendancePendingSession.endTime)}
-                </p>
-                <p>
-                  <span className="font-medium text-slate-700">
-                    Instructor:
-                  </span>{' '}
-                  {attendancePendingSession.instructorName ??
-                    attendancePendingSession.instructorId ??
-                    'TBC'}
-                </p>
-                <p>
-                  <span className="font-medium text-slate-700">
-                    Availability:
-                  </span>{' '}
-                  {formatTimetableAvailability(attendancePendingSession)}
-                </p>
-              </div>
-            </div>
-            <div className="m-0 bg-white p-0 sm:m-4 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-4 shadow-sm">
-              <div className="space-y-3">
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900">
-                    Record session
-                  </h3>
-                  <p className="text-sm text-slate-600">
-                    {attendanceAction.options.length > 1
-                      ? 'Choose how this session should be recorded and add any notes.'
-                      : 'Record this session and add any notes.'}
-                  </p>
-                </div>
-                {attendanceAction.options.length > 1 ? (
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium text-slate-700">
-                      Role
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {attendanceAction.options.map((option) => {
-                        const isSelected = attendanceSelection === option.kind
-                        return (
-                          <Button
-                            key={option.kind}
-                            type="button"
-                            onClick={() => setAttendanceSelection(option.kind)}
-                            tone="chip"
-                            className={
-                              isSelected
-                                ? 'border-sky-600 bg-sky-600 text-white shadow-sm'
-                                : ''
-                            }
-                          >
-                            {option.label}
-                          </Button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-                <DesktopOnly>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium text-slate-700">
-                      Rating
-                    </span>
-                    <RatingSelector
-                      value={attendanceRating}
-                      onChange={setAttendanceRating}
-                    />
-                  </div>
-                  <label className="flex flex-col gap-1 text-sm text-slate-700">
-                    <span className="font-medium">Notes</span>
-                    <textarea
-                      value={attendanceNotes}
-                      onChange={(event) =>
-                        setAttendanceNotes(event.target.value)
-                      }
-                      rows={4}
-                      className="rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm"
-                      placeholder="Add any details about the class"
-                    />
-                  </label>
-                </DesktopOnly>
-                {attendanceMessage && (
-                  <StatusMessageNotification
-                    message={attendanceMessage}
-                    tone="error"
-                    className="mt-2"
-                  />
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    tone="emerald"
-                    onClick={handleAttendanceSubmit}
-                    disabled={attendanceSaving}
-                    className="shadow-sm transition hover:shadow-md disabled:cursor-not-allowed disabled:border-emerald-300 disabled:bg-emerald-300 disabled:text-emerald-950"
-                  >
-                    {attendanceSaving ? 'Saving…' : 'Save session'}
-                  </Button>
-                  <Button
-                    tone="default"
-                    onClick={() => {
-                      setAttendancePendingSession(null)
-                      setAttendanceNotes('')
-                      setAttendanceRating(null)
-                      setAttendanceMessage(null)
-                      setAttendanceSelection(null)
-                    }}
-                    className=""
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
+        <PageCardLayout {...header}>
+          <TimetableAttendanceForm
+            session={pendingSession}
+            form={attendanceForm}
+            attendanceAction={attendanceAction}
+            onChange={updateAttendanceForm}
+            onSubmit={() => void handleAttendanceSubmit()}
+            onCancel={() =>
+              setAttendanceForm({
+                ...createAttendanceFormState(),
+                selection: null,
+              })
+            }
+          />
         </PageCardLayout>
       </PageLayout>
     )
   }
 
+  const showAllDays = activeDayKey === 'all'
+  const sessionList = (
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {visibleSessions.map((session) => (
+        <TimetableSessionCard
+          key={getTimetableAttendanceKey(session)}
+          session={session}
+          showDay={showAllDays}
+          attendanceAction={attendanceAction}
+          isRecorded={Boolean(
+            attendanceState[getTimetableAttendanceKey(session)],
+          )}
+          onRecord={handleAttendanceAction}
+        />
+      ))}
+    </div>
+  )
+
   return (
     <PageLayout className="max-w-6xl">
-      <PageCardLayout
-        title={headerViewModel.title}
-        subtitle={headerViewModel.subtitle}
-        description={headerViewModel.description}
-        icon="calendar"
-      >
+      <PageCardLayout {...header}>
         <div className="space-y-6">
-          {clubSelectorBlock}
+          {clubPicker}
 
           {isLoading ? (
             <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 shadow-sm">
@@ -673,300 +507,35 @@ export function TimetablePage() {
 
           {!isLoading && !errorMessage && groupedSessions.length > 0 ? (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="text-sm text-slate-500">
-                    {lastRefreshedAt
-                      ? `Last refreshed: ${lastRefreshedAt}`
-                      : 'Refresh to update the latest timetable data.'}
-                  </div>
-                  <Button
-                    type="button"
-                    onClick={handleRefreshTimetable}
-                    disabled={isLoading}
-                    tone="chip"
-                    className="disabled:cursor-not-allowed disabled:bg-slate-100"
-                  >
-                    {isLoading ? 'Refreshing…' : 'Refresh'}
-                  </Button>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    onClick={() => setActiveDayKey('all')}
-                    tone={activeDayKey === 'all' ? 'chip-blue' : 'chip'}
-                  >
-                    All days
-                  </Button>
-                  {groupedSessions.map((dayGroup) => (
-                    <Button
-                      key={dayGroup.dateKey}
-                      type="button"
-                      onClick={() => setActiveDayKey(dayGroup.dateKey)}
-                      tone={
-                        activeDayKey === dayGroup.dateKey ? 'chip-blue' : 'chip'
-                      }
-                    >
-                      {dayGroup.label}
-                    </Button>
-                  ))}
-                </div>
+              <TimetableToolbar
+                lastRefreshedAt={lastRefreshedAt}
+                onRefresh={handleRefreshTimetable}
+                days={groupedSessions}
+                activeDayKey={activeDayKey}
+                onDayChange={setActiveDayKey}
+                instructorOptions={instructorOptions}
+                activeInstructor={activeInstructor}
+                onInstructorChange={setActiveInstructor}
+                classOptions={classOptions}
+                activeClassName={activeClassName}
+                onClassNameChange={setActiveClassName}
+                classSelectRef={classSelectRef}
+                highlightClassFilter={highlightClassFilter}
+              />
 
-                <div className="mt-3 flex flex-wrap items-center gap-4">
-                  <label className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 self-start text-sm text-slate-700">
-                    <span className="font-medium">Instructor</span>
-                    <select
-                      value={activeInstructor}
-                      onChange={(event) =>
-                        setActiveInstructor(event.target.value)
-                      }
-                      className={`min-w-36 ${appTokens.pill} text-sm text-slate-700`}
-                    >
-                      <option value="all">All</option>
-                      {instructorOptions.map((instructorName) => (
-                        <option key={instructorName} value={instructorName}>
-                          {instructorName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="flex flex-col gap-1 text-sm text-slate-700 sm:flex-row sm:items-center sm:gap-3">
-                    <span className="font-medium">Class</span>
-
-                    <select
-                      value={activeClassName}
-                      onChange={(event) =>
-                        setActiveClassName(event.target.value)
-                      }
-                      ref={classSelectRef}
-                      className={`w-full min-w-0 sm:w-auto sm:min-w-36 ${appTokens.pill} text-sm text-slate-700 ${
-                        highlightClassFilter ? 'ring-2 ring-amber-300' : ''
-                      }`}
-                    >
-                      <option value="all">All</option>
-
-                      {classOptions.map((className) => (
-                        <option key={className} value={className}>
-                          {className}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-              </div>
-
-              {activeDayKey === 'all' ? (
+              {showAllDays || activeDayGroup ? (
                 <section className="space-y-3">
                   <h2 className="text-lg font-semibold text-slate-900">
-                    All days
-                  </h2>
-                  {visibleSessions.length === 0 ? (
-                    <div className="rounded-none border-0 bg-transparent p-0 text-sm text-slate-600 md:rounded-2xl md:border md:border-slate-200 md:bg-slate-50 md:p-4">
-                      No sessions match the selected filters.
-                    </div>
-                  ) : (
-                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                      {visibleSessions.map((session) => (
-                        <article
-                          key={
-                            session.id ??
-                            `${session.classId}-${session.startTime}`
-                          }
-                          className={`rounded-2xl border p-4 shadow-sm ${isPastTimetableSession(session) ? 'border-slate-300 bg-slate-100/70 dark:border-slate-700 dark:bg-slate-800/60' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950'}`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <p className="text-sm font-semibold text-slate-900">
-                                {session.className ?? 'PT Session'}
-                              </p>
-                              <p className="text-sm text-slate-600">
-                                {session.room ?? 'Room TBD'}
-                              </p>
-                            </div>
-                            <div className="flex flex-col items-end gap-1">
-                              {isPastTimetableSession(session) ? (
-                                <span className="rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                  Ended
-                                </span>
-                              ) : (
-                                <span
-                                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${session.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : session.status === 'Waitlist' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}
-                                >
-                                  {session.status ?? 'Unknown'}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          <div className="mt-3 space-y-1 text-sm text-slate-600 dark:text-slate-400">
-                            <p>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">
-                                Day:
-                              </span>{' '}
-                              {formatTimetableDateLabel(session.startTime)}
-                            </p>
-                            <p>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">
-                                Time:
-                              </span>{' '}
-                              {formatTimetableTimeLabel(session.startTime)} –{' '}
-                              {formatTimetableTimeLabel(session.endTime)}
-                            </p>
-                            <p>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">
-                                Instructor:
-                              </span>{' '}
-                              {session.instructorName ??
-                                session.instructorId ??
-                                'TBC'}
-                            </p>
-                            <p>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">
-                                Availability:
-                              </span>{' '}
-                              {formatTimetableAvailability(session)}
-                            </p>
-                            {typeof session.waitlistCount === 'number' &&
-                            session.waitlistCount > 0 ? (
-                              <p>
-                                <span className="font-medium text-slate-700">
-                                  Waitlist:
-                                </span>{' '}
-                                {session.waitlistCount}
-                              </p>
-                            ) : null}
-                          </div>
-                          {attendanceAction.canShow ? (
-                            <Button
-                              tone="emerald"
-                              onClick={() => handleAttendanceAction(session)}
-                              disabled={Boolean(
-                                session.id
-                                  ? attendanceState[session.id]
-                                  : attendanceState[
-                                      `${session.classId ?? 'unknown'}-${session.startTime ?? 'unknown'}`
-                                    ],
-                              )}
-                              className="mt-3 shadow-sm hover:shadow-md disabled:cursor-not-allowed disabled:border-emerald-300 disabled:bg-emerald-300 disabled:text-emerald-950"
-                            >
-                              {Boolean(
-                                session.id
-                                  ? attendanceState[session.id]
-                                  : attendanceState[
-                                      `${session.classId ?? 'unknown'}-${session.startTime ?? 'unknown'}`
-                                    ],
-                              )
-                                ? attendanceAction.completedLabel
-                                : attendanceAction.label}
-                            </Button>
-                          ) : null}
-                        </article>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              ) : null}
-
-              {activeDayKey !== 'all' && activeDayGroup ? (
-                <section className="space-y-3">
-                  <h2 className="text-lg font-semibold text-slate-900">
-                    {activeDayGroup.label}
+                    {showAllDays ? 'All days' : activeDayGroup?.label}
                   </h2>
                   {visibleSessions.length === 0 ? (
                     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                      No sessions match the selected filters for this day.
+                      {showAllDays
+                        ? 'No sessions match the selected filters.'
+                        : 'No sessions match the selected filters for this day.'}
                     </div>
                   ) : (
-                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                      {visibleSessions.map((session) => (
-                        <article
-                          key={
-                            session.id ??
-                            `${session.classId}-${session.startTime}`
-                          }
-                          className={`rounded-2xl border p-4 shadow-sm ${isPastTimetableSession(session) ? 'border-slate-300 bg-slate-100/70 dark:border-slate-700 dark:bg-slate-800/60' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950'}`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <p className="text-sm font-semibold text-slate-900">
-                                {session.className ?? 'PT Session'}
-                              </p>
-                              <p className="text-sm text-slate-600">
-                                {session.room ?? 'Room TBD'}
-                              </p>
-                            </div>
-                            <div className="flex flex-col items-end gap-1">
-                              {isPastTimetableSession(session) ? (
-                                <span className="rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                  Ended
-                                </span>
-                              ) : (
-                                <span
-                                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${session.status === 'Available' ? 'bg-emerald-100 text-emerald-700' : session.status === 'Waitlist' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}
-                                >
-                                  {session.status ?? 'Unknown'}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          <div className="mt-3 space-y-1 text-sm text-slate-600 dark:text-slate-400">
-                            <p>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">
-                                Time:
-                              </span>{' '}
-                              {formatTimetableTimeLabel(session.startTime)} –{' '}
-                              {formatTimetableTimeLabel(session.endTime)}
-                            </p>
-                            <p>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">
-                                Instructor:
-                              </span>{' '}
-                              {session.instructorName ??
-                                session.instructorId ??
-                                'TBC'}
-                            </p>
-                            <p>
-                              <span className="font-medium text-slate-700">
-                                Availability:
-                              </span>{' '}
-                              {formatTimetableAvailability(session)}
-                            </p>
-                            {typeof session.waitlistCount === 'number' &&
-                            session.waitlistCount > 0 ? (
-                              <p>
-                                <span className="font-medium text-slate-700 dark:text-slate-200">
-                                  Waitlist:
-                                </span>{' '}
-                                {session.waitlistCount}
-                              </p>
-                            ) : null}
-                          </div>
-                          {attendanceAction.canShow ? (
-                            <Button
-                              tone="emerald"
-                              onClick={() => handleAttendanceAction(session)}
-                              disabled={Boolean(
-                                session.id
-                                  ? attendanceState[session.id]
-                                  : attendanceState[
-                                      `${session.classId ?? 'unknown'}-${session.startTime ?? 'unknown'}`
-                                    ],
-                              )}
-                              className="mt-3 shadow-sm hover:shadow-md disabled:cursor-not-allowed disabled:border-emerald-300 disabled:bg-emerald-300 disabled:text-emerald-950"
-                            >
-                              {Boolean(
-                                session.id
-                                  ? attendanceState[session.id]
-                                  : attendanceState[
-                                      `${session.classId ?? 'unknown'}-${session.startTime ?? 'unknown'}`
-                                    ],
-                              )
-                                ? attendanceAction.completedLabel
-                                : attendanceAction.label}
-                            </Button>
-                          ) : null}
-                        </article>
-                      ))}
-                    </div>
+                    sessionList
                   )}
                 </section>
               ) : null}
