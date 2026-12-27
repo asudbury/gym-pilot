@@ -1,10 +1,6 @@
 import { logger } from '@gym-pilot/shared'
-import type { Tables } from '@gym-pilot/shared/src/dataServices/databaseTypes'
-import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
-import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ItemControls } from '../../components/ItemControls'
 import { PageCard } from '../../components/PageCard'
 import { Heading1, Paragraph } from '../../components/Typography'
 import { BackLink } from '../../components/ui/BackLink'
@@ -12,74 +8,77 @@ import { Button } from '../../components/ui/Button'
 import { DecorativeIcon } from '../../components/ui/DecorativeIcon'
 import { StatusMessageNotification } from '../../components/ui/StatusMessageNotification'
 import { WorkoutTemplatePickerModal } from '../../components/WorkoutTemplatePickerModal'
-import { PageLayout } from '../../layouts/PageLayout'
-import { formatLabel } from '../../utils/formatUtils'
-import { useIsDesktop } from '../../utils/useMediaQuery'
-import { reorder } from '../../utils/arrayUtils'
+import { PlanSessionExercises } from '../../components/workoutPlans/PlanSessionExercises'
+import { PlanSessionTabs } from '../../components/workoutPlans/PlanSessionTabs'
+import {
+  addTemplateExercises,
+  createPlanSession,
+  resolveRemovedSessionState,
+  resolveReorderedSessionState,
+  validatePlanForSave,
+  type ReorderDirection,
+} from '../../features/workoutPlans/domain/workoutPlanEditState'
+import type { PlanSessionState } from '../../features/workoutPlans/domain/workoutPlanState'
 import {
   copyWorkoutPlan,
   deleteWorkoutPlan,
   loadWorkoutPlan,
   persistWorkoutPlan,
 } from '../../features/workoutPlans/services/workoutPlansService'
-import {
-  resolveRemovedSessionState,
-  resolveReorderedSessionState,
-} from '../../features/workoutPlans/domain/workoutPlanEditState'
+import { PageLayout } from '../../layouts/PageLayout'
+import { reorder } from '../../utils/arrayUtils'
 
-type PlanItem = Tables<typeof TableNames.WorkoutPlanExercise> & {
-  exercise_name?: string | null
-  session_id?: string | null
+type TemplateSelection = {
+  workout_template_exercise: Array<{
+    exercise_id: string
+    exercise_name?: string | null
+  }>
 }
 
-type PlanSession = Tables<typeof TableNames.WorkoutPlanSession> & {
-  planItems: PlanItem[]
+/** Clears a "just moved" highlight after half a second. */
+function useClearAfterDelay(
+  value: string | null,
+  clear: (value: null) => void,
+) {
+  useEffect(() => {
+    if (!value) {
+      return
+    }
+
+    const timer = setTimeout(() => clear(null), 500)
+    return () => clearTimeout(timer)
+  }, [value, clear])
 }
 
-function createPlanSession(id: string, name: string): PlanSession {
-  const now = new Date().toISOString()
-
-  return {
-    id,
-    name,
-    created_at: now,
-    plan_id: '',
-    position: 0,
-    updated_at: now,
-    planItems: [],
-  }
-}
-
-type WorkoutTemplate = Tables<typeof TableNames.WorkoutTemplate> & {
-  workout_template_exercise: Array<
-    Tables<typeof TableNames.WorkoutTemplateExercise>
-  >
-}
-
+/**
+ * Creates a plan (`/workout-plans/create`) or edits one
+ * (`/workout-plans/:id/edit`). All changes stay local until Save.
+ */
 export default function WorkoutPlanEditPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
-  const isDesktop = useIsDesktop()
   const isEditMode = Boolean(id)
 
   const [planName, setPlanName] = useState('')
-  const [planDescription, setPlanDescription] = useState('')
-  const [planSessions, setPlanSessions] = useState<PlanSession[]>([
+  const [planSessions, setPlanSessions] = useState<PlanSessionState[]>(() => [
     createPlanSession(crypto.randomUUID(), 'Session 1'),
   ])
   const [activeSessionIndex, setActiveSessionIndex] = useState(0)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showTemplatePicker, setShowTemplatePicker] = useState(false)
-  const [movedItem, setMovedItem] = useState<string | null>(null) // For exercise reorder animation
-  const [movedSession, setMovedSession] = useState<string | null>(null) // For session reorder animation
+  const [movedItemId, setMovedItemId] = useState<string | null>(null)
+  const [movedSessionId, setMovedSessionId] = useState<string | null>(null)
   const [isLoadingPlan, setIsLoadingPlan] = useState(isEditMode)
   const [pendingDelete, setPendingDelete] = useState(false)
 
   const activeSession = planSessions[activeSessionIndex]
 
+  useClearAfterDelay(movedItemId, setMovedItemId)
+  useClearAfterDelay(movedSessionId, setMovedSessionId)
+
   useEffect(() => {
-    if (!isEditMode || !id) {
+    if (!id) {
       setIsLoadingPlan(false)
       return
     }
@@ -94,194 +93,96 @@ export default function WorkoutPlanEditPage() {
       }
       setIsLoadingPlan(false)
     })
-  }, [id, isEditMode])
+  }, [id])
 
-  // Effect for exercise reorder animation cleanup
-  useEffect(() => {
-    if (movedItem) {
-      const timer = setTimeout(() => setMovedItem(null), 500)
-      return () => clearTimeout(timer)
-    }
-  }, [movedItem])
-
-  // Effect for session reorder animation cleanup
-  useEffect(() => {
-    if (movedSession) {
-      const timer = setTimeout(() => setMovedSession(null), 500)
-      return () => clearTimeout(timer)
-    }
-  }, [movedSession])
-
-  const handleAddSession = () => {
-    setPlanSessions((prev) => [
-      ...prev,
-      createPlanSession(crypto.randomUUID(), `Session ${prev.length + 1}`),
-    ])
-    setActiveSessionIndex(planSessions.length) // Activate the new session
+  /** Applies `update` to the session at `index`. */
+  const updateSession = (
+    index: number,
+    update: (session: PlanSessionState) => PlanSessionState,
+  ) => {
+    setPlanSessions((current) =>
+      current.map((session, i) => (i === index ? update(session) : session)),
+    )
   }
 
-  const handleRemoveSession = (indexToRemove: number) => {
+  const handleAddSession = () => {
+    setPlanSessions((current) => [
+      ...current,
+      createPlanSession(crypto.randomUUID(), `Session ${current.length + 1}`),
+    ])
+    setActiveSessionIndex(planSessions.length)
+  }
+
+  const handleRemoveSession = (index: number) => {
     if (planSessions.length === 1) {
       setError('A plan must have at least one session.')
       return
     }
 
-    const nextState = resolveRemovedSessionState(
+    const next = resolveRemovedSessionState(
       planSessions,
       activeSessionIndex,
-      indexToRemove,
+      index,
     )
-    setPlanSessions(nextState.sessions)
-    setActiveSessionIndex(nextState.activeSessionIndex)
+    setPlanSessions(next.sessions)
+    setActiveSessionIndex(next.activeSessionIndex)
   }
 
-  const handleReorderSession = (index: number, direction: 'up' | 'down') => {
-    const nextState = resolveReorderedSessionState(
+  const handleReorderSession = (index: number, direction: ReorderDirection) => {
+    const next = resolveReorderedSessionState(
       planSessions,
       activeSessionIndex,
       index,
       direction,
     )
-    setPlanSessions(nextState.sessions)
-    setActiveSessionIndex(nextState.activeSessionIndex)
-    if (nextState.movedSessionId) {
-      setMovedSession(nextState.movedSessionId)
-    }
+    setPlanSessions(next.sessions)
+    setActiveSessionIndex(next.activeSessionIndex)
+    setMovedSessionId(next.movedSessionId)
   }
 
-  const handleSessionNameChange = (newName: string) => {
-    setPlanSessions((prev) =>
-      prev.map((session, idx) =>
-        idx === activeSessionIndex
-          ? { ...session, name: newName.trim() } // Trim name as it's updated
-          : session,
-      ),
-    )
-  }
+  // Names are trimmed when saving, so spaces can be typed between words.
+  const handleRenameSession = (name: string) =>
+    updateSession(activeSessionIndex, (session) => ({ ...session, name }))
 
-  const handleSelectTemplate = (template: WorkoutTemplate) => {
-    if (!activeSession) return
-
-    const newPlanItems: PlanItem[] = template.workout_template_exercise.map(
-      (ex, idx) => ({
-        id: crypto.randomUUID(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        plan_id: '',
-        exercise_id: ex.exercise_id,
-        exercise_name: ex.exercise_name ?? '',
-        position: activeSession.planItems.length + idx,
-        session_id: activeSession.id,
-      }),
-    )
-
-    setPlanSessions((prev) =>
-      prev.map((session, idx) =>
-        idx === activeSessionIndex
-          ? {
-              ...session,
-              planItems: [...session.planItems, ...newPlanItems],
-            }
-          : session,
-      ),
+  const handleSelectTemplate = (template: TemplateSelection) => {
+    updateSession(activeSessionIndex, (session) =>
+      addTemplateExercises(session, template.workout_template_exercise),
     )
     setShowTemplatePicker(false)
   }
 
-  const handleRemovePlanItem = (sessionIndex: number, itemIndex: number) => {
-    setPlanSessions((prev) =>
-      prev.map((session, sIdx) =>
-        sIdx === sessionIndex
-          ? {
-              ...session,
-              planItems: session.planItems.filter(
-                (_, iIdx) => iIdx !== itemIndex,
-              ),
-            }
-          : session,
-      ),
-    )
-  }
+  const handleRemoveExercise = (itemIndex: number) =>
+    updateSession(activeSessionIndex, (session) => ({
+      ...session,
+      planItems: session.planItems.filter((_, i) => i !== itemIndex),
+    }))
 
-  const handleReorderPlanItem = (
-    sessionIndex: number,
+  const handleReorderExercise = (
     itemIndex: number,
-    direction: 'up' | 'down',
+    direction: ReorderDirection,
   ) => {
-    setPlanSessions((prev) =>
-      prev.map((session, sIdx) => {
-        if (sIdx === sessionIndex) {
-          const reorderedItems = reorder(
-            session.planItems,
-            itemIndex,
-            direction,
-          )
-          const moved =
-            reorderedItems[direction === 'up' ? itemIndex - 1 : itemIndex + 1]
-          if (moved) {
-            setMovedItem(moved.id)
-          }
-          return { ...session, planItems: reorderedItems }
-        }
-        return session
-      }),
-    )
-  }
-
-  const persistPlanSessions = async (
-    sessionsToPersist: PlanSession[],
-  ): Promise<string | null> => {
-    const { planId: resolvedPlanId, error: persistError } =
-      await persistWorkoutPlan({
-        planId: id,
-        planName,
-        isEditMode,
-        sessions: sessionsToPersist,
-      })
-    if (persistError) {
-      setError(persistError)
-      return null
-    }
-    return resolvedPlanId
-  }
-
-  const handleClearActiveSessionExercises = async () => {
-    const nextSessions = planSessions.map((session, idx) =>
-      idx === activeSessionIndex ? { ...session, planItems: [] } : session,
-    )
-    setPlanSessions(nextSessions)
-
-    if (!isEditMode || !id) {
+    if (!activeSession) {
       return
     }
 
-    const { error: persistError } = await persistWorkoutPlan({
-      planId: id,
-      planName,
-      isEditMode,
-      sessions: nextSessions,
-    })
-    if (persistError) {
-      logger.error(
-        '[WorkoutPlanEditPage] Error clearing session exercises:',
-        persistError,
-      )
-      setError(persistError)
-    }
+    const planItems = reorder(activeSession.planItems, itemIndex, direction)
+    const moved = planItems[direction === 'up' ? itemIndex - 1 : itemIndex + 1]
+
+    updateSession(activeSessionIndex, (session) => ({ ...session, planItems }))
+    setMovedItemId(moved?.id ?? null)
   }
+
+  const handleClearExercises = () =>
+    updateSession(activeSessionIndex, (session) => ({
+      ...session,
+      planItems: [],
+    }))
 
   const handleSavePlan = async () => {
-    if (!planName.trim()) {
-      setError('Plan name is required.')
-      return
-    }
-    // Validate that all session names are not blank
-    if (planSessions.some((session) => !session.name.trim())) {
-      setError('All session names must be provided.')
-      return
-    }
-    if (planSessions.every((session) => session.planItems.length === 0)) {
-      setError('Plan must contain at least one exercise across all sessions.')
+    const validationError = validatePlanForSave(planName, planSessions)
+
+    if (validationError) {
+      setError(validationError)
       return
     }
 
@@ -293,21 +194,26 @@ export default function WorkoutPlanEditPage() {
     setError(null)
 
     try {
-      const persistedPlanId = await persistPlanSessions(planSessions)
+      const { planId, error: persistError } = await persistWorkoutPlan({
+        planId: id,
+        planName,
+        isEditMode,
+        sessions: planSessions,
+      })
 
-      if (!persistedPlanId) {
-        setIsSaving(false)
+      if (persistError || !planId) {
+        setError(persistError ?? 'Could not save the plan.')
         return
       }
 
       navigate('/workout-plans')
     } catch (err: unknown) {
-      const message =
+      logger.error('[WorkoutPlanEditPage] Error saving plan:', err)
+      setError(
         err instanceof Error
           ? err.message
-          : 'An unexpected error occurred while saving the plan.'
-      logger.error('[WorkoutPlanEditPage] Error saving plan:', err)
-      setError(message)
+          : 'An unexpected error occurred while saving the plan.',
+      )
     } finally {
       setIsSaving(false)
     }
@@ -353,142 +259,43 @@ export default function WorkoutPlanEditPage() {
 
         <div className="mt-6 grid grid-cols-1 gap-6">
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="plan-name"
+              className="block text-sm font-medium text-slate-700"
+            >
               Plan name
             </label>
             <input
+              id="plan-name"
               value={planName}
               onChange={(e) => setPlanName(e.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
               placeholder="e.g. 4-Week Strength Program"
             />
-            <label className="block text-sm font-medium text-slate-700 mt-3">
-              Description (optional)
-            </label>
-            <input
-              value={planDescription}
-              onChange={(e) => setPlanDescription(e.target.value)}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-              placeholder="Notes about this plan"
-            />
           </div>
 
-          {/* Plan Sessions (Days/Tabs) */}
           <div className="mt-4">
             <h3 className="text-sm font-medium">Sessions</h3>
-            <div className="flex flex-wrap gap-2 mt-2">
-              {planSessions.map((session, sIdx) => (
-                <div
-                  key={session.id}
-                  className={clsx(
-                    'flex items-center gap-2 rounded-md border p-2 transition-colors',
-                    {
-                      'bg-blue-100': movedSession === session.id,
-                      'border-blue-500 bg-blue-50': sIdx === activeSessionIndex,
-                    },
-                  )}
-                >
-                  {sIdx === activeSessionIndex ? ( // Active session is always editable
-                    <input
-                      type="text"
-                      value={session.name} // Directly bind to session.name
-                      onChange={(e) => handleSessionNameChange(e.target.value)} // Update state directly
-                      className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-1"
-                      autoFocus
-                    />
-                  ) : (
-                    <Button
-                      tone="chip"
-                      onClick={() => setActiveSessionIndex(sIdx)}
-                      className={clsx({
-                        'bg-blue-500 text-white hover:bg-blue-600':
-                          sIdx === activeSessionIndex,
-                      })}
-                    >
-                      {session.name}
-                    </Button>
-                  )}
-                  <ItemControls
-                    itemName={session.name}
-                    onRemove={() => handleRemoveSession(sIdx)}
-                    onReorder={(direction) =>
-                      handleReorderSession(sIdx, direction)
-                    }
-                    isFirst={sIdx === 0}
-                    isLast={sIdx === planSessions.length - 1}
-                    removeText={false} // Keep icons for sessions
-                    className="flex items-center gap-1"
-                  />
-                </div>
-              ))}
-              <Button tone="default" onClick={handleAddSession}>
-                Add Session
-              </Button>
-            </div>
+            <PlanSessionTabs
+              sessions={planSessions}
+              activeIndex={activeSessionIndex}
+              movedSessionId={movedSessionId}
+              onSelect={setActiveSessionIndex}
+              onRename={handleRenameSession}
+              onRemove={handleRemoveSession}
+              onReorder={handleReorderSession}
+              onAdd={handleAddSession}
+            />
 
             {activeSession ? (
-              <div className="mt-4 p-4 border rounded-md bg-slate-50">
-                <h4 className="text-md font-semibold mb-3">
-                  Exercises for {activeSession.name}
-                </h4>
-                <div className="flex items-center gap-2 mb-4">
-                  <Button
-                    tone="blue"
-                    onClick={() => setShowTemplatePicker(true)}
-                  >
-                    Add from Template
-                  </Button>
-                  <Button
-                    tone="default"
-                    onClick={() => {
-                      void handleClearActiveSessionExercises()
-                    }}
-                  >
-                    Clear
-                  </Button>
-                </div>
-
-                {activeSession.planItems.length === 0 ? (
-                  <p className="text-slate-500">
-                    No exercises in this session. Add some from a template.
-                  </p>
-                ) : (
-                  <ul className="space-y-2">
-                    {activeSession.planItems.map((item, iIdx) => (
-                      <li
-                        key={item.id}
-                        className={clsx(
-                          'flex flex-col gap-2 rounded-md border p-2 transition-colors sm:flex-row sm:items-center sm:justify-between',
-                          {
-                            'bg-blue-100': movedItem === item.id,
-                          },
-                        )}
-                      >
-                        <span className="text-sm font-medium text-slate-700">
-                          {formatLabel(item.exercise_name)}
-                        </span>
-                        <ItemControls
-                          itemName={item.exercise_name ?? ''}
-                          onRemove={() =>
-                            handleRemovePlanItem(activeSessionIndex, iIdx)
-                          }
-                          onReorder={(direction) =>
-                            handleReorderPlanItem(
-                              activeSessionIndex,
-                              iIdx,
-                              direction,
-                            )
-                          }
-                          isFirst={iIdx === 0}
-                          isLast={iIdx === activeSession.planItems.length - 1}
-                          removeText={isDesktop}
-                          className="flex items-center justify-end gap-2"
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <PlanSessionExercises
+                session={activeSession}
+                movedItemId={movedItemId}
+                onAddFromTemplate={() => setShowTemplatePicker(true)}
+                onClear={handleClearExercises}
+                onRemove={handleRemoveExercise}
+                onReorder={handleReorderExercise}
+              />
             ) : (
               <p className="mt-4 text-sm text-slate-500">
                 No sessions available. Add a new day to start.
@@ -522,25 +329,20 @@ export default function WorkoutPlanEditPage() {
               Cancel
             </Button>
             {isEditMode ? (
-              <>
-                {pendingDelete ? (
-                  <>
-                    <Button tone="chip" onClick={() => setPendingDelete(false)}>
-                      Cancel
-                    </Button>
-                    <Button tone="chip-destructive" onClick={handleDelete}>
-                      Confirm delete
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    tone="chip-rose"
-                    onClick={() => setPendingDelete(true)}
-                  >
-                    Delete
+              pendingDelete ? (
+                <>
+                  <Button tone="chip" onClick={() => setPendingDelete(false)}>
+                    Cancel
                   </Button>
-                )}
-              </>
+                  <Button tone="chip-destructive" onClick={handleDelete}>
+                    Confirm delete
+                  </Button>
+                </>
+              ) : (
+                <Button tone="chip-rose" onClick={() => setPendingDelete(true)}>
+                  Delete
+                </Button>
+              )
             ) : null}
             <div className="ml-auto">
               {isEditMode ? (

@@ -49,7 +49,7 @@ export function buildPersistedPlanRows(
   const persistedSessions = sessions.map((session, index) => ({
     id: session.id,
     plan_id: planId,
-    name: session.name,
+    name: session.name.trim(),
     position: index,
   }))
 

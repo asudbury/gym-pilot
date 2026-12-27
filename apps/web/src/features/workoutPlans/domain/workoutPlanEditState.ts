@@ -1,4 +1,5 @@
 import { reorder } from '../../../utils/arrayUtils'
+import type { PlanExerciseRow, PlanSessionState } from './workoutPlanState'
 
 export type ReorderDirection = 'up' | 'down'
 
@@ -63,4 +64,60 @@ export function resolveReorderedSessionState<TSession extends { id: string }>(
     activeSessionIndex,
     movedSessionId: moved?.id ?? null,
   }
+}
+
+/** A new, empty session that is not saved yet. */
+export function createPlanSession(id: string, name: string): PlanSessionState {
+  const now = new Date().toISOString()
+
+  return {
+    id,
+    name,
+    created_at: now,
+    plan_id: '',
+    position: 0,
+    updated_at: now,
+    planItems: [],
+  }
+}
+
+/** Appends a template's exercises to the end of a session. */
+export function addTemplateExercises(
+  session: PlanSessionState,
+  exercises: Array<{ exercise_id: string; exercise_name?: string | null }>,
+  createId: () => string = () => crypto.randomUUID(),
+): PlanSessionState {
+  const now = new Date().toISOString()
+  const added: PlanExerciseRow[] = exercises.map((exercise, index) => ({
+    id: createId(),
+    created_at: now,
+    updated_at: now,
+    plan_id: '',
+    exercise_id: exercise.exercise_id,
+    exercise_name: exercise.exercise_name ?? '',
+    position: session.planItems.length + index,
+    session_id: session.id,
+  }))
+
+  return { ...session, planItems: [...session.planItems, ...added] }
+}
+
+/** Why the plan can't be saved yet, or null when it can. */
+export function validatePlanForSave(
+  planName: string,
+  sessions: PlanSessionState[],
+): string | null {
+  if (!planName.trim()) {
+    return 'Plan name is required.'
+  }
+
+  if (sessions.some((session) => !session.name.trim())) {
+    return 'All session names must be provided.'
+  }
+
+  if (sessions.every((session) => session.planItems.length === 0)) {
+    return 'Plan must contain at least one exercise across all sessions.'
+  }
+
+  return null
 }

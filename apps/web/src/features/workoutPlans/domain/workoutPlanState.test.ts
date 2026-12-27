@@ -211,3 +211,14 @@ describe('buildPlanSessionsFromRows', () => {
     expect(result[1].planItems.map((item) => item.id)).toEqual(['exercise-3'])
   })
 })
+
+describe('buildPersistedPlanRows session names', () => {
+  it('trims session names when saving', () => {
+    const { persistedSessions } = buildPersistedPlanRows(
+      [{ id: 's1', name: '  Leg day ', planItems: [] }] as never,
+      'plan-1',
+    )
+
+    expect(persistedSessions[0].name).toBe('Leg day')
+  })
+})
