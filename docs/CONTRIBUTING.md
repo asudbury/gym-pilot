@@ -9,7 +9,8 @@ You need Node.js 24 (the version CI uses), npm and Git.
 ```bash
 git clone https://github.com/asudbury/gym-pilot.git
 cd gym-pilot
-npm install                               # also installs the git pre-commit hook
+npm install
+git config core.hooksPath .githooks          # turn on the pre-commit hook (npm scripts are disabled by .npmrc)
 cp apps/web/.env.example apps/web/.env    # only needed for Supabase sync
 npm run dev:web
 ```

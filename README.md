@@ -47,7 +47,13 @@ You need Node.js 24 (the version CI uses) and npm. The repo uses npm workspaces,
 npm install
 ```
 
-The install also points git at [.githooks](.githooks). Its pre-commit hook formats the files you changed, then runs lint, type checks, all tests and a production build.
+Then turn on the git hooks. The repo's `.npmrc` sets `ignore-scripts=true`, so `npm install` does not do this for you:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The pre-commit hook in [.githooks](.githooks) formats the files you changed, then runs lint, type checks, all tests and a production build.
 
 To use Supabase-backed sync, create an environment file:
 
