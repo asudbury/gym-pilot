@@ -16,8 +16,8 @@ function RecordButtons({
       {showClassSessionAction ? (
         <ActionButton
           icon="calendar"
-          label={`${recordText} Class session`}
-          mobileLabel={`${recordText} Class`}
+          label={`${recordText} Class session`.trim()}
+          mobileLabel={`${recordText} Class`.trim()}
           tone="emerald"
           to="/timetable?prefill=class"
         />
@@ -26,8 +26,8 @@ function RecordButtons({
       {showPTSessionAction ? (
         <ActionButton
           icon="users"
-          label={`${recordText} PT session`}
-          mobileLabel={`${recordText} PT`}
+          label={`${recordText} PT session`.trim()}
+          mobileLabel={`${recordText} PT`.trim()}
           tone="emerald"
           to="/record-session?type=personal_training"
         />
@@ -35,8 +35,8 @@ function RecordButtons({
 
       <ActionButton
         icon="dumbbell"
-        label={`${recordText} Solo session`}
-        mobileLabel={`${recordText} Solo`}
+        label={`${recordText} Solo session`.trim()}
+        mobileLabel={`${recordText} Solo`.trim()}
         tone="emerald"
         to="/record-session?type=solo"
       />
