@@ -22,10 +22,7 @@ export function PendingSessionsNotice({
       : 'Waiting to upload.'
 
   return (
-    <div
-      role="status"
-      className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
-    >
+    <output className="block border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
         <span>
           {saved} {detail}
@@ -41,6 +38,6 @@ export function PendingSessionsNotice({
           </Button>
         )}
       </div>
-    </div>
+    </output>
   )
 }

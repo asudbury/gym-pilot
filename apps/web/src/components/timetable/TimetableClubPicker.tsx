@@ -33,9 +33,9 @@ export function TimetableClubPicker({
         </div>
       </div>
       {isSaving ? (
-        <p role="status" className="mt-3 text-sm text-slate-600">
+        <output className="mt-3 block text-sm text-slate-600">
           Saving your club…
-        </p>
+        </output>
       ) : message ? (
         <p className="mt-3 text-sm text-slate-600">{message}</p>
       ) : null}

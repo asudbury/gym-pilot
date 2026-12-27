@@ -7,6 +7,8 @@ import {
 } from '../utils/virginActiveClubs'
 
 type GymClubSelectorProps = {
+  /** The select's id, so a <label htmlFor> can name it. */
+  id?: string
   value: string
   onChange: (nextValue: string) => void
   placeholder?: string
@@ -14,6 +16,7 @@ type GymClubSelectorProps = {
 }
 
 export function GymClubSelector({
+  id,
   value,
   onChange,
   placeholder,
@@ -112,6 +115,7 @@ export function GymClubSelector({
   return (
     <div className="flex w-full flex-col gap-2">
       <select
+        id={id}
         value={selectedOptionValue}
         onFocus={handleFocus}
         onChange={handleChange}

@@ -160,18 +160,26 @@ export default function WorkoutTemplateEditPage() {
           <p className="mt-4">Loading…</p>
         ) : template ? (
           <div className="mt-6">
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="template-name"
+              className="block text-sm font-medium text-slate-700"
+            >
               Template name
             </label>
             <input
+              id="template-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
             />
-            <label className="block text-sm font-medium text-slate-700 mt-3">
+            <label
+              htmlFor="template-description"
+              className="block text-sm font-medium text-slate-700 mt-3"
+            >
               Description (optional)
             </label>
             <input
+              id="template-description"
               value={description ?? ''}
               onChange={(e) => setDescription(e.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"

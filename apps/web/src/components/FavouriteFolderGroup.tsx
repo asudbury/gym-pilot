@@ -31,7 +31,8 @@ export function FavouriteFolderGroup({
   const isCollapsed = !isExpanded
 
   return (
-    <div
+    <section
+      aria-label={folderName}
       className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm"
       draggable
       onDragStart={(event) => {
@@ -137,6 +138,6 @@ export function FavouriteFolderGroup({
           ))}
         </div>
       )}
-    </div>
+    </section>
   )
 }

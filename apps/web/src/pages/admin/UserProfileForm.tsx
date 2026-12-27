@@ -79,10 +79,14 @@ export function UserProfileForm({
         />
       </label>
 
-      <label className="mt-3 block text-sm font-medium text-slate-700">
+      <label
+        htmlFor="profile-gym-club"
+        className="mt-3 block text-sm font-medium text-slate-700"
+      >
         Gym club (optional)
         <div className="mt-1">
           <GymClubSelector
+            id="profile-gym-club"
             value={draft.gymClubId ?? draft.gymName ?? ''}
             onChange={(nextValue) =>
               onUpdate({

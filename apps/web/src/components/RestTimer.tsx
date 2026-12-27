@@ -161,9 +161,9 @@ export function RestTimer({
         </div>
       ) : (
         <>
-          <div role="status" className="text-sm font-medium">
+          <output className="block text-sm font-medium">
             {isFinished ? 'Rest over. Time for your next set.' : 'Rest timer'}
-          </div>
+          </output>
           <div className="mt-2 grid grid-cols-4 gap-2 sm:flex">
             {REST_PRESETS.map((preset) => (
               <Button

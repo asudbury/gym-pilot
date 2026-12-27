@@ -182,10 +182,14 @@ export function AssignmentCreatePage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="assignment-plan"
+              className="block text-sm font-medium text-slate-700"
+            >
               Plan
             </label>
             <select
+              id="assignment-plan"
               value={selectedPlanId}
               onChange={(event) => setSelectedPlanId(event.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
@@ -202,10 +206,14 @@ export function AssignmentCreatePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="assignment-user"
+              className="block text-sm font-medium text-slate-700"
+            >
               User
             </label>
             <select
+              id="assignment-user"
               value={selectedUserId}
               onChange={(event) => setSelectedUserId(event.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
@@ -223,10 +231,14 @@ export function AssignmentCreatePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="assignment-name"
+              className="block text-sm font-medium text-slate-700"
+            >
               Assignment name
             </label>
             <input
+              id="assignment-name"
               value={assignmentName}
               onChange={(event) => setAssignmentName(event.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
@@ -235,10 +247,14 @@ export function AssignmentCreatePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="assignment-description"
+              className="block text-sm font-medium text-slate-700"
+            >
               Description
             </label>
             <input
+              id="assignment-description"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
@@ -247,10 +263,14 @@ export function AssignmentCreatePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="assignment-goal"
+              className="block text-sm font-medium text-slate-700"
+            >
               Goal
             </label>
             <input
+              id="assignment-goal"
               value={goal}
               onChange={(event) => setGoal(event.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
@@ -259,10 +279,14 @@ export function AssignmentCreatePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="assignment-additional-items"
+              className="block text-sm font-medium text-slate-700"
+            >
               Additional items
             </label>
             <textarea
+              id="assignment-additional-items"
               value={additionalItemsText}
               onChange={(event) => setAdditionalItemsText(event.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
@@ -275,10 +299,14 @@ export function AssignmentCreatePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="assignment-notes"
+              className="block text-sm font-medium text-slate-700"
+            >
               Notes
             </label>
             <textarea
+              id="assignment-notes"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"

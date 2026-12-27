@@ -312,9 +312,13 @@ export function AdminCreateUserPage() {
             </select>
           </label>
 
-          <label className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="create-user-gym-club"
+            className="block text-sm font-medium text-slate-700"
+          >
             Gym club (optional)
             <GymClubSelector
+              id="create-user-gym-club"
               value={selectedGymClubId}
               onChange={(next) => setSelectedGymClubId(next)}
               placeholder="Search for club (Virgin only)"

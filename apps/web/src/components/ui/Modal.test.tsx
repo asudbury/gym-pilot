@@ -40,8 +40,8 @@ describe('Modal', () => {
       await Promise.resolve()
     })
 
-    const dialog = document.querySelector('[role="dialog"]')
-    expect(dialog?.getAttribute('role')).toBe('dialog')
+    const dialog = document.querySelector('dialog')
+    expect(dialog?.hasAttribute('open')).toBe(true)
     expect(dialog?.getAttribute('aria-modal')).toBe('true')
     expect(dialog?.getAttribute('aria-label')).toBe('Example dialog')
 

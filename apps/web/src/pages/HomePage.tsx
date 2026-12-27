@@ -58,9 +58,8 @@ export function HomePage() {
             </Button>
           </div>
         </div>
-        <div
+        <section
           className="mt-4 grid gap-4 sm:grid-cols-3"
-          role="region"
           aria-label="Features"
         >
           <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-4 dark:border-slate-700 dark:bg-slate-900/70">
@@ -94,7 +93,7 @@ export function HomePage() {
               most.
             </p>
           </div>
-        </div>
+        </section>
       </PageCard>
     </PageLayout>
   )

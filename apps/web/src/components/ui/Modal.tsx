@@ -23,7 +23,7 @@ export function Modal({
   children,
   ariaLabel = 'Dialog',
 }: ModalProps) {
-  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
 
   useEffect(() => {
     if (!isOpen) {
@@ -97,21 +97,25 @@ export function Modal({
   }
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
-      onClick={onClose}
-    >
-      <div
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      {/* Clicking the backdrop closes the modal; Escape does the same from the keyboard. */}
+      <button
+        type="button"
+        aria-label="Close"
+        tabIndex={-1}
+        className="absolute inset-0 bg-black/50"
+        onClick={onClose}
+      />
+      <dialog
         ref={dialogRef}
-        role="dialog"
+        open
         aria-modal="true"
         aria-label={ariaLabel}
         tabIndex={-1}
-        className="relative h-full w-full bg-white shadow-lg"
-        onClick={(e) => e.stopPropagation()}
+        className="relative m-0 h-full max-h-none w-full max-w-none bg-white p-0 text-inherit shadow-lg"
       >
         {children}
-      </div>
+      </dialog>
     </div>,
     document.body,
   )

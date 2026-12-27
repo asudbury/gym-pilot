@@ -110,13 +110,17 @@ export function PreferencesPage() {
                 </select>
               </label>
 
-              <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+              <label
+                htmlFor="preferences-gym-club"
+                className="flex flex-col gap-2 text-sm font-medium text-slate-700"
+              >
                 <p>Gym name</p>
                 <p className="mt-1 text-sm text-slate-400">
                   Select the Virgin Active club. The value stored for the
                   profile is the club ID.
                 </p>
                 <GymClubSelector
+                  id="preferences-gym-club"
                   value={gymName}
                   onChange={setGymName}
                   placeholder="Select a club"
@@ -148,7 +152,7 @@ export function PreferencesPage() {
             </Button>
           </div>
 
-          <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+          <div className="flex flex-col gap-2 text-sm font-medium text-slate-700">
             <p>Theme preference</p>
             <p className="mt-1 text-sm text-slate-400">
               Choose your preferred theme for the app.
@@ -167,7 +171,7 @@ export function PreferencesPage() {
                 Dark
               </Button>
             </div>
-          </label>
+          </div>
 
           <div className="flex flex-wrap gap-2">
             <Button

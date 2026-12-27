@@ -62,7 +62,19 @@ export function SessionEntryCard({
     <div
       key={entry.id}
       className={`m-0 bg-white p-0 sm:m-4 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-4 shadow-sm ${selected ? 'ring-2 ring-indigo-500' : ''} ${onCardClick || onSelect ? 'cursor-pointer' : ''}`}
+      role="button"
+      tabIndex={0}
       onClick={handleCardClick}
+      onKeyDown={(event) => {
+        // Only the card itself: keys pressed in its buttons and inputs keep their own meaning.
+        if (
+          event.target === event.currentTarget &&
+          (event.key === 'Enter' || event.key === ' ')
+        ) {
+          event.preventDefault()
+          handleCardClick()
+        }
+      }}
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="flex items-center">

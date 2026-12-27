@@ -108,31 +108,21 @@ export const AppleFitnessWorkoutCard = ({
             </>
           ) : (
             <>
-              {linkState === 'no-link' ? (
+              <Button
+                tone="emerald"
+                className={linkState === 'no-link' ? 'mt-4' : 'mt-4 mr-2'}
+                onClick={handleLinkClick}
+              >
+                Link
+              </Button>
+              {linkState === 'no-link' ? null : (
                 <Button
-                  tone="emerald"
-                  className="mt-4"
-                  onClick={handleLinkClick}
+                  tone="blue"
+                  className="mt-2"
+                  onClick={() => onNoLink?.(workout)}
                 >
-                  Link
+                  No Link
                 </Button>
-              ) : (
-                <>
-                  <Button
-                    tone="emerald"
-                    className="mt-4 mr-2"
-                    onClick={handleLinkClick}
-                  >
-                    Link
-                  </Button>
-                  <Button
-                    tone="blue"
-                    className="mt-2"
-                    onClick={() => onNoLink?.(workout)}
-                  >
-                    No Link
-                  </Button>
-                </>
               )}
             </>
           )}

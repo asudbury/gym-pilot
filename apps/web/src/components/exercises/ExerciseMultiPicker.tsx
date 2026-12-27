@@ -280,33 +280,30 @@ export function ExerciseMultiPicker({
         <>
           {suggestions.map((exercise: Exercise) =>
             renderSuggestion(exercise, (exercise: Exercise) => (
-              <div
-                className="flex w-full cursor-pointer items-center"
-                onClick={() => handleToggleExercise(exercise)}
-              >
-                <label className="flex shrink-0 items-center py-1 pr-2">
-                  <input
-                    type="checkbox"
-                    checked={selectedExercises.some(
-                      (e) => e.id === exercise.id,
-                    )}
-                    onChange={(e) => {
-                      e.stopPropagation()
-                    }}
-                    className="h-5 w-5 cursor-pointer"
-                  />
-                </label>
+              <div className="flex w-full items-center">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${formatLabel(exercise.name)}`}
+                  checked={selectedExercises.some((e) => e.id === exercise.id)}
+                  onChange={() => handleToggleExercise(exercise)}
+                  className="my-1 mr-2 h-5 w-5 shrink-0 cursor-pointer"
+                />
 
-                <span
-                  className="ml-2 flex flex-1 items-center py-1 pl-2 font-medium text-slate-800 underline hover:text-blue-500"
-                  onClick={() => triggerPreview(exercise)}
+                {/* Selects the exercise and shows its preview. */}
+                <button
+                  type="button"
+                  className="ml-2 flex flex-1 cursor-pointer items-center py-1 pl-2 text-left font-medium text-slate-800 underline hover:text-blue-500"
+                  onClick={() => {
+                    handleToggleExercise(exercise)
+                    triggerPreview(exercise)
+                  }}
                 >
                   <DecorativeIcon
                     icon="dumbbell"
                     className="mr-2 hidden h-6 w-6 text-slate-400 sm:inline-block"
                   />
                   {formatLabel(exercise.name)}
-                </span>
+                </button>
               </div>
             )),
           )}
