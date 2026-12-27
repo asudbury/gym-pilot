@@ -108,6 +108,31 @@ interface WorkbookInput {
   sheets: WorkbookSheetInput[]
 }
 
+/** Splits one CSV line into trimmed cells, honouring quotes and "" escapes. */
+function splitCsvLine(line: string): string[] {
+  const cells: string[] = []
+  let current = ''
+  let inQuotes = false
+
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index]
+    if (character === '"' && inQuotes && line[index + 1] === '"') {
+      current += '"'
+      index += 1
+    } else if (character === '"') {
+      inQuotes = !inQuotes
+    } else if (character === ',' && !inQuotes) {
+      cells.push(current.trim())
+      current = ''
+    } else {
+      current += character
+    }
+  }
+
+  cells.push(current.trim())
+  return cells
+}
+
 function splitRows(content: string): string[][] {
   const normalized = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n')
   const lines = normalized.split('\n').filter((line) => line.trim().length > 0)
@@ -124,38 +149,7 @@ function splitRows(content: string): string[][] {
   }
 
   if (hasCommas) {
-    const parsed: string[][] = []
-    for (const line of lines) {
-      const cells: string[] = []
-      let current = ''
-      let inQuotes = false
-
-      for (let index = 0; index < line.length; index += 1) {
-        const character = line[index]
-        if (character === '"') {
-          if (inQuotes && line[index + 1] === '"') {
-            current += '"'
-            index += 1
-          } else {
-            inQuotes = !inQuotes
-          }
-          continue
-        }
-
-        if (character === ',' && !inQuotes) {
-          cells.push(current.trim())
-          current = ''
-          continue
-        }
-
-        current += character
-      }
-
-      cells.push(current.trim())
-      parsed.push(cells)
-    }
-
-    return parsed
+    return lines.map(splitCsvLine)
   }
 
   return lines.map((line) => [line.trim()])
@@ -317,6 +311,153 @@ function findHeaderRow(rows: string[][]): string[] | null {
   return null
 }
 
+type WorkoutItemPayload =
+  SpreadsheetWorkoutImportSessionPayload['workout_items'][number]
+
+/** The workout items recorded in one week's column of a sheet. */
+function buildWeekWorkoutItems(
+  workoutRows: string[][],
+  column: number,
+  sessionId: string,
+  userId: string,
+): WorkoutItemPayload[] {
+  const workoutItems: WorkoutItemPayload[] = []
+
+  for (const row of workoutRows) {
+    const cellValue = parseCellValue(row[column] ?? '')
+    const exerciseName = parseCellValue(row[0] ?? '')
+    if (!cellValue || !exerciseName) {
+      continue
+    }
+
+    workoutItems.push({
+      session_id: sessionId,
+      user_id: userId,
+      item_index: workoutItems.length,
+      category: normalizeCategory(exerciseName),
+      exercise_name: exerciseName,
+      reps: parseCellValue(row[1] ?? ''),
+      sets: parseCellValue(row[2] ?? ''),
+      weight: extractWeight(cellValue),
+      duration_minutes: null,
+      distance_km: null,
+      speed_kph: null,
+      notes: cellValue,
+      plan_item_id: null,
+    })
+  }
+
+  return workoutItems
+}
+
+/** The session row for one week of a sheet. */
+function buildWeekSession(input: {
+  sessionId: string
+  userId: string
+  startAt: string
+  weekIndex: number
+  sheetName: string
+  summaryValue: string | null
+}): SpreadsheetWorkoutImportSessionPayload['session'] {
+  const weekLabel = `Week ${input.weekIndex + 1}`
+
+  return {
+    user_id: input.userId,
+    session_id: input.sessionId,
+    session_type: 'solo',
+    start_at: input.startAt,
+    duration_minutes: parseDurationMinutes(input.summaryValue),
+    trainer_id: null,
+    trainer_name: null,
+    class_id: null,
+    class_name: null,
+    location: null,
+    capacity: null,
+    price: null,
+    metadata: {
+      source: 'numbers',
+      summary: input.summaryValue,
+      week_label: weekLabel,
+      sheet_name: input.sheetName,
+    },
+    role: 'client',
+    status: 'attended',
+    notes: [
+      'Imported',
+      `${weekLabel}: ${input.summaryValue ?? 'Workout logged'}`,
+    ].join('\n'),
+    rating: null,
+    attendance_type: 'attended',
+  }
+}
+
+const isSummaryRow = (row: string[]) =>
+  parseCellValue(row[0] ?? '')?.toLowerCase() === 'time + calories'
+
+/**
+ * One session per week column of a sheet. Columns from the fourth on are
+ * weeks; the first three are exercise name, reps and sets.
+ */
+function buildSheetPayloads(
+  sheet: WorkbookSheetInput,
+  options: SpreadsheetWorkoutImportOptions,
+): SpreadsheetWorkoutImportSessionPayload[] {
+  const rows = sheet.rows.filter((row) =>
+    row.some((cell) => cell.trim().length > 0),
+  )
+  if (rows.length < 2) {
+    return []
+  }
+
+  const dateRow = findDateRow(rows) ?? findHeaderRow(rows)
+  if (!dateRow) {
+    return []
+  }
+
+  const rowsAfterDates = rows.slice(rows.indexOf(dateRow) + 1)
+  const workoutRows = rowsAfterDates.filter(
+    (row) => Boolean(parseCellValue(row[0] ?? '')) && !isSummaryRow(row),
+  )
+  const summaryRow = rowsAfterDates.find(isSummaryRow)
+  const sheetName = sheet.name ?? 'default'
+  const payloads: SpreadsheetWorkoutImportSessionPayload[] = []
+
+  dateRow.slice(3).forEach((dateValue, weekIndex) => {
+    const startAt = parseDateLabel(dateValue ?? '', options.referenceYear)
+    if (!startAt) {
+      return
+    }
+
+    const column = 3 + weekIndex
+    const sessionId = `numbers:${options.userId}:${startAt}:${weekIndex}:${sheetName}`
+    const workoutItems = buildWeekWorkoutItems(
+      workoutRows,
+      column,
+      sessionId,
+      options.userId,
+    )
+    if (workoutItems.length === 0) {
+      return
+    }
+
+    payloads.push({
+      session: buildWeekSession({
+        sessionId,
+        userId: options.userId,
+        startAt,
+        weekIndex,
+        sheetName,
+        summaryValue: summaryRow
+          ? parseCellValue(summaryRow[column] ?? '')
+          : null,
+      }),
+      workout_items: workoutItems,
+    })
+  })
+
+  return payloads
+}
+
 export function buildSpreadsheetWorkoutImportPayloads(
   content: string | WorkbookInput,
   options: SpreadsheetWorkoutImportOptions,
@@ -326,123 +467,5 @@ export function buildSpreadsheetWorkoutImportPayloads(
       ? [{ name: 'default', rows: splitRows(content) }]
       : content.sheets
 
-  const payloads: SpreadsheetWorkoutImportSessionPayload[] = []
-
-  for (const sheet of sheetInputs) {
-    const rows = sheet.rows.filter((row) =>
-      row.some((cell) => cell.trim().length > 0),
-    )
-
-    if (rows.length < 2) {
-      continue
-    }
-
-    const dateRow = findDateRow(rows) ?? findHeaderRow(rows)
-    if (!dateRow) {
-      continue
-    }
-
-    const dateRowIndex = rows.findIndex((row) => row === dateRow)
-    const workoutRows = rows.slice(dateRowIndex + 1).filter((row) => {
-      const exerciseName = parseCellValue(row[0] ?? '')
-      return Boolean(
-        exerciseName && exerciseName.toLowerCase() !== 'time + calories',
-      )
-    })
-
-    const summaryRow = rows
-      .slice(dateRowIndex + 1)
-      .find(
-        (row) =>
-          parseCellValue(row[0] ?? '')?.toLowerCase() === 'time + calories',
-      )
-
-    for (
-      let weekIndex = 0;
-      weekIndex < dateRow.slice(3).length;
-      weekIndex += 1
-    ) {
-      const weekLabel = `Week ${weekIndex + 1}`
-      const dateValue = dateRow[3 + weekIndex] ?? ''
-      const startAt = parseDateLabel(dateValue, options.referenceYear)
-
-      if (!startAt) {
-        continue
-      }
-
-      const workoutItems: SpreadsheetWorkoutImportSessionPayload['workout_items'] =
-        []
-
-      for (const row of workoutRows) {
-        const cellValue = parseCellValue(row[3 + weekIndex] ?? '')
-        if (!cellValue) {
-          continue
-        }
-
-        const exerciseName = parseCellValue(row[0] ?? '')
-        if (!exerciseName) {
-          continue
-        }
-
-        workoutItems.push({
-          session_id: `numbers:${options.userId}:${startAt}:${weekIndex}:${sheet.name ?? 'default'}`,
-          user_id: options.userId,
-          item_index: workoutItems.length,
-          category: normalizeCategory(exerciseName),
-          exercise_name: exerciseName,
-          reps: parseCellValue(row[1] ?? ''),
-          sets: parseCellValue(row[2] ?? ''),
-          weight: extractWeight(cellValue),
-          duration_minutes: null,
-          distance_km: null,
-          speed_kph: null,
-          notes: cellValue,
-          plan_item_id: null,
-        })
-      }
-
-      if (workoutItems.length === 0) {
-        continue
-      }
-
-      const summaryValue = summaryRow
-        ? parseCellValue(summaryRow[3 + weekIndex] ?? '')
-        : null
-      const durationMinutes = parseDurationMinutes(summaryValue)
-
-      payloads.push({
-        session: {
-          user_id: options.userId,
-          session_id: `numbers:${options.userId}:${startAt}:${weekIndex}:${sheet.name ?? 'default'}`,
-          session_type: 'solo',
-          start_at: startAt,
-          duration_minutes: durationMinutes,
-          trainer_id: null,
-          trainer_name: null,
-          class_id: null,
-          class_name: null,
-          location: null,
-          capacity: null,
-          price: null,
-          metadata: {
-            source: 'numbers',
-            summary: summaryValue,
-            week_label: weekLabel,
-            sheet_name: sheet.name ?? 'default',
-          },
-          role: 'client',
-          status: 'attended',
-          notes: [
-            'Imported',
-            `${weekLabel}: ${summaryValue ?? 'Workout logged'}`,
-          ].join('\n'),
-          rating: null,
-          attendance_type: 'attended',
-        },
-        workout_items: workoutItems,
-      })
-    }
-  }
-
-  return payloads
+  return sheetInputs.flatMap((sheet) => buildSheetPayloads(sheet, options))
 }

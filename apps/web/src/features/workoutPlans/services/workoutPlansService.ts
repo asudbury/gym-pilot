@@ -83,6 +83,101 @@ export type PersistPlanOptions = {
   sessions: PlanSessionState[]
 }
 
+type SupabaseClientInstance = NonNullable<ReturnType<typeof getSupabaseClient>>
+
+/** Creates the plan row, or renames it in edit mode, and returns its id. */
+async function savePlanRow(
+  client: SupabaseClientInstance,
+  input: {
+    planId: string | undefined
+    planName: string
+    isEditMode: boolean
+    userId: string
+  },
+): Promise<{ planId: string; error: null } | { error: string }> {
+  if (!input.isEditMode) {
+    const { data: createdPlan, error } = await client
+      .from(TableNames.WorkoutPlan)
+      .insert({ user_id: input.userId, plan_name: input.planName })
+      .select('id')
+      .maybeSingle()
+
+    if (error || !createdPlan?.id) {
+      return { error: error?.message ?? 'Failed to create plan' }
+    }
+    return { planId: createdPlan.id, error: null }
+  }
+
+  if (!input.planId) {
+    return { error: 'Unable to determine plan id for save.' }
+  }
+
+  const { error } = await client
+    .from(TableNames.WorkoutPlan)
+    .update({ plan_name: input.planName })
+    .eq('id', input.planId)
+
+  return error
+    ? { error: error.message }
+    : { planId: input.planId, error: null }
+}
+
+/** Deletes a plan's sessions and exercises. Returns an error message, or null. */
+async function deletePlanContents(
+  client: SupabaseClientInstance,
+  planId: string,
+): Promise<string | null> {
+  for (const table of [
+    TableNames.WorkoutPlanSession,
+    TableNames.WorkoutPlanExercise,
+  ]) {
+    const { error } = await client.from(table).delete().eq('plan_id', planId)
+    if (error) {
+      return error.message
+    }
+  }
+  return null
+}
+
+/** Inserts a plan's sessions and exercises. Returns an error message, or null. */
+async function insertPlanContents(
+  client: SupabaseClientInstance,
+  sessions: PlanSessionState[],
+  planId: string,
+): Promise<string | null> {
+  const { persistedSessions, persistedExercises } = buildPersistedPlanRows(
+    sessions,
+    planId,
+  )
+
+  const sessionsToInsert: TablesInsert<typeof TableNames.WorkoutPlanSession>[] =
+    persistedSessions
+  if (sessionsToInsert.length > 0) {
+    const { error } = await client
+      .from(TableNames.WorkoutPlanSession)
+      .insert(sessionsToInsert)
+    if (error) {
+      return error.message
+    }
+  }
+
+  const exercisesToInsert: Array<
+    TablesInsert<typeof TableNames.WorkoutPlanExercise> & {
+      session_id?: string | null
+    }
+  > = persistedExercises
+  if (exercisesToInsert.length > 0) {
+    const { error } = await client
+      .from(TableNames.WorkoutPlanExercise)
+      .insert(exercisesToInsert)
+    if (error) {
+      return error.message
+    }
+  }
+
+  return null
+}
+
 /**
  * Creates or updates a workout plan together with its sessions and exercises.
  * Returns the resolved plan id on success.
@@ -105,94 +200,25 @@ export async function persistWorkoutPlan(
     }
   }
 
-  const planNameValue = planName.trim()
-  let resolvedPlanId = planId
-
-  if (!isEditMode) {
-    const { data: createdPlan, error: createPlanError } = await client
-      .from(TableNames.WorkoutPlan)
-      .insert({ user_id: authData.user.id, plan_name: planNameValue })
-      .select('id')
-      .maybeSingle()
-
-    if (createPlanError || !createdPlan?.id) {
-      return {
-        planId: null,
-        error: createPlanError?.message ?? 'Failed to create plan',
-      }
-    }
-
-    resolvedPlanId = createdPlan.id
-  } else if (resolvedPlanId) {
-    const { error: updatePlanError } = await client
-      .from(TableNames.WorkoutPlan)
-      .update({ plan_name: planNameValue })
-      .eq('id', resolvedPlanId)
-
-    if (updatePlanError) {
-      return { planId: null, error: updatePlanError.message }
-    }
+  const saved = await savePlanRow(client, {
+    planId,
+    planName: planName.trim(),
+    isEditMode,
+    userId: authData.user.id,
+  })
+  if (saved.error !== null) {
+    return { planId: null, error: saved.error }
   }
 
-  if (!resolvedPlanId) {
-    return { planId: null, error: 'Unable to determine plan id for save.' }
+  // Sessions and exercises are replaced wholesale on every save.
+  const contentError =
+    (isEditMode ? await deletePlanContents(client, saved.planId) : null) ??
+    (await insertPlanContents(client, sessions, saved.planId))
+  if (contentError) {
+    return { planId: null, error: contentError }
   }
 
-  if (isEditMode) {
-    const { error: deleteSessionsError } = await client
-      .from(TableNames.WorkoutPlanSession)
-      .delete()
-      .eq('plan_id', resolvedPlanId)
-
-    if (deleteSessionsError) {
-      return { planId: null, error: deleteSessionsError.message }
-    }
-
-    const { error: deleteExercisesError } = await client
-      .from(TableNames.WorkoutPlanExercise)
-      .delete()
-      .eq('plan_id', resolvedPlanId)
-
-    if (deleteExercisesError) {
-      return { planId: null, error: deleteExercisesError.message }
-    }
-  }
-
-  const { persistedSessions, persistedExercises } = buildPersistedPlanRows(
-    sessions,
-    resolvedPlanId,
-  )
-
-  const sessionsToInsert: TablesInsert<typeof TableNames.WorkoutPlanSession>[] =
-    persistedSessions
-
-  if (sessionsToInsert.length > 0) {
-    const { error: insertSessionsError } = await client
-      .from(TableNames.WorkoutPlanSession)
-      .insert(sessionsToInsert)
-
-    if (insertSessionsError) {
-      return { planId: null, error: insertSessionsError.message }
-    }
-  }
-
-  const exercisesToInsert: Array<
-    TablesInsert<typeof TableNames.WorkoutPlanExercise> & {
-      session_id?: string | null
-    }
-  > = persistedExercises
-
-  if (exercisesToInsert.length > 0) {
-    const { error: insertExercisesError } = await client
-      .from(TableNames.WorkoutPlanExercise)
-      .insert(exercisesToInsert)
-
-    if (insertExercisesError) {
-      return { planId: null, error: insertExercisesError.message }
-    }
-  }
-
-  return { planId: resolvedPlanId, error: null }
+  return { planId: saved.planId, error: null }
 }
 
 /**

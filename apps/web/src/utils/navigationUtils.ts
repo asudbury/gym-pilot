@@ -38,6 +38,20 @@ export type BuildNavigationMenuItemsOptions = {
   deviceType?: DeviceType
 }
 
+type NavigationMeta = (typeof navigationMeta)[number]
+
+/** True when the item needs no role, or the user has one of the roles it needs. */
+function hasRequiredRole(
+  requiredRole: NavigationMeta['requiredRole'],
+  userRoles: UserRole[],
+): boolean {
+  if (!requiredRole) {
+    return true
+  }
+  const required = Array.isArray(requiredRole) ? requiredRole : [requiredRole]
+  return required.some((role: UserRole) => userRoles.includes(role))
+}
+
 export function buildNavigationMenuItems({
   onItemClick,
   itemClassName,
@@ -47,35 +61,19 @@ export function buildNavigationMenuItems({
   tier = 'free',
   deviceType = 'desktop',
 }: BuildNavigationMenuItemsOptions): NavigationMenuListItem[] {
-  const items: NavigationMenuListItem[] = []
+  const isVisible = (meta: NavigationMeta) =>
+    (!meta.requireAuth || isAuthenticated) &&
+    isVisibleForTierAndDevice(tier, deviceType, meta.visibility) &&
+    hasRequiredRole(meta.requiredRole, userRoles) &&
+    (!meta.requireClubId || showTimetable)
 
-  for (const meta of navigationMeta) {
-    if (meta.requireAuth && !isAuthenticated) continue
-
-    if (!isVisibleForTierAndDevice(tier, deviceType, meta.visibility)) continue
-
-    if (meta.requiredRole) {
-      const required = Array.isArray(meta.requiredRole)
-        ? meta.requiredRole
-        : [meta.requiredRole]
-      const has =
-        Array.isArray(userRoles) &&
-        required.some((r: UserRole) => userRoles.includes(r))
-      if (!has) continue
-    }
-
-    if (meta.requireClubId && !showTimetable) continue
-
-    items.push({
-      to: meta.to,
-      label: meta.label,
-      onClick: onItemClick,
-      className: itemClassName,
-      icon: meta.icon,
-    })
-  }
-
-  return items
+  return navigationMeta.filter(isVisible).map((meta) => ({
+    to: meta.to,
+    label: meta.label,
+    onClick: onItemClick,
+    className: itemClassName,
+    icon: meta.icon,
+  }))
 }
 
 export async function copyExerciseLinkToClipboard(

@@ -45,16 +45,104 @@ function parseEnergy(value: string): { energy?: number; unit?: string } {
   return {}
 }
 
+const SKIPPED_PERFORMANCES = new Set(['missed', 'x', ''])
+
+/** Reads "45m 300kcal" into the session's time, calories and energy. */
+function applyTimeAndCalories(session: ParsedSession, value: string) {
+  const [time, ...calorieParts] = value.split(/\s+/)
+  session.time = time
+  if (calorieParts.length === 0) {
+    return
+  }
+  const calorieString = calorieParts.join(' ')
+  session.calories = calorieString
+  const { energy, unit } = parseEnergy(calorieString)
+  if (energy) {
+    session.energy = energy
+  }
+  if (unit) {
+    session.unit = unit
+  }
+}
+
+/** Adds one exercise row's names, reps and sets to every session it was done in. */
+function applyExerciseRow(
+  sessions: ParsedSession[],
+  columns: string[],
+  itemName: string,
+  performances: string[],
+) {
+  // Handles both single names and lines like "(1) lat raises (2) bicep curls".
+  const exerciseNames = parseMultiExerciseNames(itemName)
+  const reps = columns[1]?.trim() ?? ''
+  const sets = columns[2]?.trim() ?? ''
+
+  performances.forEach((performance, index) => {
+    const value = performance.trim()
+    const session = sessions[index]
+    if (!session || SKIPPED_PERFORMANCES.has(value.toLowerCase())) {
+      return
+    }
+    for (const name of exerciseNames) {
+      session.exercises.push({ name, reps, sets, performance: value })
+    }
+  })
+}
+
+/** Applies one non-heading row of a table to the sessions it has values for. */
+function applyRow(
+  sessions: ParsedSession[],
+  columns: string[],
+  dataStartIndex: number,
+) {
+  const itemName = columns[0].trim()
+  if (!itemName) {
+    return
+  }
+
+  const performances = columns.slice(dataStartIndex)
+  const rowKind = itemName.toLowerCase()
+
+  if (
+    !['time + calories', 'warm up', 'stretch'].some((kind) =>
+      rowKind.includes(kind),
+    )
+  ) {
+    applyExerciseRow(sessions, columns, itemName, performances)
+    return
+  }
+
+  performances.forEach((rawValue, index) => {
+    const value = rawValue.trim()
+    const session = sessions[index]
+    if (!session || !value) {
+      return
+    }
+    if (rowKind.includes('time + calories')) {
+      applyTimeAndCalories(session, value)
+    } else if (rowKind.includes('warm up')) {
+      session.warmUp = value
+    } else {
+      session.stretch = value
+    }
+  })
+}
+
+function isHeadingRow(line: string): boolean {
+  const upper = line.trim().toUpperCase()
+  return upper.startsWith('DATE') || upper.startsWith('EXERCISE')
+}
+
 function parseTable(table: string): ParsedSession[] {
   const lines = table.split(/\r?\n/).filter((line) => line.trim() !== '')
   if (lines.length < 2) return []
 
-  const dateRowIndex = lines.findIndex((line) =>
+  const dateRow = lines.find((line) =>
     line.trim().toUpperCase().startsWith('DATE'),
   )
-  if (dateRowIndex === -1) return []
+  if (!dateRow) return []
 
-  const dateRowCells = lines[dateRowIndex].split('	')
+  const dateRowCells = dateRow.split('\t')
 
   const dataStartIndex = dateRowCells.findIndex(
     (cell, index) => index > 1 && cell.trim() !== '' && cell.trim() !== '-',
@@ -70,67 +158,8 @@ function parseTable(table: string): ParsedSession[] {
   }))
 
   for (const line of lines) {
-    if (
-      line.trim().toUpperCase().startsWith('DATE') ||
-      line.trim().toUpperCase().startsWith('EXERCISE')
-    )
-      continue
-
-    const columns = line.split('	')
-    const itemName = columns[0].trim()
-    if (!itemName) continue
-
-    const performances = columns.slice(dataStartIndex)
-
-    if (itemName.toLowerCase().includes('time + calories')) {
-      performances.forEach((value, index) => {
-        if (sessions[index] && value.trim()) {
-          const parts = value.trim().split(/\s+/)
-          sessions[index].time = parts[0]
-          if (parts.length > 1) {
-            const calorieString = parts.slice(1).join(' ')
-            sessions[index].calories = calorieString
-            const { energy, unit } = parseEnergy(calorieString)
-            if (energy) {
-              sessions[index].energy = energy
-            }
-            if (unit) {
-              sessions[index].unit = unit
-            }
-          }
-        }
-      })
-    } else if (itemName.toLowerCase().includes('warm up')) {
-      performances.forEach((value, index) => {
-        if (sessions[index] && value.trim()) {
-          sessions[index].warmUp = value.trim()
-        }
-      })
-    } else if (itemName.toLowerCase().includes('stretch')) {
-      performances.forEach((value, index) => {
-        if (sessions[index] && value.trim()) {
-          sessions[index].stretch = value.trim()
-        }
-      })
-    } else {
-      // Exercise row — handles both single names and multi-exercise lines like
-      // "(1) lat raises (2) bicep curls"
-      const exerciseNames = parseMultiExerciseNames(itemName)
-      const reps = columns.length > 1 ? columns[1].trim() : ''
-      const sets = columns.length > 2 ? columns[2].trim() : ''
-
-      performances.forEach((performance, index) => {
-        const p = performance.trim()
-        if (
-          sessions[index] &&
-          p &&
-          !['missed', 'x', ''].includes(p.toLowerCase())
-        ) {
-          for (const name of exerciseNames) {
-            sessions[index].exercises.push({ name, reps, sets, performance: p })
-          }
-        }
-      })
+    if (!isHeadingRow(line)) {
+      applyRow(sessions, line.split('\t'), dataStartIndex)
     }
   }
 

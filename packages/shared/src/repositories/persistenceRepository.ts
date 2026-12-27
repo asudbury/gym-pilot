@@ -78,80 +78,74 @@ export function createPersistenceRepository<TListResponse = unknown>(
     shouldUseRemoteForKey,
   } = dependencies;
   const lastSavedValues = new Map<string, unknown>();
+  const usesRemote = (key: string) =>
+    isRemoteEnabled() && shouldUseRemoteForKey(key);
+
+  /** Reads the key from the remote store, or returns the fallback. */
+  async function loadRemoteOrFallback<T>(
+    key: string,
+    fallback: T,
+    stage: string,
+  ): Promise<T> {
+    if (!usesRemote(key)) {
+      return fallback;
+    }
+    try {
+      const remote = await loadRemote<T>(key);
+      if (remote.found && remote.value !== null) {
+        return remote.value;
+      }
+    } catch (error) {
+      logPersistenceWarning(stage, key, error);
+    }
+    return fallback;
+  }
+
+  /** True when the value matches what was last saved, or what is stored locally. */
+  async function isUnchanged(key: string, value: unknown): Promise<boolean> {
+    const previousValue = lastSavedValues.get(key);
+    if (previousValue !== undefined && areValuesEqual(previousValue, value)) {
+      return true;
+    }
+
+    const missingMarker = Symbol("missing");
+    try {
+      const existingValue = await loadLocal<unknown>(key, missingMarker);
+      return (
+        existingValue !== missingMarker && areValuesEqual(existingValue, value)
+      );
+    } catch (error) {
+      logPersistenceWarning("load-local-before-save", key, error);
+      return false;
+    }
+  }
 
   return {
     async load<T>(key: string, fallback: T): Promise<T> {
       const missingMarker = Symbol("missing");
+      let localValue: T | typeof missingMarker;
 
       try {
-        const localValue = await loadLocal<T | typeof missingMarker>(
+        localValue = await loadLocal<T | typeof missingMarker>(
           key,
           missingMarker,
         );
-
-        if (localValue !== missingMarker) {
-          return localValue;
-        }
-
-        if (isRemoteEnabled() && shouldUseRemoteForKey(key)) {
-          try {
-            const remote = await loadRemote<T>(key);
-
-            if (remote.found && remote.value !== null) {
-              return remote.value;
-            }
-          } catch (error) {
-            logPersistenceWarning("load-remote-after-local-miss", key, error);
-          }
-        }
-
-        return fallback;
       } catch (error) {
         logPersistenceWarning("load-local", key, error);
-        if (isRemoteEnabled() && shouldUseRemoteForKey(key)) {
-          try {
-            const remote = await loadRemote<T>(key);
-
-            if (remote.found && remote.value !== null) {
-              return remote.value;
-            }
-          } catch (remoteError) {
-            logPersistenceWarning(
-              "load-remote-after-local-error",
-              key,
-              remoteError,
-            );
-          }
-        }
-
-        return fallback;
+        return loadRemoteOrFallback(
+          key,
+          fallback,
+          "load-remote-after-local-error",
+        );
       }
+
+      if (localValue !== missingMarker) {
+        return localValue;
+      }
+      return loadRemoteOrFallback(key, fallback, "load-remote-after-local-miss");
     },
     async save<T>(key: string, value: T): Promise<void> {
-      const previousValue = lastSavedValues.get(key);
-      const missingMarker = Symbol("missing");
-
-      let shouldSkipRemoteSave = false;
-
-      if (previousValue !== undefined && areValuesEqual(previousValue, value)) {
-        shouldSkipRemoteSave = true;
-      } else {
-        try {
-          const existingValue = await loadLocal<T | typeof missingMarker>(
-            key,
-            missingMarker,
-          );
-
-          if (
-            existingValue !== missingMarker &&
-            areValuesEqual(existingValue, value)
-          ) {
-            shouldSkipRemoteSave = true;
-          }
-        } catch (error) {
-          logPersistenceWarning("load-local-before-save", key, error);
-        }
-      }
+      const shouldSkipRemoteSave = await isUnchanged(key, value);
 
       await saveLocal(key, value);
       lastSavedValues.set(key, value);
@@ -160,7 +154,7 @@ export function createPersistenceRepository<TListResponse = unknown>(
         return;
       }
 
-      if (isRemoteEnabled() && shouldUseRemoteForKey(key)) {
+      if (usesRemote(key)) {
         try {
           await saveRemote(key, value);
         } catch (error) {
