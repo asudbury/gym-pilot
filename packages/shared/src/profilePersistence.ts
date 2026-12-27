@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { TableNames } from "./dataServices/tableNames";
 import type { UserRole } from "@gym-pilot/types";
 import { getSupabaseClient } from "./supabase";
 import { logger } from "./logging";
@@ -270,7 +271,7 @@ export async function loadSupabaseProfileSnapshot(
     }
 
     const { data, error } = await client
-      .from("gym_pilot_profile")
+      .from(TableNames.Profile)
       .select("*")
       .eq("user_id", resolvedUserId)
       .maybeSingle();
@@ -404,7 +405,7 @@ export async function loadSupabaseProfileRoles(
   }
 
   const { data, error } = await client
-    .from("gym_pilot_user_role")
+    .from(TableNames.UserRole)
     .select("user_id, role")
     .eq("user_id", userId);
 
@@ -454,7 +455,7 @@ export async function saveSupabaseProfileName(
   }
 
   const { error } = await client
-    .from("gym_pilot_profile")
+    .from(TableNames.Profile)
     .upsert(
       { user_id: resolvedUserId, friendly_name: friendlyName },
       { onConflict: "user_id" },
@@ -482,7 +483,7 @@ export async function saveSupabaseProfileEmail(
   }
 
   const { error } = await client
-    .from("gym_pilot_profile")
+    .from(TableNames.Profile)
     .upsert({ user_id: resolvedUserId, email }, { onConflict: "user_id" });
   if (error) {
     logger.error("[Supabase] Could not save profile email", error);
@@ -506,7 +507,7 @@ export async function saveSupabaseApplicationName(
   }
 
   const { error } = await client
-    .from("gym_pilot_profile")
+    .from(TableNames.Profile)
     .upsert(
       { user_id: resolvedUserId, application_name: applicationName },
       { onConflict: "user_id" },
@@ -531,7 +532,7 @@ export async function saveSupabaseGymBrand(gymBrand: string | null) {
   }
 
   const { error } = await client
-    .from("gym_pilot_profile")
+    .from(TableNames.Profile)
     .upsert(
       { user_id: resolvedUserId, gym_brand: gymBrand },
       { onConflict: "user_id" },
@@ -558,7 +559,7 @@ export async function saveSupabaseGymName(
     return;
   }
 
-  const { error } = await client.from("gym_pilot_profile").upsert(
+  const { error } = await client.from(TableNames.Profile).upsert(
     {
       user_id: resolvedUserId,
       gym_name: gymName,
@@ -589,7 +590,7 @@ export async function saveSupabaseProfile(
   }
 
   const { error } = await client
-    .from("gym_pilot_profile")
+    .from(TableNames.Profile)
     .upsert({ user_id: resolvedUserId, ...payload }, { onConflict: "user_id" });
 
   if (error) {
@@ -616,7 +617,7 @@ export async function saveSupabaseProfileAccessSettings(
     return;
   }
 
-  const { error } = await client.from("gym_pilot_profile").upsert(
+  const { error } = await client.from(TableNames.Profile).upsert(
     {
       user_id: resolvedUserId,
       account_tier: accountTier,
@@ -649,7 +650,7 @@ export async function saveSupabaseProfileFlag(
   }
 
   const { error } = await client
-    .from("gym_pilot_profile")
+    .from(TableNames.Profile)
     .upsert(
       { user_id: resolvedUserId, must_change_password: value },
       { onConflict: "user_id" },
@@ -716,7 +717,7 @@ export async function saveSupabaseProfileRoles(
   }
 
   const { error: deleteError } = await client
-    .from("gym_pilot_user_role")
+    .from(TableNames.UserRole)
     .delete()
     .eq("user_id", resolvedUserId);
 
@@ -731,7 +732,7 @@ export async function saveSupabaseProfileRoles(
   }
 
   const { error: insertError } = await client
-    .from("gym_pilot_user_role")
+    .from(TableNames.UserRole)
     .insert(roleRows);
 
   if (insertError) {
@@ -756,7 +757,7 @@ export async function saveSupabaseProfileTermsAcceptance(
     return;
   }
 
-  const { error } = await client.from("gym_pilot_profile").upsert(
+  const { error } = await client.from(TableNames.Profile).upsert(
     {
       user_id: resolvedUserId,
       terms_accepted: accepted,

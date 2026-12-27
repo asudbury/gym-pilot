@@ -1,344 +1,158 @@
-# Gym Pilot API Reference
+# Gym Pilot data access guide
 
-This document describes the public API for shared persistence, hooks, and services used across the Gym Pilot application.
+How the web app reads and writes data, and which helpers in `@gym-pilot/shared` to use. Every name below is a real export. If you rename one, update this page.
 
-## Table of Contents
-- [Core Interfaces](#core-interfaces)
-- [Persistence Repository](#persistence-repository)
-- [Session Data Service](#session-data-service)
-- [Supabase Integration](#supabase-integration)
-- [Common Patterns](#common-patterns)
+For table definitions, see [data-schema.md](data-schema.md).
 
-## Core Interfaces
+## Which tool to use
 
-### PersistenceRepository
+| You want to… | Use | Defined in |
+| --- | --- | --- |
+| Save or load app state that should work offline and sync (plans, assignments, favourites) | `loadJsonRecord` / `saveJsonRecord` | `packages/shared/src/storage.ts` |
+| Query or write a specific Supabase table | `getSupabaseClient().from(TableNames.X)` | `packages/shared/src/supabase.ts`, `dataServices/tableNames.ts` |
+| Read or write the user's profile or roles | `loadSupabaseProfileSnapshot`, `saveSupabaseProfile…` | `packages/shared/src/profilePersistence.ts` (re-exported by `gymPilotSupabase.ts`) |
+| Save a recorded workout session, even offline | `saveSessionOrQueue` | `packages/shared/src/pendingSessions.ts` |
+| Read workout history for charts, personal bests or streaks | `loadWorkoutHistorySessions`, `loadWorkoutHistoryItems` | `packages/shared/src/dataServices/workoutHistoryDataService.ts` |
+| Sign in, sign up or sign out | `signInWithPassword`, `signUpWithPassword`, `signOutFromSupabase` | `packages/shared/src/supabase.ts` |
+| Keep a small UI preference in the browser only | `localStorage` with a key from `storageKeys.ts` | `apps/web/src/constants/storageKeys.ts` |
+| Log something | `logger` | `packages/shared/src/logging.ts` |
 
-The main repository interface for consistent access to both local and remote storage.
+## Key/value persistence (local-first)
 
-**Location**: `packages/shared/src/repositories/persistenceRepository.ts`
+Plans, assignments, favourites and similar app state are stored as JSON values under a string key.
 
-```typescript
-interface PersistenceRepository {
-  // Profile operations
-  getProfile(): Promise<ProfileRecord | null>;
-  saveProfile(profile: ProfileRecord): Promise<void>;
-  updateProfile(updates: Partial<ProfileRecord>): Promise<void>;
+```ts
+import { loadJsonRecord, saveJsonRecord, PLANS_KEY } from '@gym-pilot/shared'
 
-  // Favorite operations
-  saveFavorite(favorite: FavoriteRecord): Promise<void>;
-  deleteFavorite(id: string): Promise<void>;
-  getFavorites(): Promise<FavoriteRecord[]>;
-
-  // Plan operations
-  savePlan(plan: PlanRecord): Promise<void>;
-  getPlan(id: string): Promise<PlanRecord | null>;
-  deletePlan(id: string): Promise<void>;
-
-  // Assignment operations
-  saveAssignment(assignment: AssignmentRecord): Promise<void>;
-  getAssignment(id: string): Promise<AssignmentRecord | null>;
-  deleteAssignment(id: string): Promise<void>;
-
-  // Session operations
-  saveSession(session: SessionRecord): Promise<void>;
-  getSession(id: string): Promise<SessionRecord | null>;
-  deleteSessions(ids: string[]): Promise<void>;
-}
+const plans = await loadJsonRecord<Plan[]>(PLANS_KEY, [])
+await saveJsonRecord(PLANS_KEY, [...plans, newPlan])
 ```
 
-**Key Notes**:
-- All operations are database-agnostic
-- Returns `Promise<T | null>` for reads; `null` indicates not found
-- Writes throw on error; no error return values
-- Repository handles both Dexie (local) and Supabase (remote) backends
+The four functions (`loadJsonRecord`, `saveJsonRecord`, `removeJsonRecord`, `listJsonRecords`) are backed by a `PersistenceRepository` from [repositories/persistenceRepository.ts](../packages/shared/src/repositories/persistenceRepository.ts). It is a key/value store with two layers:
 
-### Storage Keys
+| Operation | Behaviour |
+| --- | --- |
+| `load(key, fallback)` | Reads IndexedDB first. On a miss or a local error it tries Supabase, then returns `fallback`. |
+| `save(key, value)` | Writes IndexedDB, then Supabase. Skips the Supabase write if the value hasn't changed. |
+| `remove(key)` | Deletes from Supabase, then IndexedDB. |
+| `list()` | Lists IndexedDB records only. |
 
-**Location**: `apps/web/src/constants/storageKeys.ts`
+Error handling:
 
-All localStorage keys are centralized as constants. When adding new local storage keys:
+- Supabase failures are logged as warnings and never thrown. The local copy is the source of truth until the next successful sync.
+- An IndexedDB failure during `save` or `remove` is thrown.
+- `gym-pilot-auth-session` is never sent to Supabase (`LOCAL_ONLY_KEYS` in `storage.ts`).
 
-1. Add the key to `storageKeys.ts`
-2. Import it where needed
-3. Never hardcode storage key strings
+### Where synced keys go in Supabase
 
-Example:
-```typescript
-export const STORAGE_KEYS = {
-  THEME_PREFERENCE: 'gym-pilot-theme-preference',
-  RECENT_EXERCISES: 'gym-pilot-recent-exercises',
-  // Add new keys here
-};
+[dataServices/jsonRecordDataService.ts](../packages/shared/src/dataServices/jsonRecordDataService.ts) maps each key to a table:
 
-// Usage
-localStorage.setItem(STORAGE_KEYS.THEME_PREFERENCE, 'dark');
+| Key | Supabase table(s) |
+| --- | --- |
+| `PLANS_KEY` (`gym-pilot-plans`) | `workout_plan`, `workout_plan_session`, `workout_plan_exercise` |
+| `ASSIGNMENTS_KEY` (`gym-pilot-assignments`) | `workout_assignment` and its session/exercise tables |
+| `FAVORITES_KEY` (`gym-pilot.favorites`, defined in the web app) | `favourite`, `favourite_folder` |
+| Any other key | `app_state` (one JSON row per user and key) |
+
+`PLANS_KEY` and `ASSIGNMENTS_KEY` are defined in [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts). Shared code must never import from `apps/web`.
+
+### Testing with your own stores
+
+`createPersistenceRepository(dependencies)` builds a repository from your own local and remote functions. This is how the repository is unit tested.
+
+```ts
+const repo = createPersistenceRepository({
+  loadLocal, saveLocal, removeLocal, listLocal,
+  loadRemote, saveRemote, removeRemote,
+  isRemoteEnabled: () => true,
+  shouldUseRemoteForKey: (key) => key !== 'local-only',
+})
 ```
 
-## Persistence Repository
+## Direct Supabase access
 
-### Creating/Updating Records
+Use the shared client and the `TableNames` constants rather than table-name strings:
 
-The repository uses explicit `insert` vs `update` patterns for clarity:
+```ts
+import { getSupabaseClient } from '@gym-pilot/shared'
+import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
+import type { Tables } from '@gym-pilot/shared/src/dataServices/databaseTypes'
 
-```typescript
-// Insert new record
-await persistenceRepository.savePlan({
-  id: generateId(),
-  name: 'Monday Workout',
-  created_at: new Date(),
-  // ... other fields
-});
+type Template = Tables<typeof TableNames.WorkoutTemplate>
 
-// Update existing record
-await persistenceRepository.updateProfile({
-  display_name: 'John Doe',
-  gym_name: 'My Gym',
-});
-```
-
-**Why explicit insert/update?**
-- Avoids unexpected side effects from upsert behavior
-- Makes intent clear in code
-- Easier to audit and maintain
-
-### Error Handling
-
-```typescript
-try {
-  await persistenceRepository.savePlan(plan);
-} catch (error) {
-  logger.error('Failed to save plan', { error, plan });
-  // Show error to user
-}
-```
-
-Operations throw on error; there are no error returns. Always wrap in try/catch.
-
-## Session Data Service
-
-**Location**: `packages/shared/src/dataServices/sessionDataService.ts`
-
-Specialized service for session and workout item persistence with advanced querying.
-
-```typescript
-interface SessionDataService {
-  // Session lifecycle
-  createSession(session: SessionInsert): Promise<SessionRecord>;
-  updateSession(id: string, updates: Partial<SessionRecord>): Promise<void>;
-  getSession(id: string): Promise<SessionRecord | null>;
-  deleteSession(id: string): Promise<void>;
-
-  // Workout items
-  addWorkoutItem(item: WorkoutItemInsert): Promise<WorkoutItemRecord>;
-  updateWorkoutItem(id: string, updates: Partial<WorkoutItemRecord>): Promise<void>;
-  deleteWorkoutItem(id: string): Promise<void>;
-
-  // Queries
-  getSessionsByAssignment(assignmentId: string): Promise<SessionRecord[]>;
-  getWorkoutItemsBySession(sessionId: string): Promise<WorkoutItemRecord[]>;
-  getRecentSessions(limit: number): Promise<SessionRecord[]>;
-}
-```
-
-**Key patterns**:
-- All operations are async and use Promises
-- `getX` returns `null` if not found
-- Bulk operations accept arrays
-- Queries support filtering and pagination
-
-## Supabase Integration
-
-**Location**: `packages/shared/src/gymPilotSupabase.ts`
-
-Direct Supabase client methods for when repository abstraction isn't sufficient.
-
-### Authentication
-
-```typescript
-import { gymPilotSupabase } from '@gym-pilot/shared';
-
-// Sign up
-const { data, error } = await gymPilotSupabase.auth.signUp({
-  email: 'user@example.com',
-  password: 'password123',
-});
-
-// Sign in
-const { data, error } = await gymPilotSupabase.auth.signInWithPassword({
-  email: 'user@example.com',
-  password: 'password123',
-});
-
-// Sign out
-await gymPilotSupabase.auth.signOut();
-
-// Get current session
-const { data: { session } } = await gymPilotSupabase.auth.getSession();
-```
-
-### Direct Database Queries
-
-When repository methods don't cover your use case:
-
-```typescript
-import { gymPilotSupabase } from '@gym-pilot/shared';
-
-// Select
-const { data, error } = await gymPilotSupabase
-  .from('gym_pilot_plan')
+const { data, error } = await getSupabaseClient()
+  .from(TableNames.WorkoutTemplate)
   .select('*')
   .eq('user_id', userId)
-  .order('created_at', { ascending: false });
-
-// Insert
-const { data, error } = await gymPilotSupabase
-  .from('gym_pilot_plan')
-  .insert([{ name: 'New Plan', user_id: userId }]);
-
-// Update
-const { error } = await gymPilotSupabase
-  .from('gym_pilot_plan')
-  .update({ name: 'Updated Name' })
-  .eq('id', planId);
-
-// Delete
-const { error } = await gymPilotSupabase
-  .from('gym_pilot_plan')
-  .delete()
-  .eq('id', planId);
 ```
 
-**Important**: Prefer the repository abstraction over direct Supabase calls when possible to maintain consistency.
+- `databaseTypes.ts` is generated from the database. Use `Tables<…>` and `TablesInsert<…>` from it instead of writing row types by hand.
+- Prefer explicit `insert` or `update` over `upsert` when you know which one you need.
+- When you add a new call pattern, add it to the call inventory in [data-schema.md](data-schema.md#supabase-call-inventory).
 
-## Common Patterns
+### Focused data services
 
-### View Model Builders
+Before writing a new query, check [packages/shared/src/dataServices](../packages/shared/src/dataServices) for an existing helper:
 
-Build strongly-typed view models from domain data:
+| Module | Covers |
+| --- | --- |
+| `sessionDataService.ts` | Timetable sessions, bookings and attendance (`createSession`, `bookSession`, `recordSession`, `cancelBooking`, `listSessions`, `listBookings`, `saveTimetableAttendance`) |
+| `userSessionDataService.ts` | A user's recorded workouts (`getUserSessions`, `getUserSession`, `updateUserSession`, `deleteUserSession`) |
+| `userSessionWorkItemDataService.ts` | Exercise rows within a recorded workout |
+| `workoutHistoryDataService.ts` | Paged history reads for progress, personal bests and streaks |
+| `workoutAssignmentDataService.ts` | Building the rows that copy a plan into an assignment |
+| `importedWorkoutsDataService.ts` | Apple Fitness and spreadsheet imports |
+| `auditLogDataService.ts`, `errorLogDataService.ts`, `userActivityDataService.ts` | Log tables |
 
-```typescript
-// In feature domain
-export function buildPlanViewModel(
-  plan: PlanRecord,
-  assignments: AssignmentRecord[]
-): PlanViewModel {
-  return {
-    id: plan.id,
-    name: plan.name,
-    assignmentCount: assignments.length,
-    lastModified: new Date(plan.updated_at).toLocaleDateString(),
-  };
-}
+`gymPilotSupabase.ts` is a compatibility layer. It re-exports profile, activity and session helpers from these modules so older imports keep working. Add new helpers to a focused module, not there.
 
-// Usage in component
-const viewModel = buildPlanViewModel(plan, assignments);
+## Offline session recording
+
+```ts
+import { saveSessionOrQueue, syncPendingSessions } from '@gym-pilot/shared'
+
+const result = await saveSessionOrQueue(session, workoutItems, userId)
+// "saved": uploaded now. "queued": stored on the device, uploaded later.
 ```
 
-**Benefits**:
-- Testable independently from React
-- Clear data transformation logic
-- Reusable across components
+`saveSessionOrQueue` queues only when the device is offline or the request fails with a network error. If Supabase rejects the data, it throws. `syncPendingSessions` uploads the queue and runs automatically when the browser comes back online (see `features/pending-sessions`).
 
-### Pure Helper Functions
+## Browser-only storage keys
 
-Extract filtering, grouping, and transformations into helpers:
+UI preferences that never leave the device use `localStorage` or `sessionStorage` directly. Every key is a named constant in [apps/web/src/constants/storageKeys.ts](../apps/web/src/constants/storageKeys.ts). Never write a key string inline. The full list is in [data-schema.md](data-schema.md#client-side-storage).
 
-```typescript
-// In feature domain
-export function filterActiveAssignments(
-  assignments: AssignmentRecord[],
-  now: Date = new Date()
-): AssignmentRecord[] {
-  return assignments.filter(
-    (a) => new Date(a.start_date) <= now && new Date(a.end_date) >= now
-  );
-}
+```ts
+import { REST_TIMER_SECONDS_KEY } from '../constants/storageKeys'
 
-export function groupAssignmentsByUser(
-  assignments: AssignmentRecord[]
-): Map<string, AssignmentRecord[]> {
-  const map = new Map<string, AssignmentRecord[]>();
-  for (const assignment of assignments) {
-    if (!map.has(assignment.user_id)) {
-      map.set(assignment.user_id, []);
-    }
-    map.get(assignment.user_id)!.push(assignment);
-  }
-  return map;
-}
-
-// Usage
-const active = filterActiveAssignments(assignments);
-const byUser = groupAssignmentsByUser(active);
+localStorage.setItem(REST_TIMER_SECONDS_KEY, String(seconds))
 ```
 
-### Logging
+## Logging
 
-Always use the shared logger instead of `console.*`:
+Use the shared logger instead of `console.*`:
 
-```typescript
-import { logger } from '@gym-pilot/shared';
+```ts
+import { logger } from '@gym-pilot/shared'
 
-// Log levels
-logger.error('Operation failed', { error, context });
-logger.warn('Deprecated API used', { api: 'oldMethod' });
-logger.info('Session created', { sessionId: '123' });
+logger.info('Session saved', { sessionId })
+logger.warn('Falling back to local data', { key })
+logger.error('Failed to save plan', { error })
 ```
 
-**Why not console?**
-- Centralized logging management
-- Can be redirected to services (e.g., error reporting)
-- Consistent formatting
-- Supports log levels
+`logger` provides `debug`, `info`, `warn`, `error` and `log`. `persistErrorLog` and `persistAuditLog` also write to the `error_log` and `audit_log` tables, but only when those settings are switched on in admin app settings.
 
-### Error Handling
+## Patterns for feature code
 
-```typescript
-try {
-  const plan = await persistenceRepository.getPlan(planId);
-  if (!plan) {
-    throw new Error(`Plan not found: ${planId}`);
-  }
-  // Process plan
-} catch (error) {
-  logger.error('Failed to process plan', { error, planId });
-  // Notify user
+Keep React out of business rules. Put filtering, grouping, mapping and state transitions in a pure function under `features/<name>/domain/` and test it there. The hook or page then calls the function.
+
+```ts
+// For example, in features/assignments/domain/
+export function filterAssignmentsForUser(
+  assignments: Assignment[],
+  userId: string,
+): Assignment[] {
+  return assignments.filter((a) => a.assignedUserId === userId)
 }
 ```
 
-## File Organization Reference
-
-When creating new features or services:
-
-```
-feature/
-├── domain/
-│   ├── types.ts              # Domain types and interfaces
-│   ├── helpers.test.ts        # Pure function tests
-│   ├── helpers.ts             # Pure helpers (filtering, grouping, transforms)
-│   ├── viewModel.test.ts      # View model builder tests
-│   └── viewModel.ts           # View model constructors
-├── hooks/
-│   ├── useFeature.test.ts
-│   └── useFeature.ts          # React hook orchestration
-├── services/
-│   ├── featureRepository.ts   # Persistence abstractions
-│   └── featureService.ts      # API/external service calls
-└── index.ts                   # Public exports
-```
-
-Shared persistence:
-```
-packages/shared/
-├── repositories/
-│   ├── persistenceRepository.ts   # Main repository abstraction
-│   └── index.ts                   # Public exports
-├── dataServices/
-│   ├── sessionDataService.ts      # Session-specific queries
-│   └── index.ts
-└── gymPilotSupabase.ts            # Direct Supabase client
-```
-
----
-
-For more details on architecture and conventions, see [.github/copilot-instructions.md](.github/copilot-instructions.md).
+For the full set of architecture rules, see [.github/copilot-instructions.md](../.github/copilot-instructions.md).

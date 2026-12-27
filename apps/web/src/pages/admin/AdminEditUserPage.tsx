@@ -1,3 +1,4 @@
+import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import {
   getSupabaseClient,
   getSupabaseAuthUserById,
@@ -62,7 +63,7 @@ export function AdminEditUserPage() {
 
     try {
       const { data, error } = await client
-        .from('gym_pilot_profile')
+        .from(TableNames.Profile)
         .select('*')
         .eq('user_id', userId)
         .maybeSingle()

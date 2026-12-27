@@ -1,7 +1,18 @@
+/**
+ * Browser storage keys used by the web app.
+ *
+ * Every key the app reads or writes lives here, so storage stays auditable.
+ * docs/data-schema.md ("Client-side storage") lists where each one is stored and
+ * what it holds: update that table when you add or change a key.
+ *
+ * Keys for records synced through the shared persistence layer (plans,
+ * assignments) are defined in packages/shared/src/storageKeys.ts.
+ */
+
+export { PLANS_KEY } from '@gym-pilot/shared'
+
 export const HOME_FILTER_KEY = 'gym-pilot.home-filters'
 export const FAVORITES_KEY = 'gym-pilot.favorites'
-export const PLANS_KEY = 'gym-pilot-plans'
-export const ASSIGNMENTS_KEY = 'gym-pilot-assignments'
 export const TIMETABLE_ATTENDANCE_KEY = 'gym-pilot.timetable-attendance'
 export const SPREADSHEET_INPUT_KEY = 'gym-pilot:spreadsheetImportInput'
 export const SPREADSHEET_PREVIEW_KEY = 'gym-pilot:spreadsheetImportPreview'

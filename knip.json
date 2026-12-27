@@ -2,18 +2,16 @@
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "workspaces": {
     "apps/web": {
-      "entry": ["src/main.tsx"],
-      "project": ["src/**/*.ts", "src/**/*.tsx"]
+      "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/shared": {
-      "entry": ["src/index.ts"],
-      "project": ["src/**/*.ts", "src/**/*.tsx"]
+      "entry": ["src/**/*.test.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/types": {
-      "entry": ["src/index.ts"],
-      "project": ["src/**/*.ts", "src/**/*.tsx"]
+      "project": ["src/**/*.ts"]
     }
   },
-  "ignore": [],
-  "ignoreDependencies": []
+  "ignore": ["supabase/functions/**"],
+  "ignoreWorkspaces": ["apps/mobile-expo", "apps/mobile-react-native"]
 }

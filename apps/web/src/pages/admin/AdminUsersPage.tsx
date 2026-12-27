@@ -1,3 +1,4 @@
+import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import {
   getSupabaseClient,
   listSupabaseAuthUsers,
@@ -37,7 +38,7 @@ export function AdminUsersPage() {
     }
 
     const { data, error } = await client
-      .from('gym_pilot_profile')
+      .from(TableNames.Profile)
       .select('user_id, friendly_name, email, trainer_id, must_change_password')
 
     const profileSelectionError =
@@ -61,7 +62,7 @@ export function AdminUsersPage() {
     const fallbackSelection =
       profileSelectionError === null && error
         ? await client
-            .from('gym_pilot_profile')
+            .from(TableNames.Profile)
             .select('user_id, friendly_name, must_change_password')
         : null
 

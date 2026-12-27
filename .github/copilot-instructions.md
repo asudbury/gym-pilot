@@ -2,7 +2,7 @@
 
 ## Project overview
 
-- This repository is a monorepo with a Vite React web app in apps/web, shared packages in packages/, and Supabase assets in supabase/.
+- This repository is a monorepo with a Vite React web app in apps/web, a SwiftUI HealthKit app in apps/mobile-ios-native, shared packages in packages/, and Supabase migrations and Edge Functions in supabase/. The README has a feature-to-code map.
 - Prefer small, focused changes that preserve current behavior while making the codebase easier to maintain.
 
 ## Architecture principles
@@ -12,6 +12,7 @@
 - Keep hooks thin and focused on React state, effects, and side effects. If logic can be expressed as a decision or transformation, move it into a pure function in the feature domain instead of keeping it inline in the hook.
 - Prefer pure helpers for state transitions, view-model construction, normalization, validation, filtering, grouping, role resolution, and route selection so they can be tested independently from React.
 - Use shared packages under packages/ for cross-cutting types and data contracts whenever the logic is shared outside a single page.
+- Dependencies point one way: apps/web may import from packages/, but packages/ must never import from apps/. Shared storage keys live in `packages/shared/src/storageKeys.ts`.
 - Keep page-level components thin; they should orchestrate state and render views rather than contain domain logic inline.
 - Centralise shared persistence and storage orchestration behind repository-style abstractions in packages/shared so local-first and remote-backed flows remain consistent and testable.
 
@@ -46,7 +47,9 @@
 ## Supabase and documentation expectations
 
 - Treat documentation as part of the implementation. If a change affects Supabase tables, columns, relationships, persistence flows, storage keys, or client-side calls, update the relevant docs in the same change.
-- When changing Supabase tables, columns, relationships, or client-side calls, update the documentation in [docs/data-schema.md](docs/data-schema.md) and keep the Mermaid schema diagram in sync. This includes keeping the documented table names current, such as gym_pilot_user_session, gym_pilot_user_session_workout_item, gym_pilot_profile, gym_pilot_plan, and assignment.
+- When changing Supabase tables, columns, relationships, or client-side calls, update the documentation in [docs/data-schema.md](docs/data-schema.md) and keep the Mermaid schema diagram in sync. Table names must match `TableNames` in `packages/shared/src/dataServices/tableNames.ts` (for example `user_workout`, `gym_pilot_user_session_workout_item`, `gym_pilot_profile`, `workout_plan`, `workout_assignment`); never write table names as string literals in code.
+- When adding or changing a browser storage key, add it to the "Client-side storage" tables in [docs/data-schema.md](docs/data-schema.md).
+- When changing how data is read or written, keep [docs/API.md](docs/API.md) accurate: it must only name functions that exist.
 - If the data model, persistence strategy, storage keys, or schema shape changes, update the relevant documentation immediately so the repo stays consistent.
 - Keep the schema reference, migration notes, and Mermaid diagram aligned with the current code and database model rather than leaving them stale.
 - Document the relevant Supabase call patterns and the target tables in the shared Supabase module so future changes are easy to audit.
@@ -59,7 +62,7 @@
 - Use explicit types for shared data structures and helper return values.
 - Prefer reusable domain types over ad-hoc inline object shapes.
 - Keep imports aligned with the new architecture: feature modules for domain logic, shared packages for shared contracts.
- - Prefer DB-generated types from `packages/shared/src/dataServices` (use `Tables`, `TablesInsert`) for table shapes and inserts; avoid creating duplicate manual alias types.
+- Prefer DB-generated types from `packages/shared/src/dataServices` (use `Tables`, `TablesInsert`) for table shapes and inserts; avoid creating duplicate manual alias types.
 - Add JSDoc comments for exported functions, shared helpers, and service modules, especially in packages/shared, describing purpose, inputs, outputs, side effects, and important assumptions.
 - Prefer concise JSDoc blocks like `/** ... */` above exported symbols rather than leaving complex logic undocumented.
 

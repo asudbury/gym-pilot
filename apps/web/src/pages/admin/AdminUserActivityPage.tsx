@@ -56,7 +56,7 @@ export function AdminUserActivityPage() {
     }
 
     const { data: profileData, error: profileError } = await client
-      .from('gym_pilot_profile')
+      .from(TableNames.Profile)
       .select('*')
       .eq('user_id', profileId)
       .maybeSingle()

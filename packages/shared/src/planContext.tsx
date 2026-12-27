@@ -1,6 +1,6 @@
 import type { Assignment, Plan, PlanItem, PlanSession, User, UserRole } from '@gym-pilot/types';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ASSIGNMENTS_KEY, PLANS_KEY } from '../../../apps/web/src/constants/storageKeys';
+import { ASSIGNMENTS_KEY, PLANS_KEY } from './storageKeys';
 import { listSupabaseProfiles } from './gymPilotSupabase';
 import { logger } from './logging';
 import { DexiePersistence, listJsonRecords } from './storage';

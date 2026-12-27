@@ -290,23 +290,23 @@ Row-level security: users can read their own roles and admins can read all roles
 
 The app uses a local-first data layer based on Dexie plus shared repository-style persistence helpers in `packages/shared`.
 
-- Dexie stores key/value records in IndexedDB.
-- Shared persistence helpers coordinate local and Supabase-backed reads and writes for plans, assignments, favourites, and profile data.
+- Dexie stores key/value records in IndexedDB (database `gym-pilot-db`).
+- Shared persistence helpers coordinate local and Supabase-backed reads and writes for plans, assignments, favourites, and profile data. [API.md](API.md#keyvalue-persistence-local-first) explains the read and write order.
 
 ## Supabase schema
 
-The current Supabase schema is defined in the migrations folder [supabase/migrations](supabase/migrations).
+The schema is built up by the migrations in [supabase/migrations](../supabase/migrations), applied in filename order with `supabase db push`. Older migrations create tables under earlier names (for example `gym_pilot_plan` and `gym_pilot_app_state`), and later migrations rename them. The table names in this document are the current ones, and they match `TableNames` in [tableNames.ts](../packages/shared/src/dataServices/tableNames.ts).
 
 ### Supabase call inventory
 
-The shared Supabase helpers in [packages/shared/src/gymPilotSupabase.ts](packages/shared/src/gymPilotSupabase.ts) centralise the app's remote persistence and auth calls. When this surface changes, update this section and the Mermaid diagram below.
+The shared Supabase helpers in [packages/shared/src/dataServices](../packages/shared/src/dataServices), re-exported through [gymPilotSupabase.ts](../packages/shared/src/gymPilotSupabase.ts), centralise the app's remote persistence and auth calls. When this surface changes, update this section and the Mermaid diagram below.
 
 | Area                    | Current call patterns                                                                                                                                                                                                                                                                                                                                                                                 | Tables / resources                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Auth and session        | `client.auth.getSession()`, `client.auth.signInWithOAuth()`, `client.auth.signInWithPassword()`, `client.auth.signUp()`, `client.auth.resetPasswordForEmail()`, `client.auth.updateUser()`, `client.auth.signOut()`                                                                                                                                                                                   | Supabase Auth users and session state                                                            |
 | Admin auth management   | `client.functions.invoke('admin-user-management', ...)` for privileged create/list/get auth-user operations. This function validates the caller's admin role and uses the service-role key only on the server-side Edge Function.                                                                                                                                                                      | `auth.users`, `gym_pilot_user_role`, `gym_pilot_profile`                                         |
-| Profiles and settings   | `loadSupabaseProfileSnapshot()`, `saveSupabaseProfileName()`, `saveSupabaseApplicationName()`, `saveSupabaseGymBrand()`, `saveSupabaseGymName()`, `saveSupabaseProfileAccessSettings()`, `saveSupabaseProfileFlag()`, `saveSupabaseProfileLastLoggedIn()`, `loadSupabaseProfileTermsAcceptance()`, `saveSupabaseProfileTermsAcceptance()`, `loadSupabaseProfileRoles()`, `saveSupabaseProfileRoles()` | `gym_pilot_profile`, `gym_pilot_user_role` |
-| Key/value persistence   | `loadSupabaseJsonRecord()`, `saveSupabaseJsonRecord()`, `removeSupabaseJsonRecord()`                                                                                                                                                                                                                                                                                                                  | `gym_pilot_app_state` plus table-specific rows for plans, assignments, favourites, and app state |
+| Profiles and settings   | `loadSupabaseProfileSnapshot()`, `saveSupabaseProfileName()`, `saveSupabaseApplicationName()`, `saveSupabaseGymBrand()`, `saveSupabaseGymName()`, `saveSupabaseProfileAccessSettings()`, `saveSupabaseProfileFlag()`, `loadSupabaseProfileTermsAcceptance()`, `saveSupabaseProfileTermsAcceptance()`, `loadSupabaseProfileRoles()`, `saveSupabaseProfileRoles()` | `gym_pilot_profile`, `gym_pilot_user_role` |
+| Key/value persistence   | `loadSupabaseJsonRecord()`, `saveSupabaseJsonRecord()`, `removeSupabaseJsonRecord()`                                                                                                                                                                                                                                                                                                                  | `app_state` for most keys. Plans, assignments and favourites map to their own tables (see [API.md](API.md#where-synced-keys-go-in-supabase)) |
 | Plans and assignments   | `select`, `insert`, `upsert`, `delete` against remote rows                                                                                                                                                                                                                                                                                                                                            | `workout_plan`, `workout_assignment`, `workout_assignment_session`, `workout_assignment_exercise` |
 | Favourites and folders  | `select`, `insert`, `upsert`, `delete` against remote rows                                                                                                                                                                                                                                                                                                                                            | `favourite_folder`, `favourite`                                                                  |
 | Activity logging        | `recordSupabaseUserActivity()` uses `insert` into `user_activity`; it skips inserts when the app is running on localhost-style hosts                                                                                                                                                                                                                                                        | `user_activity`                                                                        |
@@ -318,20 +318,11 @@ The shared Supabase helpers in [packages/shared/src/gymPilotSupabase.ts](package
 | Templates               | Create and reuse workout templates via `createWorkoutTemplate()`, `loadWorkoutTemplates()` and related helpers                                                                                                                                                                                                                                                                                         | `workout_template`, `workout_template_exercise`                                          |
 | Error and audit logging | `persistErrorLog()` and `persistAuditLog()` write to `error_log` and `audit_log` only when the matching app settings are enabled                                                                                                                                                                                                                                                  | `error_log`, `audit_log`                                                     |
 
-### Local-only records
-
-These records stay on the device and are never copied to Supabase as key/value data.
-
-| Store | Key | Contents |
-| --- | --- | --- |
-| IndexedDB `records` | `pending-session:<userId>:<sessionId>` | A recorded session and its workout rows, waiting to upload. Removed once uploaded. |
-| localStorage | `gym-pilot:rest-timer-seconds` | The last rest length chosen |
-
 ### Entity relationship overview
 
 ```mermaid
 erDiagram
-    auth_users ||--o{ gym_pilot_app_state : owns
+    auth_users ||--o{ app_state : owns
     auth_users ||--o{ gym_pilot_profile : owns
     auth_users ||--o{ gym_pilot_user_role : has
     auth_users ||--o{ favourite_folder : owns
@@ -345,7 +336,7 @@ erDiagram
     workout_assignment_session ||--o{ workout_assignment_exercise : contains
     user_workout ||--o{ gym_pilot_user_session_workout_item : contains
 
-    gym_pilot_app_state {
+    app_state {
         uuid id
         uuid user_id
         text key
@@ -528,12 +519,50 @@ erDiagram
 - auth metadata can mark a user as requiring a password change on next sign-in
 - privileged admin auth-user operations are routed through a server-side Edge Function so the web build never needs a service-role key
 
-### Client-side preference storage
+## Client-side storage
 
-The app currently keeps UI preferences such as theme choice and the version banner visibility in browser storage rather than Supabase.
+Everything the app keeps in the browser, and where it is defined. Keys in the first table go through the shared persistence layer and also sync to Supabase. Keys in the other tables never leave the device. Add a row here whenever you add a key.
 
-- `gym-pilot-theme-preference` is stored in localStorage and controls the light/dark theme
+### Synced key/value records (IndexedDB, then Supabase)
 
-These values are intentionally kept client-side because they are lightweight UI preferences rather than shared domain data. They are suitable for localStorage unless the product later decides that preferences should follow a user across devices or be managed as part of a broader profile experience.
+| Key | Defined in | Contents |
+| --- | --- | --- |
+| `gym-pilot-plans` | `PLANS_KEY`, [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts) | Workout plans |
+| `gym-pilot-assignments` | `ASSIGNMENTS_KEY`, same file | Workout assignments |
+| `gym-pilot.favorites` | `FAVORITES_KEY`, [apps/web/src/constants/storageKeys.ts](../apps/web/src/constants/storageKeys.ts) | Favourite links and folders |
 
-The schema is intentionally consolidated into a single migration so the profile, favourites, assignments, and activity tables can be applied together while remaining safe for existing environments.
+### Device-only IndexedDB records
+
+| Key | Defined in | Contents |
+| --- | --- | --- |
+| `gym-pilot-auth-session` | `features/auth/services/authRepository.ts` | The cached signed-in session. Excluded from sync by `LOCAL_ONLY_KEYS` in `packages/shared/src/storage.ts` |
+| `pending-session:<userId>:<sessionId>` | `packages/shared/src/pendingSessions.ts` | A recorded session and its workout rows, waiting to upload. Removed once uploaded |
+
+### localStorage
+
+Unless noted, the constant is in [apps/web/src/constants/storageKeys.ts](../apps/web/src/constants/storageKeys.ts).
+
+| Key | Constant | Contents |
+| --- | --- | --- |
+| `gym-pilot.timetable-attendance` | `TIMETABLE_ATTENDANCE_KEY` | Timetable attendance form state |
+| `gym-pilot:timetable-club` | `TIMETABLE_CLUB_KEY` | The club last selected on the timetable |
+| `gym-pilot:rest-timer-seconds` | `REST_TIMER_SECONDS_KEY` | The last rest length chosen |
+| `gym-pilot:install-hint-dismissed` | `INSTALL_HINT_KEY` | Whether the "install the app" hint was dismissed |
+| `gym-pilot-selected-template-exercises` | `TEMPLATE_EXERCISES_KEY` | Exercises picked for a template that hasn't been saved yet |
+| `gym-pilot:spreadsheetImportInput` | `SPREADSHEET_INPUT_KEY` | Raw text pasted into the Apple Fitness spreadsheet import |
+| `gym-pilot:spreadsheetImportPreview` | `SPREADSHEET_PREVIEW_KEY` | Parsed rows awaiting import confirmation |
+| `gym-pilot.exercise-picker.recent` | `EXERCISE_PICKER_RECENT_KEY` in `features/exercises/domain/exercisePickerStorage.ts` | Recently picked exercise ids |
+| `gym-pilot-theme-preference` | `THEME_STORAGE_KEY` in `features/auth/domain/uiPreferences.ts` | Light or dark theme |
+| `gym-pilot-remembered-email`, `gym-pilot-remember-email-preference` | `features/auth/domain/loginPreferences.ts` | The "remember my email" choice and the email itself |
+| `importedWorkoutAnalysisFilter` | `LOCAL_STORAGE_FILTER_KEY` in `pages/ImportedWorkoutAnalysisPage.tsx` | Filters on the workout analysis page |
+
+### sessionStorage (cleared when the tab closes)
+
+| Key | Defined in | Contents |
+| --- | --- | --- |
+| `gym-pilot.home-filters` | `HOME_FILTER_KEY` in `constants/storageKeys.ts` | Exercise list filters |
+| `gym-pilot-current-user-id` | `features/auth/services/authStorage.ts` | Id of the signed-in user |
+| `gym-pilot-auth-logout-pending` | `features/auth/services/authStorage.ts` | Set while a sign-out is in progress |
+| `gym-pilot-auth-expired` | `pages/LoginPage.tsx` | Shows the "your session expired" message once |
+
+These preferences stay in the browser because they are small UI choices, not shared data. Move one to the profile table only if it needs to follow the user across devices.

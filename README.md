@@ -1,157 +1,111 @@
 # Gym Pilot
 
-Gym Pilot is a monorepo for a fitness planning workspace with a React web app, shared packages, and Supabase-backed persistence. The current focus is a web-based plan builder for creating, editing, and exporting training plans, with local-first storage and optional remote sync for profiles, favourites, plans, and activity.
+Gym Pilot is a fitness planning app for trainers and gym members. Trainers build reusable workout templates and plans and assign them to members. Members record sessions, track personal bests and streaks, book timetable classes and import workouts from Apple Fitness.
 
-## What’s in this repo
+The web app is local-first. Data is written to the browser's IndexedDB (via Dexie) and synced to Supabase when the user is signed in and online.
 
-- Web app: a React + Vite experience for browsing exercises, building plans, managing favourites, and exporting workbooks
-- Mobile app: a lightweight app shell for future mobile development
-- Shared packages: reusable data, hooks, types, storage helpers, and plan state for the workspace
+## Repository layout
 
-## Key features
+| Path | What it is |
+| --- | --- |
+| [apps/web](apps/web) | The main product: a React 19 + Vite single-page app, deployed to GitHub Pages |
+| [apps/mobile-ios-native](apps/mobile-ios-native) | A SwiftUI iOS app that reads HealthKit data and uploads it to Supabase. See its [README](apps/mobile-ios-native/README.md) |
+| [packages/shared](packages/shared) | Code shared by the app and future clients: Supabase access, local/remote persistence, logging and plan state (published to the app as `@gym-pilot/shared`) |
+| [packages/types](packages/types) | Shared TypeScript domain types (`@gym-pilot/types`) |
+| [supabase/migrations](supabase/migrations) | Database schema history, applied with `supabase db push` |
+| [supabase/functions](supabase/functions) | Deno Edge Functions: `admin-user-management`, `healthkit-ingest`, `import-workouts`, `login`, `ping` |
+| [http](http) | REST Client request files for calling the Edge Functions by hand |
+| [docs](docs) | Developer documentation (see [Documentation](#documentation)) |
 
-- Browse and search exercises
-- Create and edit workout plans across multiple tabs
-- Organise favourites and quick links
-- Export plan tabs to Excel workbooks using ExcelJS
-- Persist data locally in the browser and optionally sync to Supabase
-- See personal bests and a progress chart for each exercise
-- Time rests between sets while recording a session
-- Track weekly workout streaks on the dashboard
-- Record sessions offline and upload them automatically on reconnecting
-- Support authenticated profile and access state flows
-- Guide new users through a welcome step that records terms-and-conditions acceptance before access is granted
+## Where to find each feature
 
-## Project structure
+Routes are declared in [apps/web/src/routes](apps/web/src/routes). Pages in [apps/web/src/pages](apps/web/src/pages) are kept thin. The logic behind them lives in [apps/web/src/features](apps/web/src/features), with each feature split into `domain/` (pure, tested helpers), `hooks/` and `services/`.
 
-- apps/web - main web application
-- apps/mobile-expo - mobile app shell
-- packages/shared - shared storage, Supabase helpers, and data utilities
-- packages/types - shared TypeScript types
-
-## Documentation
-
-- [docs/data-schema.md](docs/data-schema.md) - current data model, Supabase schema, and call inventory
-- [.github/copilot-instructions.md](.github/copilot-instructions.md) - repository conventions and refactor guidance for future changes
-- [Supabase](https://supabase.com/) - the hosted backend and database service used by the app
+| Feature | Route(s) | Code |
+| --- | --- | --- |
+| Dashboard and streaks | `/` (signed in) | `features/dashboard`, `features/streaks` |
+| Exercise catalogue | `/exercises`, `/exercise/:slug` | `features/exercises` |
+| Favourites | `/favourites` | `features/favourites` |
+| Workout templates | `/workout-templates` | `features/workoutTemplates` |
+| Workout plans | `/workout-plans` | `features/workoutPlans`, plus plan state helpers in `features/planBuilder/domain` |
+| Assignments | `/workout-assignments` | `features/assignments` |
+| Record a session, rest timer | `/record-session` | `features/session-record`, `features/rest-timer` |
+| Offline session queue | (background) | `features/pending-sessions`, `packages/shared/src/pendingSessions.ts` |
+| Session history | `/sessions` | `features/session-history` |
+| Personal bests and progress | `/personal-bests` | `features/progress` |
+| Timetable and class booking | `/timetable` | `features/timetable` |
+| Apple Fitness import and analysis | `/apple-fitness`, `/analysis` | `features/import`, `features/importedWorkouts` |
+| Sign-in, welcome and preferences | `/login`, `/welcome`, `/preferences` | `features/auth` |
+| Admin (users, settings, logs) | `/admin/*` | `features/admin` |
+| App shell (navigation, install hint) | all pages | `features/app-shell` |
 
 ## Getting started
 
-Install dependencies:
+You need Node.js 24 (the version CI uses) and npm. The repo uses npm workspaces, so install from the root:
 
 ```bash
 npm install
 ```
 
-If you want to use Supabase-backed persistence locally, copy the example environment file and provide the required values:
+The install also points git at [.githooks](.githooks). Its pre-commit hook formats the files you changed, then runs lint, type checks, all tests and a production build.
+
+To use Supabase-backed sync, create an environment file:
 
 ```bash
 cp apps/web/.env.example apps/web/.env
 ```
 
-Set at least:
+and set:
 
-- VITE_SUPABASE_URL
-- VITE_SUPABASE_ANON_KEY
-- VITE_ENABLE_ANALYTICS=false
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Your Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | The project's public anon key |
+| `VITE_ENABLE_ANALYTICS` | `true` loads Google Analytics. Keep it `false` locally |
 
-Do not expose `VITE_SUPABASE_SERVICE_ROLE_KEY` to the web app. Privileged admin user-management now runs through the server-side Supabase Edge Function in `supabase/functions/admin-user-management`.
+Never put the Supabase service-role key in the web app. Privileged user management runs server-side in the `admin-user-management` Edge Function.
 
-
-Run the web app locally:
+Start the app:
 
 ```bash
 npm run dev:web
 ```
 
-Build the web app for production:
+## Commands
 
-```bash
-npm run build:web
-```
+Run these from the repository root.
 
-## GitHub Pages deployment
+| Command | What it does |
+| --- | --- |
+| `npm run dev:web` | Start the Vite dev server |
+| `npm run build` | Type-check and build the web app for production |
+| `npm run format:web` | Format the web app with Prettier |
+| `npm run lint:web` | ESLint, a Prettier check and a type check for the web app |
+| `npm run typecheck:shared` | Type-check `packages/shared` |
+| `npm run test:all` | Run the web and shared Vitest suites (`test:web` and `test:shared` run one each) |
+| `npm run test:coverage` | Run all tests with coverage |
+| `npm run knip` | Report unused files, exports and dependencies |
+| `npm run verify` | Format, lint, type checks, tests, build and knip in one go. The pre-commit hook runs `verify:precommit`, which is the same minus knip |
+| `npm run sonar:up`, `npm run sonar:analyze` | Run SonarQube locally in Docker and analyse the repo |
+| `npm run format:swift`, `npm run lint:swift` | Format and lint the iOS app (needs SwiftFormat and SwiftLint) |
 
-The web app is configured for GitHub Pages under the repository subpath `/gym-pilot/`. If the repository name changes, update the base path in [apps/web/vite.config.ts](apps/web/vite.config.ts) so the built app, manifest, and install links continue to resolve correctly on the published site.
+## Deployment
 
-Run the test suite:
+Pushing to `master` runs [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml), which builds the web app and publishes it to GitHub Pages under `/gym-pilot/`. If the repository is renamed, update `base` in [apps/web/vite.config.ts](apps/web/vite.config.ts) so assets, the manifest and install links still resolve.
 
-```bash
-npm run test:all
-```
+Every push and pull request runs [quality-checks.yml](.github/workflows/quality-checks.yml): lint, shared type check, tests with coverage, a knip dependency check and a build.
 
-## Local tooling commands
+## Documentation
 
-Useful commands for local development and quality checks:
-
-```bash
-npm run format:web   # format the web app files
-npm run lint:web     # run ESLint for JS/JSX plus TS/TSX format and type checks
-npm run test:web     # run app Vitest suites
-npm run test:shared  # run shared package Vitest suites
-npm run test:coverage # run all tests with coverage output
-npm run knip         # check for unused files, exports, and dependencies
-npm run sonar:up     # start a local SonarQube instance with Docker
-npm run sonar:analyze # run SonarQube analysis against the local instance
-```
-
-## How to use the planner
-
-1. Open the web app and navigate to the plan builder.
-2. Search for exercises and add them to the active tab.
-3. Create additional tabs for different days or workout sections.
-4. Rename each tab to match your plan.
-5. Use the export button to download the full plan as an Excel workbook with one worksheet per tab.
+| Document | Read it when |
+| --- | --- |
+| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | You are making your first change: setup, branches, code style, PRs |
+| [docs/API.md](docs/API.md) | You need to read or write data: the persistence layer, Supabase helpers, storage keys and logging |
+| [docs/data-schema.md](docs/data-schema.md) | You are changing a table, a Supabase call or a storage key |
+| [docs/visibility-components.md](docs/visibility-components.md) | You are showing or hiding UI by device or subscription tier |
+| [docs/user-guide.md](docs/user-guide.md) | You want a non-technical overview of the product for trainers and staff |
+| [.github/copilot-instructions.md](.github/copilot-instructions.md) | You are an AI assistant, or want the full list of architecture rules |
 
 ## Tech stack
 
-- React 19
-- TypeScript
-- Vite
-- Tailwind CSS
-- ExcelJS
-- React Router
-- Supabase
-- Dexie
-- Vitest
-
-## Help — For Business Users
-
-This section is a short, non-technical guide describing what the product does and how to use it for planning, templates, and member assignments.
-
-- **Purpose:** Gym Pilot helps trainers and managers build repeatable workout plans from reusable workout templates, assign plans to members, and record session activity. It is designed to speed up programme creation and keep consistent workouts across staff.
-
-- **Core concepts:**
-	- **Workout Template:** a saved list of exercises (the building block). Templates snapshot exercise names and positions so they are stable.
-	- **Plan:** a collection of workout templates arranged into days/tabs and enriched with scheduling/assignment details.
-	- **Assignment:** a plan given to a user or cohort for a period of time.
-	- **Session:** a recorded training instance (actual performed workout) linked back to plan/template information for reporting.
-
-- **Common workflows (quick):**
-	1. Create a **Workout Template**: go to Templates → Create, add exercises, save. Templates are reusable across plans.
- 2. Build a **Plan**: create a new plan, add templates (or individual exercises) into tabs/days, adjust ordering, then save.
- 3. **Assign** a plan: from Plans, choose the plan and assign it to a member or group with start/end dates.
- 4. **Record Sessions**: members and trainers record sessions; data is stored locally and optionally synced to Supabase.
-
-- **Admin tasks & roles:**
-	- Admins can manage user profiles, roles, and view/override templates or assignments.
-	- Be mindful of access: templates and plans are owned by the creator unless transferred.
-
-- **Data & migrations:**
-	- The app persists data locally and can sync to a Supabase backend. Database migrations live in `supabase/migrations` and are applied with `supabase db push`.
-	- Template rows include a snapshot of exercise names to keep historical accuracy when exercise catalog entries change.
-	- Admin-only auth user management is handled by a Supabase Edge Function so service-role credentials stay server-side.
-
-- **Analytics & privacy:**
-	- Google Analytics loads only when `VITE_ENABLE_ANALYTICS=true` and should remain disabled for local development by default.
-
-- **Tips for non-technical staff:**
-	- Use Templates for commonly repeated sessions (e.g., "Full Body — Monday").
-	- Encourage naming consistency so exported plans are readable.
-	- Use Favourites to store quick links to frequently used plans or templates.
-
-- **Support & contacts:**
-	- For product questions, contact the product owner or the operations lead (add your team's contact info here).
-	- For technical deployments or DB migrations, contact the engineering lead and reference the `supabase/migrations` folder.
-
-If you'd like, I can turn this into a dedicated `docs/help.md` page, or expand any workflow into step-by-step screenshots or a short video script.
+React 19, TypeScript, Vite, Tailwind CSS, React Router, Recharts, Dexie (IndexedDB), Supabase (Postgres, Auth, Edge Functions), Vitest, SwiftUI and HealthKit.

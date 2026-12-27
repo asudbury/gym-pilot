@@ -1,10 +1,10 @@
-import { TableNames } from "@gym-pilot/shared/src/dataServices/tableNames";
+import { TableNames } from "./tableNames";
 import type { Assignment, PlanItem, PlanSession } from "@gym-pilot/types";
-import type { Plan, WorkoutPlanSession } from "../dataServices/types";
-import { logger } from "../logging"; // Assuming logger is defined elsewhere
+import type { Plan, WorkoutPlanExercise, WorkoutPlanSession } from "./types";
+import { logger } from "../logging";
 import { getSupabaseClient } from "../supabase";
+import { ASSIGNMENTS_KEY, PLANS_KEY } from "../storageKeys";
 import { getAuthenticatedUserId } from "../supabaseAuth";
-import type { WorkoutPlanExercise } from "./types";
 
 type PlanWithExercises = Plan & { planExercises?: WorkoutPlanExercise[] };
 
@@ -55,8 +55,8 @@ export function buildPlanSessionsWithExercises<
 const DEFAULT_SUPABASE_TABLE = TableNames.AppState;
 
 const SUPABASE_TABLE_BY_KEY: Record<string, string> = {
-  "gym-pilot-plans": TableNames.WorkoutPlan,
-  "gym-pilot-assignments": TableNames.WorkoutAssignment,
+  [PLANS_KEY]: TableNames.WorkoutPlan,
+  [ASSIGNMENTS_KEY]: TableNames.WorkoutAssignment,
 };
 
 export function normalizeFolderName(value?: string) {
@@ -151,7 +151,7 @@ export async function loadSupabaseJsonRecord<T>(
     return { found: false, value: null };
   }
 
-  if (key === "gym-pilot-plans") {
+  if (key === PLANS_KEY) {
     const { data: planData, error: planError } = await client
       .from(TableNames.WorkoutPlan)
       .select("id, plan_name, created_at, updated_at")
@@ -222,7 +222,7 @@ export async function loadSupabaseJsonRecord<T>(
     return { found: true, value: plans as T };
   }
 
-  if (key === "gym-pilot-assignments") {
+  if (key === ASSIGNMENTS_KEY) {
     const { data: assignmentRows, error: assignmentError } = await client
       .from(TableNames.WorkoutAssignment)
       .select(
@@ -353,7 +353,7 @@ export async function loadSupabaseJsonRecord<T>(
     );
 
     const { data, error } = await client
-      .from("favourite")
+      .from(TableNames.Favourite)
       .select("path,label,folder,folder_id")
       .eq("user_id", userId);
 
@@ -425,7 +425,7 @@ export async function saveSupabaseJsonRecord<T>(key: string, value: T) {
     return;
   }
 
-  if (key === "gym-pilot-plans") {
+  if (key === PLANS_KEY) {
     const plansToSave = Array.isArray(value)
       ? (value as PlanWithExercises[])
       : []; // Changed to Plan[]
@@ -508,7 +508,7 @@ export async function saveSupabaseJsonRecord<T>(key: string, value: T) {
     return;
   }
 
-  if (key === "gym-pilot-assignments") {
+  if (key === ASSIGNMENTS_KEY) {
     const assignments = Array.isArray(value) ? (value as Assignment[]) : [];
 
     const { error: deleteAssignmentsError } = await client

@@ -65,6 +65,7 @@ export * from "./schemaDocs";
 export * from "./sessionWorkout";
 export * from "./sessionWorkoutPersistence";
 export * from "./storage";
+export * from "./storageKeys";
 export {
   changeSupabasePassword,
   ensureAuthenticatedSupabaseSession,

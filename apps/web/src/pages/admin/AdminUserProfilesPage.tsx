@@ -1,3 +1,4 @@
+import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import {
   getSupabaseClient,
   getSupabaseAuthUserById,
@@ -62,7 +63,7 @@ export function AdminUserProfilesPage() {
       return
     }
 
-    const { data, error } = await client.from('gym_pilot_profile').select('*')
+    const { data, error } = await client.from(TableNames.Profile).select('*')
 
     if (error) {
       logger.error('[AdminUserProfiles] Could not load profile rows', error)

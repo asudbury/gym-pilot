@@ -1,4 +1,5 @@
 import type { UserRole } from "@gym-pilot/types";
+import { TableNames } from "./dataServices/tableNames";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "./logging";
 import {
@@ -100,7 +101,7 @@ async function loadSupabaseUserRolesByUserIds(
   }
 
   const { data, error } = await client
-    .from("gym_pilot_user_role")
+    .from(TableNames.UserRole)
     .select("user_id, role")
     .in("user_id", userIds);
 
@@ -259,7 +260,7 @@ export async function listSupabaseProfiles(): Promise<SupabaseProfile[]> {
     return [];
   }
 
-  const { data, error } = await client.from("gym_pilot_profile").select("*");
+  const { data, error } = await client.from(TableNames.Profile).select("*");
 
   if (error) {
     logger.error("[Supabase] Could not load profiles", error);
@@ -319,22 +320,20 @@ export async function listSupabaseProfiles(): Promise<SupabaseProfile[]> {
   }
 
   if (!profiles.some((profile) => profile.user_id === userId)) {
-    const { error: upsertError } = await client
-      .from("gym_pilot_profile")
-      .upsert(
-        {
-          user_id: userId,
-          friendly_name: null,
-          application_name: null,
-          gym_brand: null,
-          trainer_id: null,
-          account_tier: "free",
-          access_ends_at: null,
-          is_frozen: false,
-          must_change_password: false,
-        },
-        { onConflict: "user_id" },
-      );
+    const { error: upsertError } = await client.from(TableNames.Profile).upsert(
+      {
+        user_id: userId,
+        friendly_name: null,
+        application_name: null,
+        gym_brand: null,
+        trainer_id: null,
+        account_tier: "free",
+        access_ends_at: null,
+        is_frozen: false,
+        must_change_password: false,
+      },
+      { onConflict: "user_id" },
+    );
 
     if (upsertError) {
       logger.error(
@@ -345,7 +344,7 @@ export async function listSupabaseProfiles(): Promise<SupabaseProfile[]> {
     }
 
     const { data: refreshedData, error: refreshError } = await client
-      .from("gym_pilot_profile")
+      .from(TableNames.Profile)
       .select("*");
 
     if (refreshError) {
