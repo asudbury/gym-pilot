@@ -24,16 +24,8 @@ import {
   mapProfileRow,
   type ProfileDraft,
 } from '../../features/admin/domain/userProfiles'
-import { renderDashboardTimestamp } from '../../features/dashboard/domain/dashboardUtils'
+import { StoredTimestamp } from '../../components/admin/StoredTimestamp'
 import { UserProfileForm } from './UserProfileForm'
-
-const formatStoredTimestamp = (value?: string | null) => {
-  if (!value) {
-    return 'Not recorded yet'
-  }
-
-  return renderDashboardTimestamp(value) ?? 'Invalid date'
-}
 
 export function AdminUserProfilesPage() {
   const navigate = useNavigate()
@@ -302,17 +294,17 @@ export function AdminUserProfilesPage() {
                             <span className="font-medium text-slate-700">
                               Last login:
                             </span>{' '}
-                            {formatStoredTimestamp(
-                              selectedProfile.lastLoggedInAt,
-                            )}
+                            <StoredTimestamp
+                              value={selectedProfile.lastLoggedInAt}
+                            />
                           </p>
                           <p>
                             <span className="font-medium text-slate-700">
                               Previous login:
                             </span>{' '}
-                            {formatStoredTimestamp(
-                              selectedProfile.previousLastLoggedInAt,
-                            )}
+                            <StoredTimestamp
+                              value={selectedProfile.previousLastLoggedInAt}
+                            />
                           </p>
                         </div>
                       </div>

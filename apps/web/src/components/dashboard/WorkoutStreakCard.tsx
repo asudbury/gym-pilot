@@ -38,14 +38,21 @@ export function WorkoutStreakCard({
       }
     }
 
+    const handleSessionsUpdated = () => {
+      void loadSessions()
+    }
+
     void loadSessions()
-    globalThis.addEventListener(PENDING_SESSIONS_UPDATED_EVENT, loadSessions)
+    globalThis.addEventListener(
+      PENDING_SESSIONS_UPDATED_EVENT,
+      handleSessionsUpdated,
+    )
 
     return () => {
       isActive = false
       globalThis.removeEventListener(
         PENDING_SESSIONS_UPDATED_EVENT,
-        loadSessions,
+        handleSessionsUpdated,
       )
     }
   }, [userId])

@@ -16,15 +16,7 @@ import {
   type UserActivityProfileViewModel,
   type UserActivityRowViewModel,
 } from '../../features/admin/domain/userActivity'
-import { renderDashboardTimestamp } from '../../features/dashboard/domain/dashboardUtils'
-
-const formatStoredTimestamp = (value?: string | null) => {
-  if (!value) {
-    return 'Not recorded yet'
-  }
-
-  return renderDashboardTimestamp(value) ?? 'Invalid date'
-}
+import { StoredTimestamp } from '../../components/admin/StoredTimestamp'
 
 export function AdminUserActivityPage() {
   const navigate = useNavigate()
@@ -213,13 +205,13 @@ export function AdminUserActivityPage() {
                   <span className="font-medium text-slate-700">
                     Your last login:
                   </span>{' '}
-                  {formatStoredTimestamp(profile.lastLoggedInAt)}
+                  <StoredTimestamp value={profile.lastLoggedInAt} />
                 </p>
                 <p>
                   <span className="font-medium text-slate-700">
                     Your previous login:
                   </span>{' '}
-                  {formatStoredTimestamp(profile.previousLastLoggedInAt)}
+                  <StoredTimestamp value={profile.previousLastLoggedInAt} />
                 </p>
               </div>
             </div>
@@ -280,7 +272,7 @@ export function AdminUserActivityPage() {
                             {activity.eventType}
                           </span>
                           <span className="text-xs text-slate-500">
-                            {formatStoredTimestamp(activity.createdAt)}
+                            <StoredTimestamp value={activity.createdAt} />
                           </span>
                         </div>
                         {activityDetails ? (

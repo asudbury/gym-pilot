@@ -1,4 +1,4 @@
-import { recordSupabaseUserActivity } from '@gym-pilot/shared'
+import { looksLikeEmail, recordSupabaseUserActivity } from '@gym-pilot/shared'
 
 function getDeviceContext() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
@@ -60,7 +60,7 @@ function sanitizeWelcomeJourneyData(eventData: Record<string, unknown>) {
     if (
       typeof value === 'string' &&
       /email/i.test(key) &&
-      /.+@.+\..+/.test(value)
+      looksLikeEmail(value)
     ) {
       sanitizedPayload[key] = '*user-email-address'
     }

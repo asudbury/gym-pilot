@@ -20,7 +20,7 @@ export async function getUserActivity(
 
 /** Deletes every row in the user activity table. Use with caution – intended for admin/dev use only. */
 export async function deleteAllActivity(): Promise<{
-  data: unknown | null;
+  data: unknown;
   error: PostgrestError | null;
 }> {
   const client = getSupabaseClient();

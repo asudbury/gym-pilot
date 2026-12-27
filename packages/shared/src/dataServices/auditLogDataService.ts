@@ -20,7 +20,7 @@ export async function getAuditLogs(
 
 /** Deletes every row in the audit log table. Use with caution – intended for admin/dev use only. */
 export async function deleteAllAuditLogs(): Promise<{
-  data: unknown | null;
+  data: unknown;
   error: PostgrestError | null;
 }> {
   const client = getSupabaseClient();

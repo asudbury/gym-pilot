@@ -1,6 +1,7 @@
 import type { UserRole } from '@gym-pilot/types'
 import { getDisplayRoles } from './adminUtils'
 import type { AdminProfileRow } from './adminUtils'
+import { textOrEmpty } from '../../../utils/formatUtils'
 
 export type AdminProfileRowLike = AdminProfileRow
 
@@ -46,11 +47,11 @@ export function mapProfileRow(
   const emailValue = row.email
 
   return {
-    id: String(row.user_id ?? ''),
+    id: textOrEmpty(row.user_id),
     name:
       typeof friendlyNameValue === 'string' && friendlyNameValue.trim()
         ? friendlyNameValue.trim()
-        : String(row.user_id ?? ''),
+        : textOrEmpty(row.user_id),
     roles: getDisplayRoles(Array.isArray(row.roles) ? row.roles : undefined),
     applicationName:
       typeof row.application_name === 'string' ? row.application_name : null,
@@ -65,7 +66,7 @@ export function mapProfileRow(
     email:
       typeof emailValue === 'string' && emailValue.trim()
         ? emailValue.trim()
-        : (emailLookup.get(String(row.user_id ?? '')) ?? null),
+        : (emailLookup.get(textOrEmpty(row.user_id)) ?? null),
     trainerId: typeof row.trainer_id === 'string' ? row.trainer_id : null,
     mustChangePassword: Boolean(row.must_change_password),
     lastLoggedInAt:

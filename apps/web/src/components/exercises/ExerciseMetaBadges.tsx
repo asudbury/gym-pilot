@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { keysForLabels } from '../../utils/arrayUtils'
 import { getToneClass, type ToneName } from '../toneClasses'
 
 type BadgeTone = ToneName
@@ -35,13 +36,15 @@ export function ExerciseMetaBadges({
   className,
   pillClassName,
 }: Readonly<ExerciseMetaBadgesProps>) {
+  const keys = keysForLabels(values)
+
   return (
     <div
       className={['flex flex-wrap gap-2', className].filter(Boolean).join(' ')}
     >
       {values.map((value, index) => (
         <InfoPill
-          key={`${value}-${index}`}
+          key={keys[index]}
           tone={tones?.[index] ?? 'default'}
           className={pillClassName}
         >

@@ -1,9 +1,10 @@
 import { TableNames } from "@gym-pilot/shared/src/dataServices/tableNames";
 import type { AppSettingValue } from "./appSettings";
+import { createUUID } from "./utils";
 
 const loggerAppName = "gym-pilot";
 
-function buildErrorLogDetails(details?: Record<string, unknown> | unknown) {
+function buildErrorLogDetails(details?: unknown) {
   const currentUserContext =
     typeof window === "undefined"
       ? null
@@ -44,11 +45,7 @@ function buildErrorLogDetails(details?: Record<string, unknown> | unknown) {
     return currentUserContext;
   }
 
-  if (
-    typeof details === "object" &&
-    details !== null &&
-    !Array.isArray(details)
-  ) {
+  if (typeof details === "object" && !Array.isArray(details)) {
     return {
       ...currentUserContext,
       ...details,
@@ -70,14 +67,31 @@ export interface LogEntry {
 
 const logs: LogEntry[] = [];
 
+/** Turns the first argument of a log call into the stored error message. */
+function describeLogMessage(value: unknown): string {
+  if (value instanceof Error) {
+    return value.message;
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  if (value === null || value === undefined) {
+    return "";
+  }
+  try {
+    return JSON.stringify(value) ?? "";
+  } catch {
+    // Circular or otherwise unserialisable values: store the type instead.
+    return Object.prototype.toString.call(value);
+  }
+}
+
 export function createEntry(
   level: LogEntry["level"],
   args: unknown[],
 ): LogEntry {
   return {
-    id:
-      globalThis.crypto?.randomUUID?.() ??
-      `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    id: createUUID(),
     level,
     timestamp: Date.now(),
     args,
@@ -162,7 +176,7 @@ export function shouldPersistAuditLogs(
  */
 export async function persistErrorLog(
   message: string,
-  details?: Record<string, unknown> | unknown,
+  details?: unknown,
 ): Promise<void> {
   const { getSupabaseClient } = await import("./supabase");
   const { loadAppSettings } = await import("./appSettingsService");
@@ -203,7 +217,7 @@ export async function persistErrorLog(
  */
 export async function persistAuditLog(
   message: string,
-  details?: Record<string, unknown> | unknown,
+  details?: unknown,
 ): Promise<void> {
   const { getSupabaseClient } = await import("./supabase");
   const { loadAppSettings } = await import("./appSettingsService");
@@ -281,7 +295,7 @@ export class LoggingService implements ILoggingService {
       addLog(entry);
       console.error(...formatConsolePretty(loggerAppName, "error", args));
       void persistErrorLog(
-        args[0] instanceof Error ? args[0].message : String(args[0] ?? ""),
+        describeLogMessage(args[0]),
         args.length > 1 ? args[1] : undefined,
       );
     }

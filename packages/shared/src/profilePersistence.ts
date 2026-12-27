@@ -311,7 +311,7 @@ function sameRoles(current: UserRole[], next: UserRole[]): boolean {
  *   create-user page's non-persisting client.
  */
 export async function saveSupabaseProfileRoles(
-  roles: Array<UserRole | string> | UserRole | null | undefined,
+  roles: string[] | UserRole | null | undefined,
   userId?: string,
   clientOverride?: SupabaseClient,
 ) {

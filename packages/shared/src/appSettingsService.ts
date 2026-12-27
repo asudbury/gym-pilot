@@ -35,9 +35,11 @@ export async function loadAppSetting(
 ): Promise<AppSettingValue> {
   const settings = await loadAppSettings();
   const defaultSettings = getDefaultAppSettings();
-  const resolvedValue = settings[key] ?? defaultSettings[key];
-
-  return resolvedValue === undefined ? (fallback ?? null) : resolvedValue;
+  // Stored settings can lack keys the types say are present.
+  if (key in settings || key in defaultSettings) {
+    return settings[key] ?? defaultSettings[key];
+  }
+  return fallback ?? null;
 }
 
 export async function saveAppSetting(

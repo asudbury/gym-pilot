@@ -58,19 +58,12 @@ export function WorkoutsOverTimeChart({
           weekday: 'short',
         })
 
-      case 'last31days':
-      case 'thisMonth':
-        return date.toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'short',
-        })
-
       case 'thisYear':
         return date.toLocaleDateString('en-GB', {
           month: 'short',
         })
 
-      default:
+      default: // includes 'last31days' and 'thisMonth'
         return date.toLocaleDateString('en-GB', {
           day: 'numeric',
           month: 'short',

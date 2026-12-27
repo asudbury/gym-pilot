@@ -84,7 +84,10 @@ export function createPersistenceRepository<TListResponse = unknown>(
       const missingMarker = Symbol("missing");
 
       try {
-        const localValue = await loadLocal<T>(key, missingMarker as T);
+        const localValue = await loadLocal<T | typeof missingMarker>(
+          key,
+          missingMarker,
+        );
 
         if (localValue !== missingMarker) {
           return localValue;
@@ -134,7 +137,10 @@ export function createPersistenceRepository<TListResponse = unknown>(
         shouldSkipRemoteSave = true;
       } else {
         try {
-          const existingValue = await loadLocal<T>(key, missingMarker as T);
+          const existingValue = await loadLocal<T | typeof missingMarker>(
+            key,
+            missingMarker,
+          );
 
           if (
             existingValue !== missingMarker &&

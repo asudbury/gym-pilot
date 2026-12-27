@@ -31,7 +31,8 @@ export type SupabaseProfileUpdatePayload = Partial<{
   email: string | null;
   gym_name: string | null;
   gym_club_id: number | null;
-  account_tier: SupabaseAccessTier | string | null;
+  /** Normally a `SupabaseAccessTier`, but stored as free text. */
+  account_tier: string | null;
   access_ends_at: string | null;
   is_frozen: boolean;
   must_change_password: boolean;

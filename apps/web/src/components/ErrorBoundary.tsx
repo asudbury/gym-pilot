@@ -25,12 +25,13 @@ class ErrorBoundary extends Component<Props, State> {
     logger.error('Uncaught error:', error, errorInfo)
   }
 
-  public render() {
-    if (this.state.hasError) {
-      return <InternalServerErrorPage />
-    }
-
-    return this.props.children
+  public render(): ReactNode {
+    const content: ReactNode = this.state.hasError ? (
+      <InternalServerErrorPage />
+    ) : (
+      this.props.children
+    )
+    return content
   }
 }
 

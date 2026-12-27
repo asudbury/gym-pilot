@@ -107,7 +107,7 @@ export function AssignmentCreatePage() {
     [plans, selectedPlanId],
   )
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!selectedPlan) {

@@ -246,7 +246,7 @@ function extractWeight(value: string | null): string | null {
     return null
   }
 
-  const match = /(\d+(?:\.\d+)?)(?:\s*)(kg|lb)/i.exec(value)
+  const match = /(?<!\d)(\d+(?:\.\d+)?)\s*(kg|lb)/i.exec(value)
   return match ? `${match[1]}${match[2].toLowerCase()}` : null
 }
 
@@ -255,7 +255,7 @@ function parseDurationMinutes(value: string | null): number | null {
     return null
   }
 
-  const match = /(\d+(?:\.\d+)?)(?:\s*)(m|min|mins|minutes|minute)\b/i.exec(
+  const match = /(?<!\d)(\d+(?:\.\d+)?)\s*(m|min|mins|minutes|minute)\b/i.exec(
     value,
   )
   if (!match) {

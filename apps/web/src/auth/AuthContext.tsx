@@ -61,8 +61,8 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
     updateGymBrand: updateGymBrandInModule,
     updateGymName: updateGymNameInModule,
   } = useAuthModule(users)
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>(
-    () => readStoredThemePreference(),
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
+    readStoredThemePreference(),
   )
 
   useEffect(() => {
@@ -180,10 +180,6 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
     }
 
     await updateGymNameInModule(gymName, gymBrand)
-  }
-
-  const setThemePreference = (theme: 'light' | 'dark') => {
-    setThemePreferenceState(theme)
   }
 
   const value = useMemo<AuthContextValue>(

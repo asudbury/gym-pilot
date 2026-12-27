@@ -46,7 +46,7 @@ export function ResetPasswordPage() {
     return state?.from?.pathname || '/'
   }, [location.state])
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setIsSubmitting(true)
     setStatusMessageText('')
@@ -269,8 +269,8 @@ export function ResetPasswordPage() {
                   length: v.length >= 8,
                   lower: /[a-z]/.test(v),
                   upper: /[A-Z]/.test(v),
-                  number: /[0-9]/.test(v),
-                  special: /[^A-Za-z0-9]/.test(v),
+                  number: /\d/.test(v),
+                  special: /[^A-Za-z\d]/.test(v),
                 })
               }}
               required

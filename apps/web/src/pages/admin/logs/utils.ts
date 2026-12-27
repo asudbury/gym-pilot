@@ -24,7 +24,8 @@ export function formatDetails(details: unknown): string {
   try {
     return JSON.stringify(details, null, 2)
   } catch {
-    return String(details)
+    // Circular or otherwise unserialisable details.
+    return '(details could not be displayed)'
   }
 }
 
@@ -40,22 +41,6 @@ export function formatTimestamp(value: string | null): string {
   }
 
   return date.toLocaleString()
-}
-
-export function formatActivityDetails(details: unknown): string {
-  if (!details) {
-    return '—'
-  }
-
-  if (typeof details === 'string') {
-    return details
-  }
-
-  try {
-    return JSON.stringify(details, null, 2)
-  } catch {
-    return String(details)
-  }
 }
 
 export function filterLogEntriesByText<T extends Record<string, unknown>>(

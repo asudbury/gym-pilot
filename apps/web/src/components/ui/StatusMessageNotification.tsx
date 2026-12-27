@@ -3,17 +3,14 @@ import { useMemo } from 'react'
 import { logger } from '@gym-pilot/shared'
 import { DecorativeIcon } from './DecorativeIcon'
 
-// Define a type that StatusMessageNotification can gracefully handle
-export type DisplayableError =
-  | string
-  | Error
-  | { message: string; code?: string; details?: unknown; hint?: unknown }
-  | unknown
-  | null
 type StatusTone = 'default' | 'error' | 'success' | 'info'
 
 interface StatusMessageNotificationProps {
-  message: DisplayableError
+  /**
+   * What to show: a string, an Error, an object with a `message` (such as a
+   * Supabase error), or null for nothing. Other values are shown as JSON.
+   */
+  message: unknown
   tone?: StatusTone
   className?: string
   onDismiss?: () => void
@@ -38,18 +35,13 @@ export function StatusMessageNotification({
       return message.message
     }
 
-    // Handle objects with a 'message' property (like the one you provided)
-    if (
-      typeof message === 'object' &&
-      message !== null &&
-      'message' in message &&
-      typeof message.message === 'string'
-    ) {
-      return (message as { message: string }).message
-    }
+    if (typeof message === 'object') {
+      // Objects with a 'message' property, such as Supabase errors.
+      if ('message' in message && typeof message.message === 'string') {
+        return message.message
+      }
 
-    // Fallback for other objects, try to stringify for more info than '[object Object]'
-    if (typeof message === 'object' && message !== null) {
+      // Other objects: JSON gives more information than '[object Object]'.
       try {
         return `An unexpected error occurred: ${JSON.stringify(message)}`
       } catch (jsonError) {
@@ -57,11 +49,19 @@ export function StatusMessageNotification({
           'Failed to JSON.stringify error object in StatusMessage:',
           jsonError,
         )
+        return 'An unexpected error occurred.'
       }
     }
 
-    // Final fallback for primitives or other unexpected types
-    return `An unexpected error occurred: ${String(message)}`
+    if (
+      typeof message === 'number' ||
+      typeof message === 'boolean' ||
+      typeof message === 'bigint'
+    ) {
+      return `An unexpected error occurred: ${message}`
+    }
+
+    return 'An unexpected error occurred.'
   }, [message])
 
   if (!resolvedMessage) {

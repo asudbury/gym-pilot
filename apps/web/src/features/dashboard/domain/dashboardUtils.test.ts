@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   formatDashboardTimestamp,
-  renderDashboardTimestamp,
+  describeStoredTimestamp,
 } from './dashboardUtils'
 
 describe('formatDashboardTimestamp', () => {
@@ -42,7 +42,7 @@ describe('formatDashboardTimestamp', () => {
     const result = formatDashboardTimestamp(isoFiveDaysAgo)
 
     // Should say "X days ago"
-    expect(result).toMatch(/\d+ days ago,/)
+    expect(result).toMatch(/^\d+ days ago,/)
   })
 
   it('formats older dates with full date and time', () => {
@@ -58,49 +58,33 @@ describe('formatDashboardTimestamp', () => {
   })
 })
 
-describe('renderDashboardTimestamp', () => {
-  it('returns null for null or undefined input', () => {
-    expect(renderDashboardTimestamp()).toBeNull()
-    expect(renderDashboardTimestamp(null)).toBeNull()
+describe('describeStoredTimestamp', () => {
+  it('says when nothing is recorded', () => {
+    expect(describeStoredTimestamp()).toEqual({
+      text: 'Not recorded yet',
+      isToday: false,
+    })
+    expect(describeStoredTimestamp(null).text).toBe('Not recorded yet')
   })
 
-  it('returns null for invalid dates', () => {
-    expect(renderDashboardTimestamp('invalid')).toBeNull()
+  it('says when the date is invalid', () => {
+    expect(describeStoredTimestamp('invalid')).toEqual({
+      text: 'Invalid date',
+      isToday: false,
+    })
   })
 
-  it("wraps today's timestamp in span element", () => {
-    const now = new Date()
-    const isoNow = now.toISOString()
-    const result = renderDashboardTimestamp(isoNow)
+  it("marks today's timestamp", () => {
+    const result = describeStoredTimestamp(new Date().toISOString())
 
-    // Should return a React element (object with type property)
-    expect(result).toBeDefined()
-    expect(typeof result).toBe('object')
-    if (result && typeof result === 'object' && 'props' in result) {
-      expect((result as any).props.children).toContain('Today,')
-    }
+    expect(result.isToday).toBe(true)
+    expect(result.text).toContain('Today,')
   })
 
-  it('returns plain string for non-today dates', () => {
-    const yesterday = new Date()
-    yesterday.setDate(yesterday.getDate() - 1)
-    yesterday.setHours(14, 30, 0)
-    const isoYesterday = yesterday.toISOString()
-    const result = renderDashboardTimestamp(isoYesterday)
+  it('does not mark other days', () => {
+    const lastWeek = new Date()
+    lastWeek.setDate(lastWeek.getDate() - 7)
 
-    // Should return a string or element without span wrapper
-    expect(result).toBeTruthy()
-  })
-
-  it('respects custom className', () => {
-    const now = new Date()
-    const isoNow = now.toISOString()
-    const customClass = 'custom-class'
-    const result = renderDashboardTimestamp(isoNow, customClass)
-
-    expect(result).toBeDefined()
-    if (result && typeof result === 'object' && 'props' in result) {
-      expect((result as any).props.className).toContain('custom-class')
-    }
+    expect(describeStoredTimestamp(lastWeek.toISOString()).isToday).toBe(false)
   })
 })

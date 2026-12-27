@@ -18,7 +18,7 @@ export const exerciseSchema = z.object({
   image: z.string().min(1),
   gif_url: z.string().min(1),
   media_id: z.string().min(1),
-  created_at: z.string().datetime({ offset: true }).or(z.string()),
+  created_at: z.string(),
   attribution: z.string().min(1),
 });
 

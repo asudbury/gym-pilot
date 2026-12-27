@@ -67,7 +67,7 @@ export function getDisplayEmail(email?: string | null): string {
 }
 
 export function getDisplayRoles(
-  roles?: Array<UserRole | string> | null,
+  roles?: string[] | null,
   fallbackRole?: UserRole,
 ): UserRole[] {
   return normalizeUserRoles(roles, fallbackRole)

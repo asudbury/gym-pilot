@@ -1,5 +1,5 @@
 import type { UserRole } from '@gym-pilot/types'
-import { type DecorativeIconProps } from '../../../components/ui/DecorativeIcon' // Import the DecorativeIconProps type
+import { type DecorativeIconName } from '../../../components/ui/DecorativeIcon' // Import the DecorativeIconProps type
 import type { ToneName } from '../../../components/toneClasses'
 
 type DashboardWidgetTone = Extract<
@@ -20,7 +20,7 @@ type DashboardWidgetProps = {
   description?: string
   to?: string
   tone?: DashboardWidgetTone
-  icon?: DecorativeIconProps['icon'] // Use the shared icon type for consistency
+  icon?: DecorativeIconName
 }
 
 export type DashboardViewModel = {

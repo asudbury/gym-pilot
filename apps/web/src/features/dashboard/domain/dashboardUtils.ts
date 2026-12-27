@@ -1,5 +1,3 @@
-import { createElement, type ReactNode } from 'react'
-
 export function formatDashboardTimestamp(value?: string | null) {
   if (!value) {
     return null
@@ -52,19 +50,26 @@ export function formatDashboardTimestamp(value?: string | null) {
   }).format(parsedDate)
 }
 
-export function renderDashboardTimestamp(
-  value?: string | null,
-  className = 'font-semibold text-slate-900 dark:text-slate-100',
-): ReactNode {
+/**
+ * The text for a stored timestamp such as a last sign-in, and whether to
+ * highlight it because it is today.
+ */
+export function describeStoredTimestamp(value?: string | null): {
+  text: string
+  isToday: boolean
+} {
+  if (!value) {
+    return { text: 'Not recorded yet', isToday: false }
+  }
+
   const formattedTimestamp = formatDashboardTimestamp(value)
 
   if (!formattedTimestamp) {
-    return null
+    return { text: 'Invalid date', isToday: false }
   }
 
-  if (formattedTimestamp.startsWith('Today,')) {
-    return createElement('span', { className }, formattedTimestamp)
+  return {
+    text: formattedTimestamp,
+    isToday: formattedTimestamp.startsWith('Today,'),
   }
-
-  return formattedTimestamp
 }

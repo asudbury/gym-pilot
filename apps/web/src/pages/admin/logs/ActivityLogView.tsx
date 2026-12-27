@@ -1,10 +1,10 @@
 import { deleteAllActivity, getUserActivity } from '@gym-pilot/shared'
 import { useEffect, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
-import type { DisplayableError } from '../../../components/ui/StatusMessageNotification'
+import { StatusMessageNotification } from '../../../components/ui/StatusMessageNotification'
 import {
   filterLogEntriesByText,
-  formatActivityDetails,
+  formatDetails,
   formatTimestamp,
   type ActivityLogEntryRow,
 } from './utils'
@@ -21,7 +21,7 @@ export function ActivityLogView({
   const [activityLogs, setActivityLogs] = useState<ActivityLogEntryRow[]>([])
   const [loading, setLoading] = useState(true)
   const [clearing, setClearing] = useState(false)
-  const [, setError] = useState<DisplayableError>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let isActive = true
@@ -50,7 +50,7 @@ export function ActivityLogView({
 
   const handleClearLogs = async () => {
     setClearing(true)
-    setError('')
+    setError(null)
 
     try {
       const { error: deleteError } = await deleteAllActivity()
@@ -94,6 +94,11 @@ export function ActivityLogView({
           </Button>
         </div>
       </div>
+      <StatusMessageNotification
+        message={error}
+        tone="error"
+        className="mb-3"
+      />
       <div className="space-y-3">
         {activityLogs.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
@@ -118,7 +123,7 @@ export function ActivityLogView({
                 </div>
               </div>
               <pre className="overflow-x-auto whitespace-pre-wrap wrap-break-word text-xs text-slate-700">
-                {formatActivityDetails(entry.event_data)}
+                {formatDetails(entry.event_data)}
               </pre>
             </article>
           ))

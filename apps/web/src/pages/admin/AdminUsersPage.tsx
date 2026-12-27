@@ -129,7 +129,7 @@ export function AdminUsersPage() {
 
   useEffect(() => {
     if (copyError) {
-      setSupabaseUsersNotice(String(copyError))
+      setSupabaseUsersNotice(copyError)
     }
   }, [copyError])
 

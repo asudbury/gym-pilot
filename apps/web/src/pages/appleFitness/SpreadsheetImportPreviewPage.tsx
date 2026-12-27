@@ -64,18 +64,22 @@ export const SpreadsheetImportPreviewPage: React.FC = () => {
       throw new Error('Please paste some spreadsheet content before importing.')
     }
 
+    // Anything that is not JSON with sheets is parsed as pasted spreadsheet text.
+    let content: SpreadsheetImportContent = trimmedContent
+
     if (trimmedContent.startsWith('{') || trimmedContent.startsWith('[')) {
+      let parsed: unknown
       try {
-        const parsed = JSON.parse(trimmedContent)
-        if (parsed && typeof parsed === 'object' && 'sheets' in parsed) {
-          return parsed as SpreadsheetImportContent
-        }
+        parsed = JSON.parse(trimmedContent)
       } catch {
         throw new Error('The pasted JSON could not be parsed.')
       }
+      if (parsed && typeof parsed === 'object' && 'sheets' in parsed) {
+        content = parsed as SpreadsheetImportContent
+      }
     }
 
-    return trimmedContent
+    return content
   }
 
   useEffect(() => {
@@ -221,7 +225,7 @@ export const SpreadsheetImportPreviewPage: React.FC = () => {
                     const payload = previewItem.payload
                     return (
                       <div
-                        key={`${payload.session.session_id}-${index}`}
+                        key={payload.session.session_id}
                         className="rounded border border-slate-200 p-2 dark:border-slate-700"
                       >
                         <div className="flex items-start justify-between gap-3">

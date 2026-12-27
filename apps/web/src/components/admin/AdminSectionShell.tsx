@@ -3,7 +3,7 @@ import { getToneClass } from '../toneClasses'
 import { PageCard } from '../PageCard'
 import { PageLayout } from '../../layouts/PageLayout'
 import { Heading1, Paragraph } from '../Typography'
-import { DecorativeIcon } from '../ui/DecorativeIcon'
+import { DecorativeIcon, type DecorativeIconName } from '../ui/DecorativeIcon'
 
 type AdminSectionShellProps = {
   title: string
@@ -12,7 +12,7 @@ type AdminSectionShellProps = {
   backLabel?: string
   children: React.ReactNode
   className?: string
-  icon?: React.ComponentProps<typeof DecorativeIcon>['icon']
+  icon?: DecorativeIconName
 }
 
 export function AdminSectionShell({

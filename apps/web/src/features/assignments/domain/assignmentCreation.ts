@@ -65,7 +65,8 @@ function slugifyAdditionalItem(item: string, index: number): string {
   const normalized = item
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '')
+    .replace(/^-/, '')
+    .replace(/-$/, '')
 
   return normalized || `additional-item-${index + 1}`
 }

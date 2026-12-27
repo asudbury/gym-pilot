@@ -140,7 +140,8 @@ export function SessionWorkoutEditor({
       </div>
 
       {items.map((item, index) => {
-        const isExpanded = expandedItemId === item.id
+        const itemId = item.id ?? null
+        const isExpanded = itemId !== null && expandedItemId === itemId
 
         return (
           <div
@@ -148,7 +149,7 @@ export function SessionWorkoutEditor({
             className={clsx(
               'rounded-2xl border border-slate-200 bg-white p-3 transition-colors sm:p-4',
               {
-                'bg-yellow-100': moved === item.id,
+                'bg-yellow-100': itemId !== null && moved === itemId,
               },
             )}
           >
@@ -198,7 +199,9 @@ export function SessionWorkoutEditor({
                 <div className="flex flex-col gap-2 md:flex-row">
                   {item.category === 'exercise' ? (
                     <ExerciseMultiPicker
-                      isOpen={showEditExercisePicker === item.id}
+                      isOpen={
+                        itemId !== null && showEditExercisePicker === itemId
+                      }
                       onSelectExercises={(exercises) => {
                         const newItems = exercises.map((exercise) => ({
                           category: 'exercise' as const,

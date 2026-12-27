@@ -54,7 +54,9 @@ export function parseWeightKg(value: string | null | undefined): number | null {
 
   const isPounds = /\d\s*(lb|lbs|pounds?)\b/i.test(value)
   // Prefer numbers with a unit, so "3x10 60kg" reads as 60
-  const withUnits = value.match(/\d+(?:[.,]\d+)?\s*(kgs?|lbs?|pounds?)\b/gi)
+  const withUnits = value.match(
+    /(?<!\d)\d+(?:[.,]\d+)?\s*(kgs?|lbs?|pounds?)\b/gi,
+  )
   const numbers = extractNumbers(withUnits ? withUnits.join(' ') : value)
 
   if (numbers.length === 0) {
@@ -73,7 +75,7 @@ export function parseReps(value: string | null | undefined): number | null {
 export function parseDistanceKm(
   value: string | null | undefined,
 ): number | null {
-  const [distance] = extractNumbers(value ?? '')
+  const distance = extractNumbers(value ?? '').at(0)
   if (!value || distance === undefined) {
     return null
   }

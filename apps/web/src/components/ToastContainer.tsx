@@ -2,19 +2,29 @@ import { useEffect, useState } from 'react'
 import { StatusMessageNotification } from './ui/StatusMessageNotification'
 
 type Toast = { id: number; text: string; tone?: 'success' | 'error' }
+type ToastDetail = Omit<Toast, 'id'>
+
+const TOAST_DURATION_MS = 3000
+
+function withoutToast(toasts: Toast[], id: number): Toast[] {
+  return toasts.filter((toast) => toast.id !== id)
+}
 
 export default function ToastContainer() {
   const [toasts, setToasts] = useState<Toast[]>([])
 
   useEffect(() => {
     const handler = (event: Event) => {
-      const custom = event as CustomEvent
-      const detail = custom?.detail ?? { text: String(event) }
+      const detail = (event as CustomEvent<ToastDetail | undefined>).detail
+      if (!detail) {
+        return
+      }
       const id = Date.now()
       setToasts((t) => [...t, { id, text: detail.text, tone: detail.tone }])
-      globalThis.setTimeout(() => {
-        setToasts((t) => t.filter((x) => x.id !== id))
-      }, 3000)
+      globalThis.setTimeout(
+        () => setToasts((t) => withoutToast(t, id)),
+        TOAST_DURATION_MS,
+      )
     }
 
     globalThis.addEventListener('gym-pilot-notification', handler)

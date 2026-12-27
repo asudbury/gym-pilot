@@ -19,7 +19,7 @@ export function AdminChangePasswordPage() {
     'info',
   )
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setIsSaving(true)
     setStatusMessage('')

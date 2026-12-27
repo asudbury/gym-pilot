@@ -188,8 +188,8 @@ export const SpreadsheetImportConfirmPage: React.FC = () => {
             <ul className="mt-2 list-disc pl-5 text-xs text-slate-600 dark:text-slate-400">
               {previewItems
                 .filter((p) => p.selected)
-                .map((p, idx) => (
-                  <li key={`${p.payload.session.session_id}-${idx}`}>
+                .map((p) => (
+                  <li key={p.payload.session.session_id}>
                     {new Date(p.payload.session.start_at).toLocaleDateString()}{' '}
                     — {p.payload.workout_items.length} exercises
                   </li>

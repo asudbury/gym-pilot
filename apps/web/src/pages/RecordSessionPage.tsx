@@ -14,10 +14,7 @@ import { SessionWorkoutEditor } from '../components/SessionWorkoutEditor'
 import { Heading1, UpperCaseParagraph } from '../components/Typography'
 import { Button } from '../components/ui/Button'
 import { DecorativeIcon } from '../components/ui/DecorativeIcon'
-import {
-  StatusMessageNotification,
-  type DisplayableError,
-} from '../components/ui/StatusMessageNotification'
+import { StatusMessageNotification } from '../components/ui/StatusMessageNotification'
 import {
   DesktopOnly,
   MobileOnly,
@@ -51,9 +48,7 @@ export function RecordSessionPage() {
     trainers.find((trainer) => trainer.id === user?.id) ??
     (user?.roles?.includes('trainer') ? user : undefined)
 
-  const initialSessionType = resolveInitialSessionType(searchParams.get('type'))
-
-  const [sessionType] = useState<SessionType>(initialSessionType)
+  const sessionType = resolveInitialSessionType(searchParams.get('type'))
   const [startAt, setStartAt] = useState('')
   const [rating, setRating] = useState<number | null>(null)
   const [duration, setDuration] = useState<number | undefined>(undefined)
@@ -64,7 +59,7 @@ export function RecordSessionPage() {
     Partial<UserSessionWorkoutItem>[]
   >([])
   const [isSaving, setIsSaving] = useState(false)
-  const [error, setError] = useState<DisplayableError>(null)
+  const [error, setError] = useState<unknown>(null)
 
   const userSessionId = useMemo(() => crypto.randomUUID(), [])
 

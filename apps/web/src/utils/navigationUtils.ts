@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { UserRole } from '@gym-pilot/types'
-import type { DecorativeIconProps } from '../components/ui/DecorativeIcon'
+import type { DecorativeIconName } from '../components/ui/DecorativeIcon'
 import { getExercisePath, getExerciseSlug } from './exerciseRouteUtils'
 import { findExerciseById } from '@gym-pilot/shared'
 import { isVisibleForTierAndDevice } from '../features/visibility/domain/tierDeviceVisibility'
@@ -12,7 +12,7 @@ export type NavigationMenuItemProps = {
   children: ReactNode
   onClick?: () => void
   className?: string
-  icon?: DecorativeIconProps['icon']
+  icon?: DecorativeIconName
 }
 
 export type NavigationMenuListItem = {
@@ -20,7 +20,7 @@ export type NavigationMenuListItem = {
   label: ReactNode
   onClick?: () => void
   className?: string
-  icon?: DecorativeIconProps['icon']
+  icon?: DecorativeIconName
 }
 
 export type NavigationMenuListProps = {
@@ -89,25 +89,7 @@ export async function copyExerciseLinkToClipboard(
     globalThis.location.origin,
   )
   baseUrl.hash = path
-  const shareUrl = baseUrl.toString()
 
-  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      return
-    } catch {
-      // Fall back to the legacy clipboard path below.
-    }
-  }
-
-  const textArea = document.createElement('textarea')
-  textArea.value = shareUrl
-  textArea.setAttribute('readonly', '')
-  textArea.style.position = 'fixed'
-  textArea.style.top = '-9999px'
-  textArea.style.left = '-9999px'
-  document.body.appendChild(textArea)
-  textArea.select()
-  document.execCommand('copy')
-  textArea.remove()
+  // Rejects where the Clipboard API is unavailable; callers show that as a failed copy.
+  await navigator.clipboard.writeText(baseUrl.toString())
 }

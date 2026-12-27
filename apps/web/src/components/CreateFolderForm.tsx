@@ -4,7 +4,7 @@ import { Button } from './ui/Button'
 type CreateFolderFormProps = {
   newFolderName: string
   onNewFolderNameChange: (value: string) => void
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
+  onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void
 }
 
 export function CreateFolderForm({

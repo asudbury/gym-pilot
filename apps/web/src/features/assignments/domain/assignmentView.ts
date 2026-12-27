@@ -1,3 +1,5 @@
+import { textOrEmpty } from '../../../utils/formatUtils'
+
 export type WorkoutAssignmentViewModel = {
   id: string
   assignmentName: string
@@ -12,8 +14,8 @@ export function mapWorkoutAssignmentRows(
   rows: Array<Partial<Record<string, unknown>>>,
 ): WorkoutAssignmentViewModel[] {
   return (rows ?? []).map((row) => ({
-    id: String(row.id ?? ''),
-    assignmentName: String(row.assignment_name ?? ''),
+    id: textOrEmpty(row.id),
+    assignmentName: textOrEmpty(row.assignment_name),
     assigneeUserId:
       (row.assigned_to_user_id as string | null | undefined) ?? null,
     description: (row.description as string | null | undefined) ?? null,

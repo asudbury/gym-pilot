@@ -1,7 +1,7 @@
 import { deleteAllAuditLogs, getAuditLogs } from '@gym-pilot/shared'
 import { useEffect, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
-import type { DisplayableError } from '../../../components/ui/StatusMessageNotification'
+import { StatusMessageNotification } from '../../../components/ui/StatusMessageNotification'
 import {
   filterLogEntriesByText,
   formatDetails,
@@ -21,7 +21,7 @@ export function AuditLogView({
   const [auditLogs, setAuditLogs] = useState<LogEntryRow[]>([])
   const [loading, setLoading] = useState(true)
   const [clearing, setClearing] = useState(false)
-  const [, setError] = useState<DisplayableError>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let isActive = true
@@ -50,7 +50,7 @@ export function AuditLogView({
 
   const handleClearLogs = async () => {
     setClearing(true)
-    setError('')
+    setError(null)
 
     try {
       const { error: deleteError } = await deleteAllAuditLogs()
@@ -91,6 +91,11 @@ export function AuditLogView({
           </Button>
         </div>
       </div>
+      <StatusMessageNotification
+        message={error}
+        tone="error"
+        className="mb-3"
+      />
       <div className="space-y-3">
         {auditLogs.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">

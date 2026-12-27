@@ -13,10 +13,7 @@ import RecordButtons from '../../components/RecordButtons'
 import { SessionEntryCard } from '../../components/session-history/SessionEntryCard'
 import { Button } from '../../components/ui/Button'
 import { DecorativeIcon } from '../../components/ui/DecorativeIcon'
-import {
-  StatusMessageNotification,
-  type DisplayableError,
-} from '../../components/ui/StatusMessageNotification'
+import { StatusMessageNotification } from '../../components/ui/StatusMessageNotification'
 import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 
@@ -26,9 +23,7 @@ export function LinkAppleWorkoutPage() {
   const [workout, setWorkout] = useState<ImportedWorkout | null>(null)
   const [userSessions, setUserSessions] = useState<UserSession[]>([])
   const [selectedSession, setSelectedSession] = useState<string | null>(null)
-  const [errorMessage, setErrorMessage] = useState<DisplayableError | null>(
-    null,
-  )
+  const [errorMessage, setErrorMessage] = useState<unknown>(null)
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const userId = user?.id ?? null

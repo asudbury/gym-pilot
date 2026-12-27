@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createUUID, isValidUuid, normalizeUserRoles } from "./utils";
+import {
+  createUUID,
+  isValidUuid,
+  looksLikeEmail,
+  normalizeUserRoles,
+} from "./utils";
 
 describe("createUUID", () => {
   afterEach(() => {
@@ -34,5 +39,20 @@ describe("normalizeUserRoles", () => {
   it("falls back to the given role, then to client", () => {
     expect(normalizeUserRoles(["owner"], "trainer")).toEqual(["trainer"]);
     expect(normalizeUserRoles(null)).toEqual(["client"]);
+  });
+});
+
+describe("looksLikeEmail", () => {
+  it("accepts email-shaped text", () => {
+    expect(looksLikeEmail("sam@example.com")).toBe(true);
+    expect(looksLikeEmail("a@b.c")).toBe(true);
+  });
+
+  it("rejects text that is not email-shaped", () => {
+    expect(looksLikeEmail("@example.com")).toBe(false);
+    expect(looksLikeEmail("sam@example")).toBe(false);
+    expect(looksLikeEmail("sam@.com")).toBe(false);
+    expect(looksLikeEmail("sam@example.")).toBe(false);
+    expect(looksLikeEmail("no at sign")).toBe(false);
   });
 });

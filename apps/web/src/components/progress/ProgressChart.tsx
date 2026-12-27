@@ -53,7 +53,9 @@ export default function ProgressChart({
           tickLine={false}
         />
         <Tooltip
-          labelFormatter={(label) => formatDay(String(label))}
+          labelFormatter={(label) =>
+            typeof label === 'string' ? formatDay(label) : label
+          }
           formatter={(value) => [
             formatMetricValue(Number(value), metric),
             metricLabels[metric],

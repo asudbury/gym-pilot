@@ -70,3 +70,17 @@ export function classNames(
     )
     .join(" ");
 }
+
+/**
+ * True when the text contains something shaped like an email address: an "@"
+ * with text before it, then a "." with text on both sides. Written without a
+ * regular expression so long input cannot cause slow backtracking.
+ */
+export function looksLikeEmail(value: string): boolean {
+  const atIndex = value.indexOf("@", 1);
+  if (atIndex === -1) {
+    return false;
+  }
+  const dotIndex = value.indexOf(".", atIndex + 2);
+  return dotIndex !== -1 && dotIndex < value.length - 1;
+}

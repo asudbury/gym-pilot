@@ -16,3 +16,17 @@ export const formatLabel = (value?: string | null) => {
     })
     .join(' ')
 }
+
+/**
+ * Reads a database value as text: strings as they are, numbers as digits,
+ * anything else (null, objects) as an empty string.
+ */
+export function textOrEmpty(value: unknown): string {
+  if (typeof value === 'string') {
+    return value
+  }
+  if (typeof value === 'number' || typeof value === 'bigint') {
+    return String(value)
+  }
+  return ''
+}

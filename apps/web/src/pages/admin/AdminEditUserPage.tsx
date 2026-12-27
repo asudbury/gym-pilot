@@ -12,7 +12,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AdminSectionShell } from '../../components/admin/AdminSectionShell'
 import { Button } from '../../components/ui/Button'
-import type { DisplayableError } from '../../components/ui/StatusMessageNotification'
 import { StatusMessageNotification } from '../../components/ui/StatusMessageNotification'
 import { type AdminProfileRow } from '../../features/admin/domain/adminUtils'
 import {
@@ -20,17 +19,9 @@ import {
   mapProfileRow,
   type ProfileDraft,
 } from '../../features/admin/domain/userProfiles'
-import { renderDashboardTimestamp } from '../../features/dashboard/domain/dashboardUtils'
+import { StoredTimestamp } from '../../components/admin/StoredTimestamp'
 import { UserProfileForm } from './UserProfileForm'
 import { useCopyToClipboard } from './useCopyToClipboard'
-
-const formatStoredTimestamp = (value?: string | null) => {
-  if (!value) {
-    return 'Not recorded yet'
-  }
-
-  return renderDashboardTimestamp(value) ?? 'Invalid date'
-}
 
 export function AdminEditUserPage() {
   const navigate = useNavigate()
@@ -38,7 +29,7 @@ export function AdminEditUserPage() {
   const { users } = useUsers()
   const [profile, setProfile] = useState<AdminProfileRow | null>(null)
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
-  const [statusMessage, setStatusMessage] = useState<DisplayableError>(null)
+  const [statusMessage, setStatusMessage] = useState<unknown>(null)
   const [statusType, setStatusType] = useState<'info' | 'error' | 'success'>(
     'info',
   )
@@ -210,15 +201,15 @@ export function AdminEditUserPage() {
                   <span className="font-medium text-slate-700">
                     Last login:
                   </span>{' '}
-                  {formatStoredTimestamp(selectedProfile.lastLoggedInAt)}
+                  <StoredTimestamp value={selectedProfile.lastLoggedInAt} />
                 </p>
                 <p>
                   <span className="font-medium text-slate-700">
                     Previous login:
                   </span>{' '}
-                  {formatStoredTimestamp(
-                    selectedProfile.previousLastLoggedInAt,
-                  )}
+                  <StoredTimestamp
+                    value={selectedProfile.previousLastLoggedInAt}
+                  />
                 </p>
               </div>
             </div>

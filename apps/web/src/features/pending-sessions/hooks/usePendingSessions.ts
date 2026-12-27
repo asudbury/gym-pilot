@@ -65,10 +65,17 @@ export function usePendingSessions(userId: string | undefined) {
       }
     }
 
+    const handleSessionsUpdated = () => {
+      void refreshCount()
+    }
+
     void refreshCount()
     void sync()
 
-    globalThis.addEventListener(PENDING_SESSIONS_UPDATED_EVENT, refreshCount)
+    globalThis.addEventListener(
+      PENDING_SESSIONS_UPDATED_EVENT,
+      handleSessionsUpdated,
+    )
     globalThis.addEventListener('online', handleConnectionChange)
     globalThis.addEventListener('offline', handleConnectionChange)
     document.addEventListener('visibilitychange', handleVisibilityChange)
@@ -77,7 +84,7 @@ export function usePendingSessions(userId: string | undefined) {
       isActive = false
       globalThis.removeEventListener(
         PENDING_SESSIONS_UPDATED_EVENT,
-        refreshCount,
+        handleSessionsUpdated,
       )
       globalThis.removeEventListener('online', handleConnectionChange)
       globalThis.removeEventListener('offline', handleConnectionChange)

@@ -1,11 +1,11 @@
 import {
   DecorativeIcon,
-  type DecorativeIconProps,
+  type DecorativeIconName,
 } from '../components/ui/DecorativeIcon'
 import { PageLayout } from '../layouts/PageLayout'
 
 // List all icon names as strings, matching the keys expected by DecorativeIcon
-const iconNames: NonNullable<DecorativeIconProps['icon']>[] = [
+const iconNames: DecorativeIconName[] = [
   // Alphabetically ordered
   'apple',
   'arrowDown',

@@ -3,6 +3,7 @@ import { loadAppSetting } from "./appSettingsService";
 import { logger } from "./logging";
 import { getSupabaseClient } from "./supabase";
 import { getAuthenticatedUserId } from "./supabaseAuth";
+import { looksLikeEmail } from "./utils";
 
 function isLocalhostHost(hostname?: string) {
   if (!hostname) {
@@ -64,7 +65,7 @@ function sanitizeActivityValue(key: string, value: unknown) {
     return value;
   }
 
-  if (/email/i.test(key) && /.+@.+\..+/.test(value)) {
+  if (/email/i.test(key) && looksLikeEmail(value)) {
     return "*user-email-address";
   }
 

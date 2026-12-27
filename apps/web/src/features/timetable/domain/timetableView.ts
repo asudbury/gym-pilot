@@ -237,7 +237,7 @@ export function resolveTimetableViewModel(input: {
     .map(([dateKey, daySessions]) => ({
       dateKey,
       label: formatTimetableDateLabel(daySessions[0]?.startTime ?? null),
-      sessions: daySessions.sort((left, right) => compareSessions(left, right)),
+      sessions: daySessions.toSorted(compareSessions),
     }))
 
   const instructorOptions = Array.from(

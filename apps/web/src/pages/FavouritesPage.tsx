@@ -40,7 +40,7 @@ export function FavouritesPage() {
     }))
   }
 
-  const handleCreateFolder = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateFolder = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     const folderName = normalizeFolderName(newFolderName)

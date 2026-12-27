@@ -1,5 +1,6 @@
 import { getDisplayEmail, getDisplayRoles } from './adminUtils'
 import type { UserRole } from '@gym-pilot/types'
+import { textOrEmpty } from '../../../utils/formatUtils'
 
 export type UserActivityRowViewModel = {
   id: string
@@ -24,13 +25,13 @@ export function resolveUserActivityViewModel(
 ) {
   const profile = profileRow
     ? {
-        id: String(profileRow.user_id ?? ''),
+        id: textOrEmpty(profileRow.user_id),
         name:
           typeof profileRow.friendly_name === 'string' &&
           profileRow.friendly_name.trim()
             ? profileRow.friendly_name.trim()
-            : String(profileRow.user_id ?? ''),
-        email: emailLookup.get(String(profileRow.user_id ?? '')) ?? null,
+            : textOrEmpty(profileRow.user_id),
+        email: emailLookup.get(textOrEmpty(profileRow.user_id)) ?? null,
         roles: getDisplayRoles(
           Array.isArray(profileRow.roles) ? profileRow.roles : undefined,
         ),
@@ -48,7 +49,7 @@ export function resolveUserActivityViewModel(
   return {
     profile,
     activityRows: activityRows.map((row) => ({
-      id: String(row.id ?? ''),
+      id: textOrEmpty(row.id),
       eventType:
         typeof row.event_type === 'string' ? row.event_type : 'activity',
       createdAt: typeof row.created_at === 'string' ? row.created_at : '',
