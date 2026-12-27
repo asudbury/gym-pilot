@@ -85,9 +85,9 @@ Run these from the repository root.
 | --- | --- |
 | `npm run dev:web` | Start the Vite dev server |
 | `npm run build` | Type-check and build the web app for production |
-| `npm run format:web` | Format the web app with Prettier |
+| `npm run format:web`, `npm run format:packages` | Format the web app, or `packages/*`, with Prettier |
 | `npm run lint:web` | ESLint, a Prettier check and a type check for the web app |
-| `npm run typecheck:shared` | Type-check `packages/shared` |
+| `npm run lint:packages` | Prettier check and type check for `packages/*` (`typecheck:shared` runs the type check alone) |
 | `npm run test:all` | Run the web and shared Vitest suites (`test:web` and `test:shared` run one each) |
 | `npm run test:coverage` | Run all tests with coverage |
 | `npm run knip` | Report unused files, exports and dependencies |
@@ -99,7 +99,7 @@ Run these from the repository root.
 
 Pushing to `master` runs [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml), which builds the web app and publishes it to GitHub Pages under `/gym-pilot/`. If the repository is renamed, update `base` in [apps/web/vite.config.ts](apps/web/vite.config.ts) so assets, the manifest and install links still resolve.
 
-Every push and pull request runs [quality-checks.yml](.github/workflows/quality-checks.yml): lint, shared type check, tests with coverage, a knip dependency check and a build.
+Every push and pull request runs [quality-checks.yml](.github/workflows/quality-checks.yml): lint for the web app and packages, tests with coverage, a knip dependency check and a build.
 
 ## Documentation
 

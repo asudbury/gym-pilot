@@ -1,1 +1,1 @@
-export * from './persistenceRepository'
+export * from "./persistenceRepository";

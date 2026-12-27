@@ -1,84 +1,84 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createSupabaseAdminAuthUser,
   getSupabaseAuthUserById,
   listSupabaseAuthUsers,
-} from './adminAuth'
+} from "./adminAuth";
 
-const invoke = vi.fn()
+const invoke = vi.fn();
 
-vi.mock('./supabase', () => ({
+vi.mock("./supabase", () => ({
   getSupabaseClient: () => ({
     functions: {
       invoke,
     },
   }),
-}))
+}));
 
-describe('adminAuth', () => {
+describe("adminAuth", () => {
   beforeEach(() => {
-    invoke.mockReset()
-  })
+    invoke.mockReset();
+  });
 
-  it('invokes the admin management function when listing auth users', async () => {
+  it("invokes the admin management function when listing auth users", async () => {
     invoke.mockResolvedValue({
       data: {
-        users: [{ id: 'user-1', email: 'user@example.com' }],
+        users: [{ id: "user-1", email: "user@example.com" }],
       },
       error: null,
-    })
+    });
 
     await expect(listSupabaseAuthUsers()).resolves.toEqual([
-      { id: 'user-1', email: 'user@example.com' },
-    ])
+      { id: "user-1", email: "user@example.com" },
+    ]);
 
-    expect(invoke).toHaveBeenCalledWith('admin-user-management', {
+    expect(invoke).toHaveBeenCalledWith("admin-user-management", {
       body: {
-        action: 'list-auth-users',
+        action: "list-auth-users",
       },
-    })
-  })
+    });
+  });
 
-  it('passes create-user payloads to the admin management function', async () => {
+  it("passes create-user payloads to the admin management function", async () => {
     invoke.mockResolvedValue({
       data: {
-        user: { id: 'user-2', email: 'new@example.com' },
+        user: { id: "user-2", email: "new@example.com" },
       },
       error: null,
-    })
+    });
 
     await expect(
       createSupabaseAdminAuthUser({
-        email: 'new@example.com',
-        password: 'temp-pass',
+        email: "new@example.com",
+        password: "temp-pass",
         passwordChangeRequired: true,
       }),
     ).resolves.toEqual({
-      id: 'user-2',
-      email: 'new@example.com',
-    })
+      id: "user-2",
+      email: "new@example.com",
+    });
 
-    expect(invoke).toHaveBeenCalledWith('admin-user-management', {
+    expect(invoke).toHaveBeenCalledWith("admin-user-management", {
       body: {
-        action: 'create-auth-user',
-        email: 'new@example.com',
-        password: 'temp-pass',
+        action: "create-auth-user",
+        email: "new@example.com",
+        password: "temp-pass",
         passwordChangeRequired: true,
       },
-    })
-  })
+    });
+  });
 
-  it('returns a specific auth user when requested', async () => {
+  it("returns a specific auth user when requested", async () => {
     invoke.mockResolvedValue({
       data: {
-        user: { id: 'user-3', email: 'lookup@example.com' },
+        user: { id: "user-3", email: "lookup@example.com" },
       },
       error: null,
-    })
+    });
 
-    await expect(getSupabaseAuthUserById('user-3')).resolves.toEqual({
-      id: 'user-3',
-      email: 'lookup@example.com',
-    })
-  })
-})
+    await expect(getSupabaseAuthUserById("user-3")).resolves.toEqual({
+      id: "user-3",
+      email: "lookup@example.com",
+    });
+  });
+});

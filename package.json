@@ -10,10 +10,12 @@
     "build:web": "npm --workspace apps/web run build",
     "build:ci": "npm --workspace apps/web run build:ci",
     "format:web": "npm --workspace apps/web run format",
+    "format:packages": "prettier --write \"packages/*/src/**/*.{ts,tsx}\"",
     "format:swift": "swiftformat apps/mobile-ios-native",
     "format:swift:check": "swiftformat --lint apps/mobile-ios-native",
     "format:changed": "node scripts/check-prettier-changed.cjs",
     "lint:web": "npm --workspace apps/web run lint",
+    "lint:packages": "prettier --check \"packages/*/src/**/*.{ts,tsx}\" && npm run typecheck:shared",
     "typecheck:shared": "npm --workspace packages/shared run typecheck",
     "lint:swift": "swiftlint lint --config apps/mobile-ios-native/.swiftlint.yml",
     "test:web": "npm --workspace apps/web run test",
@@ -22,8 +24,8 @@
     "test:coverage": "npm --workspace apps/web run test:coverage && npm --workspace packages/shared run test:coverage",
     "knip": "knip || true",
     "knip:ci": "knip --include dependencies",
-    "verify": "npm run format:web && npm run lint:web && npm run typecheck:shared && npm run test:all && npm run build && npm run knip",
-    "verify:precommit": "npm run format:web && npm run lint:web && npm run typecheck:shared && npm run test:all && npm run build",
+    "verify": "npm run format:web && npm run format:packages && npm run lint:web && npm run lint:packages && npm run test:all && npm run build && npm run knip",
+    "verify:precommit": "npm run format:web && npm run format:packages && npm run lint:web && npm run lint:packages && npm run test:all && npm run build",
     "sonar:up": "bash scripts/run-sonar-local.sh",
     "sonar:analyze": "bash scripts/analyze-with-sonar.sh",
     "prepare": "git config core.hooksPath .githooks || true",
@@ -33,6 +35,7 @@
     "clsx": "^2.1.1"
   },
   "devDependencies": {
-    "knip": "^6.27.0"
+    "knip": "^6.27.0",
+    "prettier": "^3.9.5"
   }
 }

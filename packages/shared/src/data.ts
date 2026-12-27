@@ -1,1 +1,1 @@
-export * from './exerciseData'
+export * from "./exerciseData";

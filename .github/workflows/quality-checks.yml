@@ -26,8 +26,8 @@ jobs:
       - name: Lint code
         run: npm run lint:web
 
-      - name: Typecheck shared package
-        run: npm run typecheck:shared
+      - name: Lint shared packages
+        run: npm run lint:packages
 
       - name: Run tests
         run: npm run test:coverage

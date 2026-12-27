@@ -1,4 +1,8 @@
-import { createClient, type SupabaseClient, type PostgrestError } from "@supabase/supabase-js";
+import {
+  createClient,
+  type SupabaseClient,
+  type PostgrestError,
+} from "@supabase/supabase-js";
 
 let supabaseClient: SupabaseClient | null = null;
 let supabaseClientNoPersist: SupabaseClient | null = null;
@@ -116,7 +120,10 @@ export async function getItems<T>(
     query = query.order(options.orderBy.column, options.orderBy.options);
   }
 
-  return query as unknown as Promise<{ data: T[] | null; error: PostgrestError | null }>;
+  return query as unknown as Promise<{
+    data: T[] | null;
+    error: PostgrestError | null;
+  }>;
 }
 
 /** Fetches a single row from `tableName` by optional `userId` and/or `id`.
