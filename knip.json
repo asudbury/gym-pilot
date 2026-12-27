@@ -12,6 +12,9 @@
       "project": ["src/**/*.ts"]
     }
   },
-  "ignore": ["supabase/functions/**"],
-  "ignoreWorkspaces": ["apps/mobile-expo", "apps/mobile-react-native"]
+  "ignore": [
+    "supabase/functions/**",
+    "packages/shared/src/dataServices/databaseTypes.ts"
+  ],
+  "ignoreBinaries": ["swiftformat", "swiftlint"]
 }
