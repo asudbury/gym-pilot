@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react'
 import {
+  buildTimetableCalendarEvent,
+  getCalendarFileName,
+  openCalendarEvent,
+  REMINDER_MINUTES,
+} from '../../features/timetable/domain/calendarEvent'
+import {
   formatTimetableAvailability,
   formatTimetableDateLabel,
   formatTimetableTimeLabel,
@@ -16,6 +22,8 @@ type TimetableSessionCardProps = {
   attendanceAction: TimetableAttendanceAction
   isRecorded: boolean
   onRecord: (session: TimetableSession) => void
+  /** The club's name, used as the calendar event's location. */
+  location?: string | null
 }
 
 const statusBadgeClasses: Record<string, string> = {
@@ -47,8 +55,12 @@ export function TimetableSessionCard({
   attendanceAction,
   isRecorded,
   onRecord,
+  location = null,
 }: Readonly<TimetableSessionCardProps>) {
   const isPast = isPastTimetableSession(session)
+  const calendarEvent = isPast
+    ? null
+    : buildTimetableCalendarEvent(session, location)
 
   return (
     <article
@@ -96,18 +108,31 @@ export function TimetableSessionCard({
           <DetailRow label="Waitlist">{session.waitlistCount}</DetailRow>
         ) : null}
       </div>
-      {attendanceAction.canShow ? (
-        <Button
-          tone="emerald"
-          onClick={() => onRecord(session)}
-          disabled={isRecorded}
-          className="mt-3 shadow-sm hover:shadow-md disabled:cursor-not-allowed disabled:border-emerald-300 disabled:bg-emerald-300 disabled:text-emerald-950"
-        >
-          {isRecorded
-            ? attendanceAction.completedLabel
-            : attendanceAction.label}
-        </Button>
-      ) : null}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {attendanceAction.canShow ? (
+          <Button
+            tone="emerald"
+            onClick={() => onRecord(session)}
+            disabled={isRecorded}
+            className="shadow-sm hover:shadow-md disabled:cursor-not-allowed disabled:border-emerald-300 disabled:bg-emerald-300 disabled:text-emerald-950"
+          >
+            {isRecorded
+              ? attendanceAction.completedLabel
+              : attendanceAction.label}
+          </Button>
+        ) : null}
+        {calendarEvent ? (
+          <Button
+            tone="chip"
+            title={`Adds the class to your calendar with a reminder ${REMINDER_MINUTES} minutes before`}
+            onClick={() =>
+              openCalendarEvent(getCalendarFileName(session), calendarEvent)
+            }
+          >
+            Add to calendar
+          </Button>
+        ) : null}
+      </div>
     </article>
   )
 }

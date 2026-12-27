@@ -35,9 +35,10 @@ function getCardActionLabel(onCardClick: unknown, onSelect: unknown): string {
 
 type SessionEntryCardProps = {
   entry: UserSession
-  pendingDeleteEntryId?: string | null
-  setPendingDeleteEntryId?: (id: string | null) => void
-  deleteEntry?: (entryId: string) => void
+  /** Shows a Delete button. The page offers undo, so there is no confirm step. */
+  onDelete?: (entryId: string) => void
+  /** Shows a Repeat button that starts a new session from this one. */
+  repeatLink?: string | null
   onSelect?: (sessionId: string) => void
   selected?: boolean
   onCardClick?: (sessionId: string) => void
@@ -47,9 +48,8 @@ type SessionEntryCardProps = {
 
 export function SessionEntryCard({
   entry,
-  pendingDeleteEntryId,
-  setPendingDeleteEntryId,
-  deleteEntry,
+  onDelete,
+  repeatLink,
   onSelect,
   selected,
   onCardClick,
@@ -130,62 +130,40 @@ export function SessionEntryCard({
 
           {showEditButton && <Button onClick={handleCardClick}>Edit</Button>}
 
-          {deleteEntry && (
+          {onDelete || repeatLink ? (
             <div className="flex flex-wrap gap-2">
-              {pendingDeleteEntryId === entry.id ? null : (
+              {repeatLink ? (
                 <Button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    void navigate(`/sessions/${entry.id}/edit`)
-                  }}
+                  onClick={() => void navigate(repeatLink)}
                   tone="chip"
                 >
-                  <DecorativeIcon icon="edit" className="h-4 w-4" />
-                  <span>Edit</span>
+                  <DecorativeIcon icon="clipboard" className="h-4 w-4" />
+                  <span>Repeat</span>
                 </Button>
-              )}
-              {pendingDeleteEntryId === entry.id ? (
+              ) : null}
+              {onDelete ? (
                 <>
                   <Button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setPendingDeleteEntryId?.(null)
-                    }}
+                    onClick={() => void navigate(`/sessions/${entry.id}/edit`)}
                     tone="chip"
                   >
-                    <DecorativeIcon icon="close" className="h-4 w-4" />
-                    <span>Cancel</span>
+                    <DecorativeIcon icon="edit" className="h-4 w-4" />
+                    <span>Edit</span>
                   </Button>
                   <Button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      deleteEntry(entry.id)
-                    }}
-                    tone="chip-destructive"
+                    onClick={() => onDelete(entry.id)}
+                    tone="chip-rose"
                   >
-                    <DecorativeIcon icon="check" className="h-4 w-4" />
-                    <span>Confirm</span>
+                    <DecorativeIcon icon="trash" className="h-4 w-4" />
+                    <span>Delete</span>
                   </Button>
                 </>
-              ) : (
-                <Button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    // Ask for confirmation first; Confirm does the delete.
-                    setPendingDeleteEntryId?.(entry.id)
-                  }}
-                  tone="chip-rose"
-                >
-                  <DecorativeIcon icon="trash" className="h-4 w-4" />
-                  <span>Delete</span>
-                </Button>
-              )}
+              ) : null}
             </div>
-          )}
+          ) : null}
         </div>
         {children}
       </div>

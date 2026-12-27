@@ -16,6 +16,7 @@ import { TimetableClubPicker } from '../components/timetable/TimetableClubPicker
 import { TimetableSessionCard } from '../components/timetable/TimetableSessionCard'
 import { TimetableToolbar } from '../components/timetable/TimetableToolbar'
 import { Button } from '../components/ui/Button'
+import { SkeletonCards } from '../components/ui/SkeletonCards'
 import {
   TIMETABLE_ATTENDANCE_KEY,
   TIMETABLE_CLUB_KEY,
@@ -170,29 +171,6 @@ function findActiveDayGroup<T extends { dateKey: string }>(
     groupedSessions.find((dayGroup) => dayGroup.dateKey === activeDayKey) ??
     groupedSessions[0] ??
     null
-  )
-}
-
-/** Spinner card shown while the timetable is fetched. */
-function TimetableLoadingNotice() {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 shadow-sm">
-      <div className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-sm">
-        <span
-          aria-hidden="true"
-          className="text-base font-semibold"
-          style={{ animation: 'spin 1s linear infinite' }}
-        >
-          ⟳
-        </span>
-      </div>
-      <div>
-        <p className="font-medium text-slate-700">Loading timetable…</p>
-        <p className="text-xs text-slate-500">
-          Fetching the latest sessions for your club.
-        </p>
-      </div>
-    </div>
   )
 }
 
@@ -659,6 +637,7 @@ export function TimetablePage() {
             attendanceState[getTimetableAttendanceKey(session)],
           )}
           onRecord={handleAttendanceAction}
+          location={resolvedClubName}
         />
       ))}
     </div>
@@ -670,7 +649,13 @@ export function TimetablePage() {
         <div className="space-y-6">
           {clubPicker}
 
-          {isLoading ? <TimetableLoadingNotice /> : null}
+          {isLoading ? (
+            <SkeletonCards
+              label="Loading timetable…"
+              count={6}
+              className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+            />
+          ) : null}
 
           {!isLoading && errorMessage ? (
             <TimetableLoadError

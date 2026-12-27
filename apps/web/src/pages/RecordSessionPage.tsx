@@ -4,7 +4,7 @@ import {
   useUsers,
   type UserSessionWorkoutItem,
 } from '@gym-pilot/shared'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { PageCard } from '../components/PageCard'
@@ -14,13 +14,26 @@ import { SessionWorkoutEditor } from '../components/SessionWorkoutEditor'
 import { Heading1, UpperCaseParagraph } from '../components/Typography'
 import { Button } from '../components/ui/Button'
 import { DecorativeIcon } from '../components/ui/DecorativeIcon'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { StatusMessageNotification } from '../components/ui/StatusMessageNotification'
 import {
   DesktopOnly,
   MobileOnly,
 } from '../components/visibility/DeviceVisibility'
 import { appTokens } from '../constants/tokens'
-import { formatDateTimeLocalInputValue } from '../dateTimeFormatter'
+import {
+  formatDateTimeForDisplay,
+  formatDateTimeLocalInputValue,
+} from '../dateTimeFormatter'
+import type { SessionDraft } from '../features/session-record/domain/sessionDraft'
+import { hasDraftContent } from '../features/session-record/domain/sessionDraft'
+import { useLastPerformance } from '../features/session-record/hooks/useLastPerformance'
+import {
+  useRepeatSession,
+  type RepeatedSession,
+} from '../features/session-record/hooks/useRepeatSession'
+import { useSessionDraft } from '../features/session-record/hooks/useSessionDraft'
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 import { PageLayout } from '../layouts/PageLayout'
 import {
   buildUserSession,
@@ -49,7 +62,10 @@ export function RecordSessionPage() {
     (user?.roles?.includes('trainer') ? user : undefined)
 
   const sessionType = resolveInitialSessionType(searchParams.get('type'))
-  const [startAt, setStartAt] = useState('')
+  const repeatSessionId = searchParams.get('repeat')
+  const [startAt, setStartAt] = useState(() =>
+    formatDateTimeLocalInputValue(new Date()),
+  )
   const [rating, setRating] = useState<number | null>(null)
   const [duration, setDuration] = useState<number | undefined>(undefined)
   const [name, setName] = useState('')
@@ -60,12 +76,85 @@ export function RecordSessionPage() {
   >([])
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  const [isConfirmingCancel, setIsConfirmingCancel] = useState(false)
 
   const userSessionId = useMemo(() => crypto.randomUUID(), [])
+  const lastPerformance = useLastPerformance(user?.id)
 
-  useEffect(() => {
-    setStartAt(formatDateTimeLocalInputValue(new Date()))
+  const draftFields = useMemo(
+    () => ({
+      name,
+      startAt,
+      duration,
+      activeKwh,
+      notes,
+      rating,
+      workoutItems,
+    }),
+    [name, startAt, duration, activeKwh, notes, rating, workoutItems],
+  )
+  const isDirty = hasDraftContent(draftFields)
+
+  const restoreDraft = useCallback((draft: SessionDraft) => {
+    setName(draft.name)
+    setStartAt(draft.startAt)
+    setDuration(draft.duration)
+    setActiveKwh(draft.activeKwh)
+    setNotes(draft.notes)
+    setRating(draft.rating)
+    setWorkoutItems(draft.workoutItems)
   }, [])
+  const { restoredAt, clearDraft } = useSessionDraft({
+    userId: user?.id,
+    sessionType,
+    fields: draftFields,
+    onRestore: restoreDraft,
+    skipRestore: Boolean(repeatSessionId),
+  })
+
+  const copyRepeatedSession = useCallback((repeated: RepeatedSession) => {
+    if (repeated.session.session_type === 'solo') {
+      setName(repeated.session.class_name ?? '')
+    }
+    setWorkoutItems(repeated.workoutItems)
+  }, [])
+  const repeat = useRepeatSession(
+    repeatSessionId,
+    user?.id,
+    copyRepeatedSession,
+  )
+
+  const { prompt: unsavedChangesPrompt, allowLeave } = useUnsavedChangesGuard(
+    isDirty,
+    "This session hasn't been recorded yet. It stays on this device as a draft, so you can finish it later.",
+  )
+
+  const startFresh = () => {
+    clearDraft()
+    restoreDraft({
+      savedAt: '',
+      name: '',
+      startAt: formatDateTimeLocalInputValue(new Date()),
+      duration: undefined,
+      activeKwh: '',
+      notes: '',
+      rating: null,
+      workoutItems: [],
+    })
+  }
+
+  const leavePage = () => {
+    allowLeave()
+    void navigate(-1)
+  }
+
+  const handleCancel = () => {
+    if (isDirty) {
+      setIsConfirmingCancel(true)
+      return
+    }
+    leavePage()
+  }
 
   const handleSubmit = async () => {
     if (!startAt || !user) {
@@ -98,7 +187,8 @@ export function RecordSessionPage() {
 
       await saveSessionOrQueue(userSession, workoutItems, user.id)
 
-      void navigate(-1)
+      clearDraft()
+      leavePage()
     } catch (err: unknown) {
       logger.error('[RecordSessionPage] Failed to record session', err)
       setError(err)
@@ -122,6 +212,31 @@ export function RecordSessionPage() {
           </div>
           {/* <BackLink to="/" label="Back to dashboard" /> */}
         </div>
+
+        {restoredAt ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+            <span>
+              Restored your unsaved session from{' '}
+              {formatDateTimeForDisplay(restoredAt)}.
+            </span>
+            <Button tone="chip" onClick={startFresh}>
+              Start fresh
+            </Button>
+          </div>
+        ) : null}
+
+        {repeatSessionId && repeat.isLoading ? (
+          <p className="mt-4 text-sm text-slate-600">
+            Copying your earlier session…
+          </p>
+        ) : null}
+        {repeat.error ? (
+          <StatusMessageNotification
+            message={repeat.error}
+            tone="error"
+            className="mt-4"
+          />
+        ) : null}
 
         <div>
           <div className="m-0 bg-white p-0 sm:m-4 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-4">
@@ -246,6 +361,7 @@ export function RecordSessionPage() {
                 <SessionWorkoutEditor
                   items={workoutItems}
                   onChange={setWorkoutItems}
+                  lastPerformance={lastPerformance}
                 />
               </div>
             </div>
@@ -271,13 +387,28 @@ export function RecordSessionPage() {
                   )}
                 </span>
               </Button>
-              <Button onClick={() => navigate(-1)} tone="default">
+              <Button onClick={handleCancel} tone="default">
                 Cancel
               </Button>
             </div>
           </div>
         </div>
       </PageCard>
+
+      {unsavedChangesPrompt}
+      <ConfirmDialog
+        isOpen={isConfirmingCancel}
+        title="Discard this session?"
+        message="What you've entered will be deleted."
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        onConfirm={() => {
+          setIsConfirmingCancel(false)
+          clearDraft()
+          leavePage()
+        }}
+        onCancel={() => setIsConfirmingCancel(false)}
+      />
     </PageLayout>
   )
 }

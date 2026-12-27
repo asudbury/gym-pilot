@@ -9,6 +9,7 @@ import {
 import { useExerciseProgress } from '../features/progress/hooks/useExerciseProgress'
 import { PageCardLayout } from '../layouts/PageCardLayout'
 import { PageLayout } from '../layouts/PageLayout'
+import { SkeletonCards } from '../components/ui/SkeletonCards'
 
 export function PersonalBestsPage() {
   const { user } = useAuth()
@@ -23,7 +24,7 @@ export function PersonalBestsPage() {
         icon="chart"
       >
         {status === 'loading' ? (
-          <StatusMessageNotification message="Loading your personal bests…" />
+          <SkeletonCards label="Loading your personal bests…" />
         ) : null}
         {status === 'error' ? (
           <StatusMessageNotification

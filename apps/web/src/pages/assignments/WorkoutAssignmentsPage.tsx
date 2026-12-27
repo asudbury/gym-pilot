@@ -9,6 +9,7 @@ import { mapWorkoutAssignmentRows } from '../../features/assignments/domain/assi
 import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 import { getListNotice } from '../../utils/listNotice'
+import { SkeletonCards } from '../../components/ui/SkeletonCards'
 
 export function WorkoutAssignmentsPage() {
   const navigate = useNavigate()
@@ -96,7 +97,7 @@ export function WorkoutAssignmentsPage() {
         </div>
 
         {listNotice?.kind === 'loading' && (
-          <p className="mt-4 text-sm text-slate-600">{listNotice.text}</p>
+          <SkeletonCards label={listNotice.text} className="mt-4 grid gap-3" />
         )}
         {listNotice?.kind === 'empty' && (
           <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">

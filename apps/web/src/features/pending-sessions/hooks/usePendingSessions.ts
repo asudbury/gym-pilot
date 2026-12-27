@@ -13,7 +13,6 @@ import { useCallback, useEffect, useState } from 'react'
  */
 export function usePendingSessions(userId: string | undefined) {
   const [count, setCount] = useState(0)
-  const [offline, setOffline] = useState(isOffline)
   const [isSyncing, setIsSyncing] = useState(false)
   const [wasRejected, setWasRejected] = useState(false)
 
@@ -56,7 +55,6 @@ export function usePendingSessions(userId: string | undefined) {
       }
     }
     const handleConnectionChange = () => {
-      setOffline(isOffline())
       void sync()
     }
     const handleVisibilityChange = () => {
@@ -92,5 +90,5 @@ export function usePendingSessions(userId: string | undefined) {
     }
   }, [userId, sync])
 
-  return { count, offline, isSyncing, wasRejected, sync }
+  return { count, isSyncing, wasRejected, sync }
 }

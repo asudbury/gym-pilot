@@ -2,6 +2,13 @@ import { type UserSessionWorkoutItem } from '@gym-pilot/shared'
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { appTokens } from '../constants/tokens'
+import { formatDateForDisplay } from '../dateTimeFormatter'
+import {
+  applyLastPerformance,
+  describePerformance,
+  getExerciseKey,
+  type LastPerformance,
+} from '../features/session-record/domain/lastPerformance'
 import { formatLabel } from '../utils/formatUtils'
 import { useIsDesktop } from '../utils/useMediaQuery'
 import { ExerciseMultiPicker } from './exercises/ExerciseMultiPicker'
@@ -66,6 +73,8 @@ type SessionWorkoutEditorProps = {
   items: Partial<UserSessionWorkoutItem>[]
   onChange: (items: Partial<UserSessionWorkoutItem>[]) => void
   className?: string
+  /** Each exercise's most recent numbers, shown as "Last time". */
+  lastPerformance?: Map<string, LastPerformance>
 }
 
 export function resolveExpandedWorkoutItemId(
@@ -87,6 +96,7 @@ export function SessionWorkoutEditor({
   items,
   onChange,
   className = '',
+  lastPerformance,
 }: Readonly<SessionWorkoutEditorProps>) {
   const isDesktop = useIsDesktop()
   const [expandedItemId, setExpandedItemId] = useState<string | null>(() =>
@@ -144,6 +154,7 @@ export function SessionWorkoutEditor({
         const isExpanded = itemId !== null && expandedItemId === itemId
         const isEditingExercises =
           itemId !== null && showEditExercisePicker === itemId
+        const lastTime = lastPerformance?.get(getExerciseKey(item))
 
         return (
           <div
@@ -169,6 +180,12 @@ export function SessionWorkoutEditor({
                   <div className="text-sm font-semibold text-slate-800">
                     {item.exercise_name?.trim() || 'Untitled item'}
                   </div>
+                  {lastTime ? (
+                    <div className="text-xs text-slate-500">
+                      Last time: {describePerformance(lastTime.values)} (
+                      {formatDateForDisplay(lastTime.date)})
+                    </div>
+                  ) : null}
                 </div>
               </div>
               <ItemControls
@@ -237,6 +254,23 @@ export function SessionWorkoutEditor({
                     />
                   )}
                 </div>
+
+                {lastTime ? (
+                  <Button
+                    tone="chip"
+                    onClick={() =>
+                      onChange(
+                        updateSessionWorkoutItem(
+                          items,
+                          item.id!,
+                          applyLastPerformance(item, lastTime.values),
+                        ),
+                      )
+                    }
+                  >
+                    Use last time ({describePerformance(lastTime.values)})
+                  </Button>
+                ) : null}
 
                 <div className="grid gap-2 md:grid-cols-2">
                   <input

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { PageCard } from '../components/PageCard'
+import { RepeatLastSessionButton } from '../components/RepeatLastSessionButton'
 import SessionActions from '../components/SessionActions'
 import { WorkoutStreakCard } from '../components/dashboard/WorkoutStreakCard'
 import { DecorativeIcon } from '../components/ui/DecorativeIcon'
@@ -76,6 +77,11 @@ export function DashboardPage() {
                 </>
               )
             })()}
+            {user ? (
+              <div className="mt-3 flex px-4">
+                <RepeatLastSessionButton userId={user.id} />
+              </div>
+            ) : null}
             {workouts.length > 0 && <WorkoutCalendar workouts={workouts} />}
           </PageCard>
         </div>

@@ -22,6 +22,8 @@ import {
   getSessionEntryRating,
   getSessionEntryTitle,
 } from '../features/session-history/domain/sessionHistoryViewModel'
+import { useChangeTracker } from '../hooks/useChangeTracker'
+import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 import { PageCardLayout } from '../layouts/PageCardLayout'
 import { PageLayout } from '../layouts/PageLayout'
 
@@ -55,6 +57,17 @@ export function SessionEditPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const userId = user?.id ?? null
+  const { isDirty, markClean } = useChangeTracker({
+    attendanceType,
+    notes,
+    rating,
+    durationMinutes,
+    startedAt,
+    sessionName,
+    workoutItems,
+  })
+  const { prompt: unsavedChangesPrompt, allowLeave } =
+    useUnsavedChangesGuard(isDirty)
 
   useEffect(() => {
     if (!entryId) {
@@ -71,21 +84,37 @@ export function SessionEditPage() {
           return
         }
 
+        const nextItems = nextEntry?.session_id
+          ? await loadWorkoutItems(nextEntry.session_id)
+          : []
+        if (!isActive) {
+          return
+        }
+
         setEntry(nextEntry)
         if (nextEntry) {
-          setAttendanceType(
-            nextEntry.attendance_type === 'taught' ? 'taught' : 'attended',
-          )
-          setNotes(nextEntry.notes ?? '')
-          setRating(getSessionEntryRating(nextEntry))
-          setDurationMinutes(nextEntry.duration_minutes ?? null)
-          setStartedAt(
-            formatDateTimeLocalInputValueFromValue(nextEntry.start_at),
-          )
-          setSessionName(nextEntry.class_name ?? '')
-        }
-        if (nextEntry?.session_id) {
-          setWorkoutItems(await loadWorkoutItems(nextEntry.session_id))
+          const loaded = {
+            attendanceType:
+              nextEntry.attendance_type === 'taught'
+                ? ('taught' as const)
+                : ('attended' as const),
+            notes: nextEntry.notes ?? '',
+            rating: getSessionEntryRating(nextEntry),
+            durationMinutes: nextEntry.duration_minutes ?? null,
+            startedAt: formatDateTimeLocalInputValueFromValue(
+              nextEntry.start_at,
+            ),
+            sessionName: nextEntry.class_name ?? '',
+            workoutItems: nextItems,
+          }
+          setAttendanceType(loaded.attendanceType)
+          setNotes(loaded.notes)
+          setRating(loaded.rating)
+          setDurationMinutes(loaded.durationMinutes)
+          setStartedAt(loaded.startedAt)
+          setSessionName(loaded.sessionName)
+          setWorkoutItems(loaded.workoutItems)
+          markClean(loaded)
         }
 
         setErrorMessage(null)
@@ -101,7 +130,7 @@ export function SessionEditPage() {
     return () => {
       isActive = false
     }
-  }, [entryId, userId])
+  }, [entryId, userId, markClean])
 
   const pageTitle = useMemo(() => {
     if (!entry) {
@@ -155,6 +184,7 @@ export function SessionEditPage() {
       }
 
       await updateUserSession(nextEntry)
+      allowLeave()
       void navigate(-1)
     } catch (error) {
       setErrorMessage(String(error))
@@ -275,6 +305,7 @@ export function SessionEditPage() {
           </div>
         ) : null}
       </PageCardLayout>
+      {unsavedChangesPrompt}
     </PageLayout>
   )
 }

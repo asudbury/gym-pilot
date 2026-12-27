@@ -6,7 +6,15 @@ type ModalProps = {
   onClose: () => void
   children: ReactNode
   ariaLabel?: string
+  /** 'full' fills the screen (pickers); 'dialog' is a small centred box (confirmations). */
+  size?: 'full' | 'dialog'
 }
+
+const SIZE_CLASSES = {
+  full: 'h-full max-h-none w-full max-w-none p-0',
+  dialog:
+    'h-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl p-5 dark:bg-slate-900',
+} as const
 
 const focusableSelector = [
   'a[href]',
@@ -22,6 +30,7 @@ export function Modal({
   onClose,
   children,
   ariaLabel = 'Dialog',
+  size = 'full',
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null)
 
@@ -112,7 +121,7 @@ export function Modal({
         aria-modal="true"
         aria-label={ariaLabel}
         tabIndex={-1}
-        className="relative m-0 h-full max-h-none w-full max-w-none bg-white p-0 text-inherit shadow-lg"
+        className={`relative m-0 bg-white text-inherit shadow-lg ${SIZE_CLASSES[size]}`}
       >
         {children}
       </dialog>

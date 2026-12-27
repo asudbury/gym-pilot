@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { HashRouter } from 'react-router-dom'
+import { createHashRouter, RouterProvider } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { UsersProvider } from '@gym-pilot/shared'
@@ -25,17 +25,27 @@ async function initializeSupabaseAuth() {
 
 void initializeSupabaseAuth()
 
+/**
+ * The app's own <Routes> live inside App. A single catch-all route wraps it in
+ * a data router so pages can use useBlocker (see UnsavedChangesPrompt).
+ */
+function Root() {
+  return (
+    <ErrorBoundary>
+      <GoogleAnalytics />
+      <UsersProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </UsersProvider>
+    </ErrorBoundary>
+  )
+}
+
+const router = createHashRouter([{ path: '*', element: <Root /> }])
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HashRouter>
-      <ErrorBoundary>
-        <GoogleAnalytics />
-        <UsersProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </UsersProvider>
-      </ErrorBoundary>
-    </HashRouter>
+    <RouterProvider router={router} />
   </StrictMode>,
 )

@@ -12,6 +12,8 @@ import { PageCard } from '../../components/PageCard'
 import { Heading1, Paragraph } from '../../components/Typography'
 import { BackLink } from '../../components/ui/BackLink'
 import { Button } from '../../components/ui/Button'
+import { useChangeTracker } from '../../hooks/useChangeTracker'
+import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
 import { PageLayout } from '../../layouts/PageLayout'
 import { getExercisePath } from '../../utils/exerciseRouteUtils'
 import { formatLabel } from '../../utils/formatUtils'
@@ -44,6 +46,13 @@ export default function WorkoutTemplateEditPage() {
     'info',
   )
   const [pendingDelete, setPendingDelete] = useState(false)
+  const { isDirty, markClean } = useChangeTracker({
+    name,
+    description,
+    localExercises,
+  })
+  const { prompt: unsavedChangesPrompt, allowLeave } =
+    useUnsavedChangesGuard(isDirty)
 
   async function refreshTemplate() {
     if (!id) return
@@ -58,6 +67,11 @@ export default function WorkoutTemplateEditPage() {
     setName(data.name ?? '')
     setDescription(data.description ?? '')
     setLocalExercises(data.workout_template_exercise)
+    markClean({
+      name: data.name ?? '',
+      description: data.description ?? '',
+      localExercises: data.workout_template_exercise,
+    })
     setLoading(false)
   }
 
@@ -79,6 +93,7 @@ export default function WorkoutTemplateEditPage() {
       setStatusMessage(error)
       return
     }
+    allowLeave()
     void navigate('/workout-templates')
   }
 
@@ -90,6 +105,7 @@ export default function WorkoutTemplateEditPage() {
       setStatusMessage(error)
       return
     }
+    allowLeave()
     void navigate('/workout-templates')
   }
 
@@ -295,6 +311,7 @@ export default function WorkoutTemplateEditPage() {
         ) : null}
         {!loading && !template && <p className="mt-4">Template not found.</p>}
       </PageCard>
+      {unsavedChangesPrompt}
     </PageLayout>
   )
 }

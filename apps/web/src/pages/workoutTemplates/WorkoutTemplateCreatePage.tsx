@@ -16,6 +16,7 @@ import { formatLabel } from '../../utils/formatUtils'
 import { reorder } from '../../utils/arrayUtils'
 import { useIsDesktop } from '../../utils/useMediaQuery'
 import { TEMPLATE_EXERCISES_KEY } from '../../constants/storageKeys'
+import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
 import { createWorkoutTemplate } from '../../features/workoutTemplates/services/workoutTemplatesService'
 
 function WorkoutTemplateCreatePage() {
@@ -40,6 +41,13 @@ function WorkoutTemplateCreatePage() {
   const [templateDescription, setTemplateDescription] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { prompt: unsavedChangesPrompt, allowLeave } = useUnsavedChangesGuard(
+    Boolean(
+      templateName.trim() ||
+      templateDescription.trim() ||
+      selectedExercises.length > 0,
+    ),
+  )
 
   async function handleSaveTemplate() {
     if (!templateName || selectedExercises.length === 0) {
@@ -61,6 +69,7 @@ function WorkoutTemplateCreatePage() {
 
       // Clear local cached selections and navigate back
       localStorage.removeItem(TEMPLATE_EXERCISES_KEY)
+      allowLeave()
       void navigate('/workout-templates')
     } catch {
       setError('Unexpected error saving template')
@@ -243,6 +252,7 @@ function WorkoutTemplateCreatePage() {
           </div>
         </div>
       </PageCard>
+      {unsavedChangesPrompt}
     </PageLayout>
   )
 }

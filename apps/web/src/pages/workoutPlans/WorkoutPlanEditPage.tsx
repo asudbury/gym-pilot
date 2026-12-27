@@ -1,5 +1,5 @@
 import { logger } from '@gym-pilot/shared'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PageCard } from '../../components/PageCard'
 import { Heading1, Paragraph } from '../../components/Typography'
@@ -25,6 +25,8 @@ import {
   loadWorkoutPlan,
   persistWorkoutPlan,
 } from '../../features/workoutPlans/services/workoutPlansService'
+import { useChangeTracker } from '../../hooks/useChangeTracker'
+import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
 import { PageLayout } from '../../layouts/PageLayout'
 import { reorder } from '../../utils/arrayUtils'
 
@@ -67,9 +69,12 @@ export default function WorkoutPlanEditPage() {
   const isEditMode = Boolean(id)
 
   const [planName, setPlanName] = useState('')
-  const [planSessions, setPlanSessions] = useState<PlanSessionState[]>(() => [
-    createPlanSession(crypto.randomUUID(), 'Session 1'),
-  ])
+  // The starting sessions for a new plan, kept to compare against for unsaved changes.
+  const newPlanSessions = useMemo<PlanSessionState[]>(
+    () => [createPlanSession(crypto.randomUUID(), 'Session 1')],
+    [],
+  )
+  const [planSessions, setPlanSessions] = useState(newPlanSessions)
   const [activeSessionIndex, setActiveSessionIndex] = useState(0)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -78,6 +83,9 @@ export default function WorkoutPlanEditPage() {
   const [movedSessionId, setMovedSessionId] = useState<string | null>(null)
   const [isLoadingPlan, setIsLoadingPlan] = useState(isEditMode)
   const [pendingDelete, setPendingDelete] = useState(false)
+  const { isDirty, markClean } = useChangeTracker({ planName, planSessions })
+  const { prompt: unsavedChangesPrompt, allowLeave } =
+    useUnsavedChangesGuard(isDirty)
 
   const activeSession = planSessions[activeSessionIndex]
 
@@ -86,6 +94,7 @@ export default function WorkoutPlanEditPage() {
 
   useEffect(() => {
     if (!id) {
+      markClean({ planName: '', planSessions: newPlanSessions })
       setIsLoadingPlan(false)
       return
     }
@@ -97,10 +106,11 @@ export default function WorkoutPlanEditPage() {
         setPlanName(data.planName)
         setPlanSessions(data.sessions)
         setActiveSessionIndex(0)
+        markClean({ planName: data.planName, planSessions: data.sessions })
       }
       setIsLoadingPlan(false)
     })
-  }, [id])
+  }, [id, markClean, newPlanSessions])
 
   /** Applies `update` to the session at `index`. */
   const updateSession = (
@@ -213,6 +223,7 @@ export default function WorkoutPlanEditPage() {
         return
       }
 
+      allowLeave()
       void navigate('/workout-plans')
     } catch (err: unknown) {
       logger.error('[WorkoutPlanEditPage] Error saving plan:', err)
@@ -234,6 +245,7 @@ export default function WorkoutPlanEditPage() {
       setError(deleteError)
       return
     }
+    allowLeave()
     void navigate('/workout-plans')
   }
 
@@ -362,6 +374,7 @@ export default function WorkoutPlanEditPage() {
           onCancel={() => setShowTemplatePicker(false)}
         />
       </PageCard>
+      {unsavedChangesPrompt}
     </PageLayout>
   )
 }

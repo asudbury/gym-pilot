@@ -4,58 +4,58 @@
 
 ### App setting — app_setting
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | string | Primary key |
-| setting_key | string | Unique setting identifier |
-| setting_value | Json | Stored JSON payload |
-| created_at | string | Creation timestamp |
-| updated_at | string | Last update timestamp |
+| Field         | Type   | Notes                     |
+| ------------- | ------ | ------------------------- |
+| id            | string | Primary key               |
+| setting_key   | string | Unique setting identifier |
+| setting_value | Json   | Stored JSON payload       |
+| created_at    | string | Creation timestamp        |
+| updated_at    | string | Last update timestamp     |
 
 ### Workout assignment — workout_assignment
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | string | Primary key |
-| user_id | string | Creator / owner of the assignment |
-| assignment_name | string | Friendly assignment title |
-| assigned_to_user_id | string \| null | Optional assignee |
-| description | string \| null | Optional assignment summary |
-| goal | string \| null | Assignment-level goal |
-| notes | string \| null | Assignment-level notes |
-| source_plan_id | string \| null | Reference to the source workout plan |
-| created_at | string | Creation timestamp |
-| updated_at | string | Last update timestamp |
+| Field               | Type           | Notes                                |
+| ------------------- | -------------- | ------------------------------------ |
+| id                  | string         | Primary key                          |
+| user_id             | string         | Creator / owner of the assignment    |
+| assignment_name     | string         | Friendly assignment title            |
+| assigned_to_user_id | string \| null | Optional assignee                    |
+| description         | string \| null | Optional assignment summary          |
+| goal                | string \| null | Assignment-level goal                |
+| notes               | string \| null | Assignment-level notes               |
+| source_plan_id      | string \| null | Reference to the source workout plan |
+| created_at          | string         | Creation timestamp                   |
+| updated_at          | string         | Last update timestamp                |
 
 ### Workout assignment session — workout_assignment_session
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | string | Primary key |
-| assignment_id | string | Foreign key to `workout_assignment` |
-| name | string | Session label |
-| position | number | Ordering within the assignment |
-| goal | string \| null | Session-level goal |
-| notes | string \| null | Session-level notes |
-| created_at | string | Creation timestamp |
-| updated_at | string | Last update timestamp |
+| Field         | Type           | Notes                               |
+| ------------- | -------------- | ----------------------------------- |
+| id            | string         | Primary key                         |
+| assignment_id | string         | Foreign key to `workout_assignment` |
+| name          | string         | Session label                       |
+| position      | number         | Ordering within the assignment      |
+| goal          | string \| null | Session-level goal                  |
+| notes         | string \| null | Session-level notes                 |
+| created_at    | string         | Creation timestamp                  |
+| updated_at    | string         | Last update timestamp               |
 
 ### Workout assignment exercise — workout_assignment_exercise
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | string | Primary key |
-| assignment_id | string | Foreign key to `workout_assignment` |
-| assignment_session_id | string | Foreign key to `workout_assignment_session` |
-| exercise_id | string | Catalog exercise id |
-| exercise_name | string \| null | Display name for the exercise |
-| position | number | Ordering within the session |
-| reps | string \| null | Repetition target |
-| weight | string \| null | Weight target |
-| notes | string \| null | Exercise notes |
-| goal | string \| null | Exercise goal |
-| created_at | string | Creation timestamp |
-| updated_at | string | Last update timestamp |
+| Field                 | Type           | Notes                                       |
+| --------------------- | -------------- | ------------------------------------------- |
+| id                    | string         | Primary key                                 |
+| assignment_id         | string         | Foreign key to `workout_assignment`         |
+| assignment_session_id | string         | Foreign key to `workout_assignment_session` |
+| exercise_id           | string         | Catalog exercise id                         |
+| exercise_name         | string \| null | Display name for the exercise               |
+| position              | number         | Ordering within the session                 |
+| reps                  | string \| null | Repetition target                           |
+| weight                | string \| null | Weight target                               |
+| notes                 | string \| null | Exercise notes                              |
+| goal                  | string \| null | Exercise goal                               |
+| created_at            | string         | Creation timestamp                          |
+| updated_at            | string         | Last update timestamp                       |
 
 ### Audit log — audit_log
 
@@ -119,50 +119,51 @@
 | updated_at | string         | Last update timestamp     |
 
 ### Plan — workout_plan
-| Field      | Type   | Notes                       |
-| ---------- | ------ | --------------------------- |
-| id         | string | Primary key                 |
-| user_id    | string | Plan owner                  |
-| plan_name  | string | Plan title                  |
-| created_at | string | Creation timestamp          |
-| updated_at | string | Last update timestamp       |
+
+| Field      | Type   | Notes                 |
+| ---------- | ------ | --------------------- |
+| id         | string | Primary key           |
+| user_id    | string | Plan owner            |
+| plan_name  | string | Plan title            |
+| created_at | string | Creation timestamp    |
+| updated_at | string | Last update timestamp |
 
 ### Workout plan exercise — workout_plan_exercise
 
-| Field         | Type   | Notes                               |
-| ------------- | ------ | ----------------------------------- |
-| id            | string | Primary key                         |
-| plan_id       | string | Foreign key to `workout_plan`       |
-| session_id    | string | Foreign key to `workout_plan_session` |
-| exercise_id   | string | Catalog exercise id (stored as text)|
+| Field         | Type   | Notes                                  |
+| ------------- | ------ | -------------------------------------- |
+| id            | string | Primary key                            |
+| plan_id       | string | Foreign key to `workout_plan`          |
+| session_id    | string | Foreign key to `workout_plan_session`  |
+| exercise_id   | string | Catalog exercise id (stored as text)   |
 | exercise_name | string | Denormalised exercise name for display |
-| position      | number | Ordering within the session        |
-| created_at    | string | Creation timestamp                  |
-| updated_at    | string | Last update timestamp               |
+| position      | number | Ordering within the session            |
+| created_at    | string | Creation timestamp                     |
+| updated_at    | string | Last update timestamp                  |
 
 ### Profile — gym_pilot_profile
 
-| Field                     | Type               | Notes                                            |
-| ------------------------- | ------------------ | ------------------------------------------------ |
-| id                        | string             | Primary key                                      |
-| user_id                   | string             | Supabase auth user (unique)                      |
-| friendly_name             | string \| null     | Display name                                     |
-| must_change_password      | boolean            | Flag to require password change on next sign-in  |
-| terms_accepted            | boolean            | Acceptance flag                                  |
-| terms_accepted_at         | string \| null     | Acceptance timestamp                             |
-| trainer_id                | string \| null     | Optional trainer reference                       |
-| application_name          | string \| null     | App identifier for the profile                   |
-| gym_brand                 | string \| null     | Gym brand name                                   |
-| gym_name                  | string \| null     | Gym or club display name                         |
-| gym_club_id               | number \| null     | External gym/club id                             |
-| account_tier              | 'free'|'bronze'|'silver'|'gold' | Account tier (enum)                              |
-| access_ends_at            | string \| null     | Subscription / access expiry timestamp           |
-| is_frozen                 | boolean            | Whether the profile is frozen                    |
-| last_logged_in_at         | string \| null     | Last login timestamp                             |
-| previous_last_logged_in_at| string \| null     | Previous login timestamp                         |
-| email                     | string \| null     | Optional email (kept in profile snapshot)        |
-| created_at                | string             | Creation timestamp                               |
-| updated_at                | string             | Last update timestamp                            |
+| Field                      | Type           | Notes                                           |
+| -------------------------- | -------------- | ----------------------------------------------- |
+| id                         | string         | Primary key                                     |
+| user_id                    | string         | Supabase auth user (unique)                     |
+| friendly_name              | string \| null | Display name                                    |
+| must_change_password       | boolean        | Flag to require password change on next sign-in |
+| terms_accepted             | boolean        | Acceptance flag                                 |
+| terms_accepted_at          | string \| null | Acceptance timestamp                            |
+| trainer_id                 | string \| null | Optional trainer reference                      |
+| application_name           | string \| null | App identifier for the profile                  |
+| gym_brand                  | string \| null | Gym brand name                                  |
+| gym_name                   | string \| null | Gym or club display name                        |
+| gym_club_id                | number \| null | External gym/club id                            |
+| account_tier               | 'free'         | 'bronze'                                        | 'silver' | 'gold' | Account tier (enum) |
+| access_ends_at             | string \| null | Subscription / access expiry timestamp          |
+| is_frozen                  | boolean        | Whether the profile is frozen                   |
+| last_logged_in_at          | string \| null | Last login timestamp                            |
+| previous_last_logged_in_at | string \| null | Previous login timestamp                        |
+| email                      | string \| null | Optional email (kept in profile snapshot)       |
+| created_at                 | string         | Creation timestamp                              |
+| updated_at                 | string         | Last update timestamp                           |
 
 ### Session workout item — gym_pilot_user_session_workout_item
 
@@ -190,55 +191,55 @@
 
 ### Imported workout — imported_workout
 
-| Field        | Type           | Notes |
-| ------------ | -------------- | ------------------------------------------------------------- |
-| id           | string         | Primary key                                                   |
-| user_id      | string         | Owner of the imported workout                                  |
-| display_name | string         | Human-friendly workout name                                    |
-| start_date   | string         | Start timestamp                                                |
-| duration     | number         | Duration in seconds                                            |
-| energy       | number \| null | Optional energy reading                                         |
-| energy_unit  | string \| null | Optional energy unit                                            |
-| original_id  | string \| null | Optional original provider id (for de-duplication)             |
-| session_id   | string \| null | Optional linked `user_workout` session identifier              |
-| created_at   | string         | Creation timestamp                                              |
+| Field        | Type           | Notes                                              |
+| ------------ | -------------- | -------------------------------------------------- |
+| id           | string         | Primary key                                        |
+| user_id      | string         | Owner of the imported workout                      |
+| display_name | string         | Human-friendly workout name                        |
+| start_date   | string         | Start timestamp                                    |
+| duration     | number         | Duration in seconds                                |
+| energy       | number \| null | Optional energy reading                            |
+| energy_unit  | string \| null | Optional energy unit                               |
+| original_id  | string \| null | Optional original provider id (for de-duplication) |
+| session_id   | string \| null | Optional linked `user_workout` session identifier  |
+| created_at   | string         | Creation timestamp                                 |
 
 ### HealthKit data — healthkit_data
 
-| Field         | Type           | Notes |
-| ------------- | -------------- | ------------------------------------------------------------- |
-| id            | string         | Primary key                                                   |
+| Field         | Type           | Notes                                                             |
+| ------------- | -------------- | ----------------------------------------------------------------- |
+| id            | string         | Primary key                                                       |
 | user_id       | string         | Owner, taken from the caller's access token by `healthkit-ingest` |
-| device        | string \| null | Device name from the mobile app                                |
-| recorded_at   | string         | Timestamp of the HealthKit sample                              |
-| steps         | string \| null | Latest step count value                                        |
-| heart_rate    | string \| null | Latest heart-rate value                                        |
-| active_energy | string \| null | Latest active energy value                                     |
-| created_at    | string         | Creation timestamp                                              |
+| device        | string \| null | Device name from the mobile app                                   |
+| recorded_at   | string         | Timestamp of the HealthKit sample                                 |
+| steps         | string \| null | Latest step count value                                           |
+| heart_rate    | string \| null | Latest heart-rate value                                           |
+| active_energy | string \| null | Latest active energy value                                        |
+| created_at    | string         | Creation timestamp                                                |
 
 ### Workout template — workout_template
 
-| Field      | Type           | Notes |
-| ---------- | -------------- | ------------------------------------------------------------- |
-| id         | string         | Primary key                                                   |
-| user_id    | string         | Owner of the template                                         |
-| name       | string         | Template name                                                 |
-| description| string \| null | Optional long description                                      |
-| metadata   | Record<string, unknown> | Arbitrary JSON metadata                               |
-| created_at | string         | Creation timestamp                                            |
-| updated_at | string \| null | Last update timestamp                                         |
+| Field       | Type                    | Notes                     |
+| ----------- | ----------------------- | ------------------------- |
+| id          | string                  | Primary key               |
+| user_id     | string                  | Owner of the template     |
+| name        | string                  | Template name             |
+| description | string \| null          | Optional long description |
+| metadata    | Record<string, unknown> | Arbitrary JSON metadata   |
+| created_at  | string                  | Creation timestamp        |
+| updated_at  | string \| null          | Last update timestamp     |
 
 ### Workout template exercise — workout_template_exercise
 
-| Field       | Type           | Notes |
-| ----------- | -------------- | ------------------------------------------------------------- |
-| id          | string         | Primary key                                                   |
-| template_id | string         | Foreign key to `workout_template`                             |
-| exercise_id | string         | Catalog exercise id (stored as text)                          |
-| exercise_name | string \| null | Denormalised exercise name for display                     |
-| position    | number         | Ordering within the template                                  |
-| details     | Record<string, unknown> | JSON details / overrides for the exercise             |
-| created_at  | string         | Creation timestamp                                            |
+| Field         | Type                    | Notes                                     |
+| ------------- | ----------------------- | ----------------------------------------- |
+| id            | string                  | Primary key                               |
+| template_id   | string                  | Foreign key to `workout_template`         |
+| exercise_id   | string                  | Catalog exercise id (stored as text)      |
+| exercise_name | string \| null          | Denormalised exercise name for display    |
+| position      | number                  | Ordering within the template              |
+| details       | Record<string, unknown> | JSON details / overrides for the exercise |
+| created_at    | string                  | Creation timestamp                        |
 
 ### User — auth.users
 
@@ -301,22 +302,22 @@ The schema is built up by the migrations in [supabase/migrations](../supabase/mi
 
 The shared Supabase helpers in [packages/shared/src/dataServices](../packages/shared/src/dataServices), together with [profilePersistence.ts](../packages/shared/src/profilePersistence.ts) and [profileDirectory.ts](../packages/shared/src/profileDirectory.ts) and exported from [index.ts](../packages/shared/src/index.ts), centralise the app's remote persistence and auth calls. When this surface changes, update this section and the Mermaid diagram below.
 
-| Area                    | Current call patterns                                                                                                                                                                                                                                                                                                                                                                                 | Tables / resources                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Auth and session        | `client.auth.getSession()`, `client.auth.signInWithOAuth()`, `client.auth.signInWithPassword()`, `client.auth.signUp()`, `client.auth.resetPasswordForEmail()`, `client.auth.updateUser()`, `client.auth.signOut()`                                                                                                                                                                                   | Supabase Auth users and session state                                                            |
-| Admin auth management   | `client.functions.invoke('admin-user-management', ...)` for privileged create/list/get auth-user operations. This function validates the caller's admin role and uses the service-role key only on the server-side Edge Function.                                                                                                                                                                      | `auth.users`, `gym_pilot_user_role`, `gym_pilot_profile`                                         |
-| Profiles and settings   | `loadSupabaseProfileSnapshot()`, `saveSupabaseProfileName()`, `saveSupabaseApplicationName()`, `saveSupabaseGymBrand()`, `saveSupabaseGymName()`, `saveSupabaseProfileAccessSettings()`, `saveSupabaseProfileFlag()`, `loadSupabaseProfileTermsAcceptance()`, `saveSupabaseProfileTermsAcceptance()`, `loadSupabaseProfileRoles()`, `saveSupabaseProfileRoles()` | `gym_pilot_profile`, `gym_pilot_user_role` |
-| Key/value persistence   | `loadSupabaseJsonRecord()`, `saveSupabaseJsonRecord()`, `removeSupabaseJsonRecord()`                                                                                                                                                                                                                                                                                                                  | `app_state` for most keys. Plans, assignments and favourites map to their own tables (see [API.md](API.md#where-synced-keys-go-in-supabase)) |
-| Plans and assignments   | `select`, `insert`, `upsert`, `delete` against remote rows                                                                                                                                                                                                                                                                                                                                            | `workout_plan`, `workout_assignment`, `workout_assignment_session`, `workout_assignment_exercise` |
-| Favourites and folders  | `select`, `insert`, `upsert`, `delete` against remote rows                                                                                                                                                                                                                                                                                                                                            | `favourite_folder`, `favourite`                                                                  |
-| Activity logging        | `recordSupabaseUserActivity()` uses `insert` into `user_activity`; it skips inserts when the app is running on localhost-style hosts                                                                                                                                                                                                                                                        | `user_activity`                                                                        |
-| Session recording       | `saveTimetableAttendance()` inserts role-based session records with optional notes and a 1-5 rating for a session/class                                                                                                                                                                                                                                                                               | `user_workout`                                                                         |
-| Workout items           | `loadWorkoutItemsForSession()` and `saveWorkoutItemsForSession()` read/write ordered workout rows for a session                                                                                                                                                                                                                                                                                       | `gym_pilot_user_session_workout_item`                                                            |
-| Workout history         | `loadWorkoutHistorySessions()` and `loadWorkoutHistoryItems()` page through `select` reads for personal bests, progress charts and streaks | `user_workout`, `gym_pilot_user_session_workout_item` |
-| Offline sessions        | `saveSessionOrQueue()` uploads a recorded session, or stores it locally if Supabase can't be reached. `syncPendingSessions()` uploads stored sessions later | `user_workout`, `gym_pilot_user_session_workout_item` |
-| Imported workouts       | Import pipeline and CSV/GPX/connected-service imports — `importWorkout()` and related helpers read/write imported workout rows                                                                                                                                                                                                                                                                        | `imported_workout`                                                                            |
-| Templates               | Create and reuse workout templates via `createWorkoutTemplate()`, `loadWorkoutTemplates()` and related helpers                                                                                                                                                                                                                                                                                         | `workout_template`, `workout_template_exercise`                                          |
-| Error and audit logging | `persistErrorLog()` and `persistAuditLog()` write to `error_log` and `audit_log` only when the matching app settings are enabled                                                                                                                                                                                                                                                  | `error_log`, `audit_log`                                                     |
+| Area                    | Current call patterns                                                                                                                                                                                                                                                                                                                                            | Tables / resources                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth and session        | `client.auth.getSession()`, `client.auth.signInWithOAuth()`, `client.auth.signInWithPassword()`, `client.auth.signUp()`, `client.auth.resetPasswordForEmail()`, `client.auth.updateUser()`, `client.auth.signOut()`                                                                                                                                              | Supabase Auth users and session state                                                                                                        |
+| Admin auth management   | `client.functions.invoke('admin-user-management', ...)` for privileged create/list/get auth-user operations. This function validates the caller's admin role and uses the service-role key only on the server-side Edge Function.                                                                                                                                | `auth.users`, `gym_pilot_user_role`, `gym_pilot_profile`                                                                                     |
+| Profiles and settings   | `loadSupabaseProfileSnapshot()`, `saveSupabaseProfileName()`, `saveSupabaseApplicationName()`, `saveSupabaseGymBrand()`, `saveSupabaseGymName()`, `saveSupabaseProfileAccessSettings()`, `saveSupabaseProfileFlag()`, `loadSupabaseProfileTermsAcceptance()`, `saveSupabaseProfileTermsAcceptance()`, `loadSupabaseProfileRoles()`, `saveSupabaseProfileRoles()` | `gym_pilot_profile`, `gym_pilot_user_role`                                                                                                   |
+| Key/value persistence   | `loadSupabaseJsonRecord()`, `saveSupabaseJsonRecord()`, `removeSupabaseJsonRecord()`                                                                                                                                                                                                                                                                             | `app_state` for most keys. Plans, assignments and favourites map to their own tables (see [API.md](API.md#where-synced-keys-go-in-supabase)) |
+| Plans and assignments   | `select`, `insert`, `upsert`, `delete` against remote rows                                                                                                                                                                                                                                                                                                       | `workout_plan`, `workout_assignment`, `workout_assignment_session`, `workout_assignment_exercise`                                            |
+| Favourites and folders  | `select`, `insert`, `upsert`, `delete` against remote rows                                                                                                                                                                                                                                                                                                       | `favourite_folder`, `favourite`                                                                                                              |
+| Activity logging        | `recordSupabaseUserActivity()` uses `insert` into `user_activity`; it skips inserts when the app is running on localhost-style hosts                                                                                                                                                                                                                             | `user_activity`                                                                                                                              |
+| Session recording       | `saveTimetableAttendance()` inserts role-based session records with optional notes and a 1-5 rating for a session/class                                                                                                                                                                                                                                          | `user_workout`                                                                                                                               |
+| Workout items           | `loadWorkoutItemsForSession()` and `saveWorkoutItemsForSession()` read/write ordered workout rows for a session                                                                                                                                                                                                                                                  | `gym_pilot_user_session_workout_item`                                                                                                        |
+| Workout history         | `loadWorkoutHistorySessions()` and `loadWorkoutHistoryItems()` page through `select` reads for personal bests, progress charts and streaks                                                                                                                                                                                                                       | `user_workout`, `gym_pilot_user_session_workout_item`                                                                                        |
+| Offline sessions        | `saveSessionOrQueue()` uploads a recorded session, or stores it locally if Supabase can't be reached. `syncPendingSessions()` uploads stored sessions later                                                                                                                                                                                                      | `user_workout`, `gym_pilot_user_session_workout_item`                                                                                        |
+| Imported workouts       | Import pipeline and CSV/GPX/connected-service imports — `importWorkout()` and related helpers read/write imported workout rows                                                                                                                                                                                                                                   | `imported_workout`                                                                                                                           |
+| Templates               | Create and reuse workout templates via `createWorkoutTemplate()`, `loadWorkoutTemplates()` and related helpers                                                                                                                                                                                                                                                   | `workout_template`, `workout_template_exercise`                                                                                              |
+| Error and audit logging | `persistErrorLog()` and `persistAuditLog()` write to `error_log` and `audit_log` only when the matching app settings are enabled                                                                                                                                                                                                                                 | `error_log`, `audit_log`                                                                                                                     |
 
 ### Entity relationship overview
 
@@ -525,44 +526,45 @@ Everything the app keeps in the browser, and where it is defined. Keys in the fi
 
 ### Synced key/value records (IndexedDB, then Supabase)
 
-| Key | Defined in | Contents |
-| --- | --- | --- |
+| Key                   | Defined in                                                                                   | Contents                    |
+| --------------------- | -------------------------------------------------------------------------------------------- | --------------------------- |
 | `gym-pilot.favorites` | `FAVORITES_KEY`, [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts) | Favourite links and folders |
 
 Older versions also kept `gym-pilot-plans` and `gym-pilot-assignments` here. Nothing reads them any more; plans are read and written directly in the `workout_plan` tables.
 
 ### Device-only IndexedDB records
 
-| Key | Defined in | Contents |
-| --- | --- | --- |
-| `gym-pilot-auth-session` | `features/auth/services/authRepository.ts` | The cached signed-in session. Excluded from sync by `LOCAL_ONLY_KEYS` in `packages/shared/src/storage.ts` |
-| `pending-session:<userId>:<sessionId>` | `packages/shared/src/pendingSessions.ts` | A recorded session and its workout rows, waiting to upload. Removed once uploaded |
+| Key                                    | Defined in                                 | Contents                                                                                                  |
+| -------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `gym-pilot-auth-session`               | `features/auth/services/authRepository.ts` | The cached signed-in session. Excluded from sync by `LOCAL_ONLY_KEYS` in `packages/shared/src/storage.ts` |
+| `pending-session:<userId>:<sessionId>` | `packages/shared/src/pendingSessions.ts`   | A recorded session and its workout rows, waiting to upload. Removed once uploaded                         |
 
 ### localStorage
 
 Unless noted, the constant is in [apps/web/src/constants/storageKeys.ts](../apps/web/src/constants/storageKeys.ts).
 
-| Key | Constant | Contents |
-| --- | --- | --- |
-| `gym-pilot.timetable-attendance` | `TIMETABLE_ATTENDANCE_KEY` | Timetable attendance form state |
-| `gym-pilot:timetable-club` | `TIMETABLE_CLUB_KEY` | The club last selected on the timetable |
-| `gym-pilot:rest-timer-seconds` | `REST_TIMER_SECONDS_KEY` | The last rest length chosen |
-| `gym-pilot:install-hint-dismissed` | `INSTALL_HINT_KEY` | Whether the "install the app" hint was dismissed |
-| `gym-pilot-selected-template-exercises` | `TEMPLATE_EXERCISES_KEY` | Exercises picked for a template that hasn't been saved yet |
-| `gym-pilot:spreadsheetImportInput` | `SPREADSHEET_INPUT_KEY` | Raw text pasted into the Apple Fitness spreadsheet import |
-| `gym-pilot:spreadsheetImportPreview` | `SPREADSHEET_PREVIEW_KEY` | Parsed rows awaiting import confirmation |
-| `gym-pilot.exercise-picker.recent` | `EXERCISE_PICKER_RECENT_KEY` in `features/exercises/domain/exercisePickerStorage.ts` | Recently picked exercise ids |
-| `gym-pilot-theme-preference` | `THEME_STORAGE_KEY` in `features/auth/domain/uiPreferences.ts` | Light or dark theme. Also read by the inline script in `apps/web/index.html`, so rename both together |
-| `gym-pilot-remembered-email`, `gym-pilot-remember-email-preference` | `features/auth/domain/loginPreferences.ts` | The "remember my email" choice and the email itself |
-| `importedWorkoutAnalysisFilter` | `LOCAL_STORAGE_FILTER_KEY` in `pages/ImportedWorkoutAnalysisPage.tsx` | Filters on the workout analysis page |
+| Key                                                                 | Constant                                                                             | Contents                                                                                              |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `gym-pilot.timetable-attendance`                                    | `TIMETABLE_ATTENDANCE_KEY`                                                           | Timetable attendance form state                                                                       |
+| `gym-pilot:timetable-club`                                          | `TIMETABLE_CLUB_KEY`                                                                 | The club last selected on the timetable                                                               |
+| `gym-pilot:rest-timer-seconds`                                      | `REST_TIMER_SECONDS_KEY`                                                             | The last rest length chosen                                                                           |
+| `gym-pilot:record-session-draft:<userId>:<type>`                    | `RECORD_SESSION_DRAFT_KEY`                                                           | A session being recorded but not yet saved, restored when the record page reopens                     |
+| `gym-pilot:install-hint-dismissed`                                  | `INSTALL_HINT_KEY`                                                                   | Whether the "install the app" hint was dismissed                                                      |
+| `gym-pilot-selected-template-exercises`                             | `TEMPLATE_EXERCISES_KEY`                                                             | Exercises picked for a template that hasn't been saved yet                                            |
+| `gym-pilot:spreadsheetImportInput`                                  | `SPREADSHEET_INPUT_KEY`                                                              | Raw text pasted into the Apple Fitness spreadsheet import                                             |
+| `gym-pilot:spreadsheetImportPreview`                                | `SPREADSHEET_PREVIEW_KEY`                                                            | Parsed rows awaiting import confirmation                                                              |
+| `gym-pilot.exercise-picker.recent`                                  | `EXERCISE_PICKER_RECENT_KEY` in `features/exercises/domain/exercisePickerStorage.ts` | Recently picked exercise ids                                                                          |
+| `gym-pilot-theme-preference`                                        | `THEME_STORAGE_KEY` in `features/auth/domain/uiPreferences.ts`                       | Light or dark theme. Also read by the inline script in `apps/web/index.html`, so rename both together |
+| `gym-pilot-remembered-email`, `gym-pilot-remember-email-preference` | `features/auth/domain/loginPreferences.ts`                                           | The "remember my email" choice and the email itself                                                   |
+| `importedWorkoutAnalysisFilter`                                     | `LOCAL_STORAGE_FILTER_KEY` in `pages/ImportedWorkoutAnalysisPage.tsx`                | Filters on the workout analysis page                                                                  |
 
 ### sessionStorage (cleared when the tab closes)
 
-| Key | Defined in | Contents |
-| --- | --- | --- |
-| `gym-pilot.home-filters` | `HOME_FILTER_KEY` in `constants/storageKeys.ts` | Exercise list filters |
-| `gym-pilot-current-user-id` | `features/auth/services/authStorage.ts` | Id of the signed-in user |
-| `gym-pilot-auth-logout-pending` | `features/auth/services/authStorage.ts` | Set while a sign-out is in progress |
-| `gym-pilot-auth-expired` | `pages/LoginPage.tsx` | Shows the "your session expired" message once |
+| Key                             | Defined in                                      | Contents                                      |
+| ------------------------------- | ----------------------------------------------- | --------------------------------------------- |
+| `gym-pilot.home-filters`        | `HOME_FILTER_KEY` in `constants/storageKeys.ts` | Exercise list filters                         |
+| `gym-pilot-current-user-id`     | `features/auth/services/authStorage.ts`         | Id of the signed-in user                      |
+| `gym-pilot-auth-logout-pending` | `features/auth/services/authStorage.ts`         | Set while a sign-out is in progress           |
+| `gym-pilot-auth-expired`        | `pages/LoginPage.tsx`                           | Shows the "your session expired" message once |
 
 These preferences stay in the browser because they are small UI choices, not shared data. Move one to the profile table only if it needs to follow the user across devices.
