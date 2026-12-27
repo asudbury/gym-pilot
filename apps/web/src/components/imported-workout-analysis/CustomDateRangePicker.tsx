@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react'
 import Calendar from 'react-calendar'
-import 'react-calendar/dist/Calendar.css'
 import { Button } from '../ui/Button'
 
 type DateRange = [Date, Date]
@@ -17,26 +16,14 @@ export function CustomDateRangePicker({
   onCustomRangeChange,
 }: DateRangePickerProps) {
   const handleFromChange = (value: CalendarValue) => {
-    if (Array.isArray(value) || value === null || value === undefined) {
-      return
-    }
-
     if (value instanceof Date) {
-      onCustomRangeChange(
-        value === null ? null : [value, customRange?.[1] ?? value],
-      )
+      onCustomRangeChange([value, customRange?.[1] ?? value])
     }
   }
 
   const handleToChange = (value: CalendarValue) => {
-    if (Array.isArray(value) || value === null || value === undefined) {
-      return
-    }
-
     if (value instanceof Date) {
-      onCustomRangeChange(
-        value === null ? null : [customRange?.[0] ?? value, value],
-      )
+      onCustomRangeChange([customRange?.[0] ?? value, value])
     }
   }
 
@@ -48,7 +35,7 @@ export function CustomDateRangePicker({
           <Calendar
             onChange={handleFromChange}
             value={customRange?.[0] ?? null}
-            className="react-calendar-mobile"
+            className="date-range-calendar"
           />
         </div>
         <div className="w-full rounded-lg border border-slate-200 p-2 dark:border-slate-700 md:min-w-[280px] md:p-3">
@@ -57,7 +44,7 @@ export function CustomDateRangePicker({
             onChange={handleToChange}
             value={customRange?.[1] ?? null}
             minDate={customRange ? customRange[0] : undefined}
-            className="react-calendar-mobile"
+            className="date-range-calendar"
           />
         </div>
       </div>

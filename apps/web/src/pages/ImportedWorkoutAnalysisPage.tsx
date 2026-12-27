@@ -12,7 +12,6 @@ import {
 } from '../features/importedWorkouts/domain/workoutAnalysis'
 import { useImportedWorkouts } from '../hooks/useImportedWorkouts'
 import { PageLayout } from '../layouts/PageLayout'
-import './imported-workout-analysis.css'
 
 const LOCAL_STORAGE_FILTER_KEY = 'importedWorkoutAnalysisFilter'
 
