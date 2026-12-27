@@ -1,7 +1,4 @@
-import {
-  deleteAllErrorLogs,
-  getErrorLogs,
-} from '@gym-pilot/shared'
+import { deleteAllErrorLogs, getErrorLogs } from '@gym-pilot/shared'
 import { useEffect, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import type { DisplayableError } from '../../../components/ui/StatusMessageNotification'
