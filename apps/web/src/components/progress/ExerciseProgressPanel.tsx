@@ -14,11 +14,11 @@ function BestStat({
   label,
   value,
   best,
-}: {
+}: Readonly<{
   label: string
   value: string
   best: PersonalBest
-}) {
+}>) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
       <dt className="text-sm text-slate-600 dark:text-slate-300">{label}</dt>
@@ -37,11 +37,11 @@ export function ExerciseProgressPanel({
   userId,
   exerciseId,
   className = '',
-}: {
+}: Readonly<{
   userId: string
   exerciseId: string
   className?: string
-}) {
+}>) {
   const { status, progress } = useExerciseProgress(userId, exerciseId)
   const exercise = progress[0]
 

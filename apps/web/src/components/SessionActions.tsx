@@ -19,7 +19,7 @@ function SessionActions({
   showClassSessionAction = true,
   showPTSessionAction = true,
   recordText,
-}: SessionActionsProps) {
+}: Readonly<SessionActionsProps>) {
   if (!showActions) {
     return null
   }

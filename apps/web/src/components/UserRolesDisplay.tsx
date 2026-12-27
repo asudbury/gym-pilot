@@ -2,7 +2,9 @@ type UserRolesDisplayProps = {
   displayRoles: string[]
 }
 
-export function UserRolesDisplay({ displayRoles }: UserRolesDisplayProps) {
+export function UserRolesDisplay({
+  displayRoles,
+}: Readonly<UserRolesDisplayProps>) {
   return (
     <>
       <p className="font-medium">Your roles</p>

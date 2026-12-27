@@ -12,7 +12,7 @@ export function ExercisePicker({
   onSelectExercise,
   isOpen,
   ...rest
-}: ExercisePickerProps) {
+}: Readonly<ExercisePickerProps>) {
   const handleSelect = (exercise: Exercise) => onSelectExercise(exercise)
 
   return (

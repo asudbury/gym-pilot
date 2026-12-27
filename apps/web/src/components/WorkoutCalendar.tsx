@@ -101,10 +101,10 @@ export default function WorkoutCalendar({
 }: Readonly<WorkoutCalendarProps>) {
   const isDesktop = useIsDesktop()
   const [selectedDate, setSelectedDate] = useState<CalendarValue>(
-    initialDate || new Date(),
+    initialDate ?? new Date(),
   )
   const [visibleMonth, setVisibleMonth] = useState<Date>(() =>
-    startOfMonth(initialDate || new Date()),
+    startOfMonth(initialDate ?? new Date()),
   )
   const [workouts, setWorkouts] = useState<ImportedWorkout[]>(initialWorkouts)
   const [error, setError] = useState<string | null>(null)

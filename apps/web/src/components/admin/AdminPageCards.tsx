@@ -7,7 +7,7 @@ type AdminPageCardsProps = {
   cards: AdminActionCard[]
 }
 
-export function AdminPageCards({ cards }: AdminPageCardsProps) {
+export function AdminPageCards({ cards }: Readonly<AdminPageCardsProps>) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {cards.map((card) => (

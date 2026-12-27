@@ -28,7 +28,7 @@ export function ExerciseMultiPicker({
   isOpen,
   onSelectExercises,
   onCancel,
-}: ExerciseSearchMultiPickerProps) {
+}: Readonly<ExerciseSearchMultiPickerProps>) {
   const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([])
   const [activeTab, setActiveTab] = useState<
     'recent' | 'favourites' | 'quick-picks'

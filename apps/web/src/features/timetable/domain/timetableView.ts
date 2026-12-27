@@ -114,12 +114,14 @@ export function resolveTimetableAttendanceAction(
   role?: string | null,
   roles?: Array<string | null | undefined> | null,
 ): TimetableAttendanceAction {
-  const normalizedRoles = [role, ...(roles ?? [])]
-    .filter((value): value is string => Boolean(value))
-    .map((value) => value.trim().toLowerCase())
+  const normalizedRoles = new Set(
+    [role, ...(roles ?? [])]
+      .filter((value): value is string => Boolean(value))
+      .map((value) => value.trim().toLowerCase()),
+  )
 
-  const hasClientRole = normalizedRoles.includes('client')
-  const hasTrainerRole = normalizedRoles.includes('trainer')
+  const hasClientRole = normalizedRoles.has('client')
+  const hasTrainerRole = normalizedRoles.has('trainer')
 
   if (hasClientRole && hasTrainerRole) {
     return {

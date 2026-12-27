@@ -34,11 +34,11 @@ function parseEnergy(value: string): { energy?: number; unit?: string } {
   if (!value) {
     return {}
   }
-  const kcalMatch = value.match(/(\d+)\s*(kcal|kal)/i)
+  const kcalMatch = /(\d+)\s*(kcal|kal)/i.exec(value)
   if (kcalMatch) {
     return { energy: parseInt(kcalMatch[1], 10), unit: 'kcal' }
   }
-  const kjMatch = value.match(/(\d+)\s*kj/i)
+  const kjMatch = /(\d+)\s*kj/i.exec(value)
   if (kjMatch) {
     return { energy: parseInt(kjMatch[1], 10), unit: 'kj' }
   }

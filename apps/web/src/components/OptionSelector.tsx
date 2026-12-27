@@ -14,7 +14,7 @@ export function OptionSelector<T extends string>({
   onChange,
   getLabel,
   className = '',
-}: OptionSelectorProps<T>) {
+}: Readonly<OptionSelectorProps<T>>) {
   return (
     <div
       className={['flex flex-wrap gap-2', className].filter(Boolean).join(' ')}

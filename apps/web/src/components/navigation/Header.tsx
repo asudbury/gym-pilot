@@ -42,7 +42,7 @@ export function Header({
   mustChangePassword,
   onAuthClick,
   onToggleMobileMenu,
-}: HeaderProps) {
+}: Readonly<HeaderProps>) {
   const menuContainerRef = useRef<HTMLDivElement | null>(null)
 
   const headerUser =
@@ -102,10 +102,7 @@ export function Header({
         return
       }
 
-      if (
-        menuContainerRef.current &&
-        menuContainerRef.current.contains(target)
-      ) {
+      if (menuContainerRef.current?.contains(target)) {
         return
       }
 

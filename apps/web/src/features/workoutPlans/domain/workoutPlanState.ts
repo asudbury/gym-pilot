@@ -97,7 +97,7 @@ export function buildPlanSessionsFromRows(
     )
 
     if (targetSession) {
-      const sessionExercises = exercisesBySessionId.get(targetSession.id) || []
+      const sessionExercises = exercisesBySessionId.get(targetSession.id) ?? []
       sessionExercises.push(exercise)
       exercisesBySessionId.set(targetSession.id, sessionExercises)
     }
@@ -105,6 +105,6 @@ export function buildPlanSessionsFromRows(
 
   return sortedSessions.map((session) => ({
     ...session,
-    planItems: exercisesBySessionId.get(session.id) || [],
+    planItems: exercisesBySessionId.get(session.id) ?? [],
   }))
 }

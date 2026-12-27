@@ -7,7 +7,10 @@ type PageLayoutProps = {
   className?: string
 }
 
-export function PageLayout({ children, className = '' }: PageLayoutProps) {
+export function PageLayout({
+  children,
+  className = '',
+}: Readonly<PageLayoutProps>) {
   return (
     <main className={appTokens.pageShell}>
       <div className={`flex flex-col ${className}`.trim()}>

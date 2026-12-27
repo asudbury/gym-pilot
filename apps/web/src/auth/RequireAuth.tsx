@@ -13,7 +13,7 @@ type RequireAuthProps = {
 export function RequireAuth({
   requiredRole,
   requireClubId = false,
-}: RequireAuthProps) {
+}: Readonly<RequireAuthProps>) {
   const { isAuthenticated, isReady, hasAccess, user } = useAuth()
   const location = useLocation()
   const { termsAccepted, mustChangePassword, isChecking } =

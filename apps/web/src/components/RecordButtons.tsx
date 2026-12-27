@@ -10,7 +10,7 @@ function RecordButtons({
   showClassSessionAction = true,
   showPTSessionAction = true,
   recordText = 'Record a',
-}: RecordButtonsProps) {
+}: Readonly<RecordButtonsProps>) {
   return (
     <>
       {showClassSessionAction ? (

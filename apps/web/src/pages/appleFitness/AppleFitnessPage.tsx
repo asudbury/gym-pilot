@@ -83,7 +83,7 @@ export const AppleFitnessPage: React.FC = () => {
           const content = e.target?.result
           if (typeof content === 'string') {
             const data: { workouts: Workout[] } = JSON.parse(content)
-            if (data && data.workouts) {
+            if (data?.workouts) {
               setError(null)
               const workoutsFromFile = data.workouts
               void handleImport(workoutsFromFile)

@@ -89,7 +89,7 @@ describe('resolveTimetableErrorMessage', () => {
 
 describe('resolveTimetableAttendanceAction', () => {
   it('returns canShow false when no role', () => {
-    const result = resolveTimetableAttendanceAction(undefined, undefined)
+    const result = resolveTimetableAttendanceAction()
     expect(result.canShow).toBe(false)
     expect(result.options).toHaveLength(0)
   })
@@ -113,7 +113,7 @@ describe('resolveTimetableAttendanceAction', () => {
   it('returns both options for client+trainer roles', () => {
     const result = resolveTimetableAttendanceAction('client', ['trainer'])
     expect(result.canShow).toBe(true)
-    expect(result.kind).toBe(null)
+    expect(result.kind).toBeNull()
     expect(result.options).toHaveLength(2)
   })
 

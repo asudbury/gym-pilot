@@ -11,6 +11,6 @@ describe('resolvePostLoginRedirectPath', () => {
   it('falls back to the app home route for public or empty destinations', () => {
     expect(resolvePostLoginRedirectPath('/login')).toBe('/')
     expect(resolvePostLoginRedirectPath('')).toBe('/')
-    expect(resolvePostLoginRedirectPath(undefined)).toBe('/')
+    expect(resolvePostLoginRedirectPath()).toBe('/')
   })
 })

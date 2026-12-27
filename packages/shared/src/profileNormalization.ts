@@ -10,20 +10,25 @@ import type {
   SupabaseProfileSnapshot,
 } from "./profileTypes";
 
-const KNOWN_ROLES: readonly string[] = ["admin", "trainer", "client", "guest"];
-const PAID_TIERS: readonly string[] = ["bronze", "silver", "gold"];
+const KNOWN_ROLES: ReadonlySet<string> = new Set([
+  "admin",
+  "trainer",
+  "client",
+  "guest",
+]);
+const PAID_TIERS: ReadonlySet<string> = new Set(["bronze", "silver", "gold"]);
 
 /** " Gold " → "gold"; anything unrecognised → "free". */
 export function normalizeProfileAccessTier(value: unknown): SupabaseAccessTier {
   const tier = typeof value === "string" ? value.trim().toLowerCase() : "";
 
-  return PAID_TIERS.includes(tier) ? (tier as SupabaseAccessTier) : "free";
+  return PAID_TIERS.has(tier) ? (tier as SupabaseAccessTier) : "free";
 }
 
 /** Keeps only recognised role names. Never adds a default role. */
 export function normalizeProfileRoles(roles: unknown): UserRole[] {
   return Array.isArray(roles)
-    ? roles.filter((role): role is UserRole => KNOWN_ROLES.includes(role))
+    ? roles.filter((role): role is UserRole => KNOWN_ROLES.has(role))
     : [];
 }
 

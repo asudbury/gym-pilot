@@ -4,7 +4,7 @@ import type { NavigationMenuListProps } from '../../utils/navigationUtils'
 export function NavigationMenuList({
   items,
   className,
-}: NavigationMenuListProps) {
+}: Readonly<NavigationMenuListProps>) {
   return (
     <div className={className}>
       {items.map((item: NavigationMenuListProps['items'][number]) => (

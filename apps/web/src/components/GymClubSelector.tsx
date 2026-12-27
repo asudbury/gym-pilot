@@ -18,7 +18,7 @@ export function GymClubSelector({
   onChange,
   placeholder,
   disabled = false,
-}: GymClubSelectorProps) {
+}: Readonly<GymClubSelectorProps>) {
   const [availableClubs, setAvailableClubs] = useState<VirginActiveClub[]>(() =>
     getFallbackVirginActiveClubs(),
   )

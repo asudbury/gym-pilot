@@ -16,7 +16,7 @@ type FavouriteLinksMenuProps = {
 export function FavouriteLinksMenu({
   variant = 'menu',
   onMenuOpenChange,
-}: FavouriteLinksMenuProps) {
+}: Readonly<FavouriteLinksMenuProps>) {
   const {
     menuOpen,
     setMenuOpen,

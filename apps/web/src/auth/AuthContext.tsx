@@ -43,7 +43,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 const persistence = new DexiePersistence()
 
-export function AuthProvider({ children }: AuthProviderProps) {
+export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
   const { users } = useUsers()
   const navigate = useNavigate()
   const {

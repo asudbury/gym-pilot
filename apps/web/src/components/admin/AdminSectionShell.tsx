@@ -23,7 +23,7 @@ export function AdminSectionShell({
   children,
   className,
   icon = 'shield',
-}: AdminSectionShellProps) {
+}: Readonly<AdminSectionShellProps>) {
   function formatBackLabel(label: string) {
     if (!label) return label
     const parts = label.split(' ')

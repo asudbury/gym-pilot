@@ -6,7 +6,7 @@ type YouTubeExerciseSearchButtonProps = {
 
 export function YouTubeExerciseSearchButton({
   exerciseName,
-}: YouTubeExerciseSearchButtonProps) {
+}: Readonly<YouTubeExerciseSearchButtonProps>) {
   const handleClick = () => {
     const query = encodeURIComponent(`${exerciseName} exercise tutorial`)
     const url = `https://www.youtube.com/results?search_query=${query}`

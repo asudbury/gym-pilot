@@ -29,7 +29,7 @@ export function ExerciseFilterPanel({
   onCategoryChange,
   onToggleImages,
   usePlainInput = false,
-}: ExerciseFilterPanelProps) {
+}: Readonly<ExerciseFilterPanelProps>) {
   const [showExercisePicker, setShowExercisePicker] = useState(false)
 
   return (

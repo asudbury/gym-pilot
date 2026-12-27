@@ -17,7 +17,7 @@ type ActivityLogViewProps = {
 export function ActivityLogView({
   logFilterText,
   reloadCounter,
-}: ActivityLogViewProps) {
+}: Readonly<ActivityLogViewProps>) {
   const [activityLogs, setActivityLogs] = useState<ActivityLogEntryRow[]>([])
   const [loading, setLoading] = useState(true)
   const [clearing, setClearing] = useState(false)

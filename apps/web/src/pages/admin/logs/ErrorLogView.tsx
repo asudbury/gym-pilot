@@ -17,7 +17,7 @@ type ErrorLogViewProps = {
 export function ErrorLogView({
   logFilterText,
   reloadCounter,
-}: ErrorLogViewProps) {
+}: Readonly<ErrorLogViewProps>) {
   const [errorLogs, setErrorLogs] = useState<LogEntryRow[]>([])
   const [loading, setLoading] = useState(true)
   const [clearing, setClearing] = useState(false)

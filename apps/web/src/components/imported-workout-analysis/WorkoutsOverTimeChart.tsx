@@ -39,7 +39,7 @@ export function WorkoutsOverTimeChart({
   chartGranularity,
   onChartGranularityChange,
   filter,
-}: WorkoutsOverTimeChartProps) {
+}: Readonly<WorkoutsOverTimeChartProps>) {
   const formatXAxisLabel = (value: string, filter: FilterType) => {
     if (filter === 'all') {
       return value

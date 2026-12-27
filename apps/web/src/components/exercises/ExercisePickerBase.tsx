@@ -30,7 +30,7 @@ export function ExercisePickerBase({
   children,
   footer,
   header,
-}: ExercisePickerBaseProps) {
+}: Readonly<ExercisePickerBaseProps>) {
   const [previewExercise, setPreviewExercise] = useState<Exercise | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const { searchTerm, setSearchTerm, suggestions } = useExerciseSearch()

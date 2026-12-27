@@ -8,7 +8,7 @@ type PageActionRowProps = {
 export function PageActionRow({
   children,
   className = '',
-}: PageActionRowProps) {
+}: Readonly<PageActionRowProps>) {
   return (
     <div
       className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${className}`.trim()}
@@ -21,7 +21,7 @@ export function PageActionRow({
 export function PageActionGroup({
   children,
   className = '',
-}: PageActionRowProps) {
+}: Readonly<PageActionRowProps>) {
   return (
     <div
       className={`flex flex-col gap-2 sm:flex-row sm:flex-wrap ${className}`.trim()}

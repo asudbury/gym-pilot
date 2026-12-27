@@ -17,7 +17,7 @@ export type UserCapabilityLike = {
 export function canAccessTimetable(
   user: UserCapabilityLike | null | undefined,
 ): boolean {
-  return Boolean(user?.gymName && user.gymName.trim())
+  return Boolean(user?.gymName?.trim())
 }
 
 /**

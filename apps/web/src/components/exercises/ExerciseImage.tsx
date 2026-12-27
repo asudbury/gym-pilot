@@ -10,7 +10,7 @@ export function ExerciseImage({
   mediaGif,
   exerciseName,
   className,
-}: ExerciseImageProps) {
+}: Readonly<ExerciseImageProps>) {
   const resolvedMediaGif = mediaGif?.trim() ? mediaGif : undefined
 
   return (

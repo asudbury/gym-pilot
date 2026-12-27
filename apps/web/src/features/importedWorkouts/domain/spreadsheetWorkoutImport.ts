@@ -167,7 +167,7 @@ function parseDateLabel(value: string, referenceYear: number): string | null {
     return null
   }
 
-  const dayMatch = trimmed.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+/i)
+  const dayMatch = /^(\d{1,2})(?:st|nd|rd|th)?\s+/i.exec(trimmed)
   if (!dayMatch) {
     return null
   }
@@ -246,7 +246,7 @@ function extractWeight(value: string | null): string | null {
     return null
   }
 
-  const match = value.match(/(\d+(?:\.\d+)?)(?:\s*)(kg|lb)/i)
+  const match = /(\d+(?:\.\d+)?)(?:\s*)(kg|lb)/i.exec(value)
   return match ? `${match[1]}${match[2].toLowerCase()}` : null
 }
 
@@ -255,12 +255,12 @@ function parseDurationMinutes(value: string | null): number | null {
     return null
   }
 
-  const match = value.match(
-    /(\d+(?:\.\d+)?)(?:\s*)(m|min|mins|minutes|minute)\b/i,
+  const match = /(\d+(?:\.\d+)?)(?:\s*)(m|min|mins|minutes|minute)\b/i.exec(
+    value,
   )
   if (!match) {
     // also support hh:mm style durations (e.g. "0:52 318kcal")
-    const timeMatch = value.match(/(\d{1,2}):(\d{2})/)
+    const timeMatch = /(\d{1,2}):(\d{2})/.exec(value)
     if (timeMatch) {
       const hours = Number(timeMatch[1])
       const mins = Number(timeMatch[2])

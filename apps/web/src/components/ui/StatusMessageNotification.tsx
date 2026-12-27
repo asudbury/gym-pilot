@@ -24,7 +24,7 @@ export function StatusMessageNotification({
   tone = 'default',
   className,
   onDismiss,
-}: StatusMessageNotificationProps) {
+}: Readonly<StatusMessageNotificationProps>) {
   const resolvedMessage = useMemo(() => {
     if (message === null || message === undefined) {
       return null

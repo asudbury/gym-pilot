@@ -14,7 +14,7 @@ type DateRangePickerProps = {
 export function CustomDateRangePicker({
   customRange,
   onCustomRangeChange,
-}: DateRangePickerProps) {
+}: Readonly<DateRangePickerProps>) {
   const handleFromChange = (value: CalendarValue) => {
     if (value instanceof Date) {
       onCustomRangeChange([value, customRange?.[1] ?? value])

@@ -69,7 +69,7 @@ export function formatDateTimeForDisplay(
     return 'Invalid Date'
   }
 
-  const { includeYear = false } = options || {}
+  const { includeYear = false } = options ?? {}
   const day = dayjsDate.date()
   const ordinalSuffix = getOrdinalSuffix(day)
 
@@ -98,7 +98,7 @@ export function formatDateForDisplay(
     return 'Invalid Date'
   }
 
-  const { includeYear = true } = options || {} // Default includeYear to true for date-only format
+  const { includeYear = true } = options ?? {} // Default includeYear to true for date-only format
   const day = dayjsDate.date()
   const ordinalSuffix = getOrdinalSuffix(day)
 

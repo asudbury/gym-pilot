@@ -10,7 +10,10 @@ type HomeButtonProps = {
   onToggleMobileMenu?: () => void
 }
 
-export function HomeButton({ variant, onToggleMobileMenu }: HomeButtonProps) {
+export function HomeButton({
+  variant,
+  onToggleMobileMenu,
+}: Readonly<HomeButtonProps>) {
   if (variant === 'desktop') {
     return (
       <NavigationMenuItem

@@ -28,7 +28,7 @@ export function BackLink({
   label = 'Back',
   className = '',
   variant = 'button',
-}: BackLinkProps) {
+}: Readonly<BackLinkProps>) {
   const navigate = useNavigate()
 
   const content = (

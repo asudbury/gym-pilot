@@ -82,7 +82,7 @@ export function resolveFavoriteExerciseIds(
         (path): path is string => typeof path === 'string' && path.length > 0,
       )
       .map((path) => {
-        const match = path.match(/^\/exercise\/(.+)$/i)
+        const match = /^\/exercise\/(.+)$/i.exec(path)
         return match ? match[1].trim().toLowerCase() : ''
       })
       .filter(Boolean),

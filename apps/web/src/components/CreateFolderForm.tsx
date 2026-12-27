@@ -11,7 +11,7 @@ export function CreateFolderForm({
   newFolderName,
   onNewFolderNameChange,
   onSubmit,
-}: CreateFolderFormProps) {
+}: Readonly<CreateFolderFormProps>) {
   return (
     <form
       onSubmit={onSubmit}

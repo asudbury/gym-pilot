@@ -26,10 +26,10 @@ const statusBadgeClasses: Record<string, string> = {
 function DetailRow({
   label,
   children,
-}: {
+}: Readonly<{
   label: string
   children: ReactNode
-}) {
+}>) {
   return (
     <p>
       <span className="font-medium text-slate-700 dark:text-slate-200">
@@ -47,7 +47,7 @@ export function TimetableSessionCard({
   attendanceAction,
   isRecorded,
   onRecord,
-}: TimetableSessionCardProps) {
+}: Readonly<TimetableSessionCardProps>) {
   const isPast = isPastTimetableSession(session)
 
   return (

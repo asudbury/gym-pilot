@@ -22,7 +22,7 @@ export function ExerciseList({
   isExerciseFavorite,
   onToggleFavoriteExercise,
   onCopyUrl,
-}: ExerciseListProps) {
+}: Readonly<ExerciseListProps>) {
   const [scrollTop, setScrollTop] = useState(0)
   const [viewportHeight, setViewportHeight] = useState(720)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)

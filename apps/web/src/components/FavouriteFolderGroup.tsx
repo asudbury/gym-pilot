@@ -27,7 +27,7 @@ export function FavouriteFolderGroup({
   onMoveLink,
   onOpenLink,
   onRemoveLink,
-}: FavouriteFolderGroupProps) {
+}: Readonly<FavouriteFolderGroupProps>) {
   const isCollapsed = !isExpanded
 
   return (

@@ -17,7 +17,7 @@ type AuditLogViewProps = {
 export function AuditLogView({
   logFilterText,
   reloadCounter,
-}: AuditLogViewProps) {
+}: Readonly<AuditLogViewProps>) {
   const [auditLogs, setAuditLogs] = useState<LogEntryRow[]>([])
   const [loading, setLoading] = useState(true)
   const [clearing, setClearing] = useState(false)

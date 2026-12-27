@@ -13,7 +13,9 @@ type AdminLogsPageProps = {
   view?: LogViewMode
 }
 
-export function AdminLogsPage({ view = 'error' }: AdminLogsPageProps) {
+export function AdminLogsPage({
+  view = 'error',
+}: Readonly<AdminLogsPageProps>) {
   const navigate = useNavigate()
   const location = useLocation()
   const [logFilterText, setLogFilterText] = useState('')

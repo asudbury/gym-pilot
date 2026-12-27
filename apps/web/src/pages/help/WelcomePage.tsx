@@ -27,7 +27,7 @@ export function WelcomePage() {
 
   const returnTo = useMemo(() => {
     const nextPath = searchParams.get('returnTo')?.trim()
-    return nextPath && nextPath.startsWith('/') ? nextPath : '/'
+    return nextPath?.startsWith('/') ? nextPath : '/'
   }, [searchParams])
 
   useEffect(() => {

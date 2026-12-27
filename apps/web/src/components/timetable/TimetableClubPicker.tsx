@@ -15,7 +15,7 @@ export function TimetableClubPicker({
   isSaving,
   message,
   onChange,
-}: TimetableClubPickerProps) {
+}: Readonly<TimetableClubPickerProps>) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">

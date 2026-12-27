@@ -6,7 +6,7 @@ import {
 
 describe('formatDashboardTimestamp', () => {
   it('returns null for undefined or null input', () => {
-    expect(formatDashboardTimestamp(undefined)).toBeNull()
+    expect(formatDashboardTimestamp()).toBeNull()
     expect(formatDashboardTimestamp(null)).toBeNull()
     expect(formatDashboardTimestamp('')).toBeNull()
   })
@@ -60,7 +60,7 @@ describe('formatDashboardTimestamp', () => {
 
 describe('renderDashboardTimestamp', () => {
   it('returns null for null or undefined input', () => {
-    expect(renderDashboardTimestamp(undefined)).toBeNull()
+    expect(renderDashboardTimestamp()).toBeNull()
     expect(renderDashboardTimestamp(null)).toBeNull()
   })
 

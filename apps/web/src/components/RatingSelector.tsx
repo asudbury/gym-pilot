@@ -10,7 +10,7 @@ export function RatingSelector({
   value,
   onChange,
   className = '',
-}: RatingSelectorProps) {
+}: Readonly<RatingSelectorProps>) {
   return (
     <div
       className={['flex flex-wrap gap-2', className].filter(Boolean).join(' ')}

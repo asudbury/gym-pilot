@@ -23,7 +23,7 @@ export function UserProfileForm({
   draft,
   users,
   onUpdate,
-}: UserProfileFormProps) {
+}: Readonly<UserProfileFormProps>) {
   const getTrainerOptionsForProfile = (p: AdminProfileRow) =>
     resolveTrainerOptions(p, users)
 

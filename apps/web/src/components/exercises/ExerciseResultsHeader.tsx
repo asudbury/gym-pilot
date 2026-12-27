@@ -14,7 +14,7 @@ export function ExerciseResultsHeader({
   shouldShowResults,
   searchText,
   normalizedCategory,
-}: ExerciseResultsHeaderProps) {
+}: Readonly<ExerciseResultsHeaderProps>) {
   return (
     <div className="mb-5 border-b border-slate-200 pb-4">
       <div>

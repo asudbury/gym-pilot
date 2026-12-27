@@ -9,7 +9,11 @@ type InfoPillProps = {
   className?: string
 }
 
-function InfoPill({ children, tone = 'default', className }: InfoPillProps) {
+function InfoPill({
+  children,
+  tone = 'default',
+  className,
+}: Readonly<InfoPillProps>) {
   const toneClassName = getToneClass(tone, className)
   return (
     <span className={toneClassName.replace('cursor-pointer ', '')}>
@@ -30,7 +34,7 @@ export function ExerciseMetaBadges({
   tones,
   className,
   pillClassName,
-}: ExerciseMetaBadgesProps) {
+}: Readonly<ExerciseMetaBadgesProps>) {
   return (
     <div
       className={['flex flex-wrap gap-2', className].filter(Boolean).join(' ')}

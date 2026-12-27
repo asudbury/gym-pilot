@@ -18,10 +18,10 @@ function formatWeeks(weeks: number) {
 export function WorkoutStreakCard({
   userId,
   importedWorkouts,
-}: {
+}: Readonly<{
   userId: string
   importedWorkouts: ImportedWorkout[]
-}) {
+}>) {
   const [sessions, setSessions] = useState<WorkoutHistorySession[] | null>(null)
 
   useEffect(() => {

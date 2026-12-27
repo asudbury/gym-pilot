@@ -43,7 +43,9 @@ function playBeep(audio: AudioContext | null) {
 }
 
 /** A countdown for resting between sets, which beeps and vibrates at the end. */
-export function RestTimer({ className = '' }: { className?: string }) {
+export function RestTimer({
+  className = '',
+}: Readonly<{ className?: string }>) {
   const [seconds, setSeconds] = useState(readSavedSeconds)
   const [endsAt, setEndsAt] = useState<number | null>(null)
   const [remaining, setRemaining] = useState(0)

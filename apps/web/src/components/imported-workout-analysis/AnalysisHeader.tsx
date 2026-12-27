@@ -19,7 +19,7 @@ interface AnalysisHeaderProps {
 export function AnalysisHeader({
   filter,
   onFilterChange,
-}: AnalysisHeaderProps) {
+}: Readonly<AnalysisHeaderProps>) {
   const filters: { id: FilterType; label: string }[] = [
     { id: 'all', label: 'All' },
     { id: 'last7days', label: 'Last 7 days' },

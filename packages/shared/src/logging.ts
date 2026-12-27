@@ -239,9 +239,7 @@ export const currentLogLevel: LogLevel = "debug";
 let singletonLogger: ILoggingService | null = null;
 
 export function getLogger(): ILoggingService {
-  if (!singletonLogger) {
-    singletonLogger = new LoggingService();
-  }
+  singletonLogger ??= new LoggingService();
 
   return singletonLogger;
 }

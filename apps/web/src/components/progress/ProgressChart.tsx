@@ -24,7 +24,7 @@ function formatDay(day: string) {
 export default function ProgressChart({
   metric,
   points,
-}: Pick<ExerciseProgress, 'metric' | 'points'>) {
+}: Readonly<Pick<ExerciseProgress, 'metric' | 'points'>>) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <LineChart

@@ -62,7 +62,7 @@ export function PageCardLayout({
   children,
   className = '',
   icon,
-}: PageCardLayoutProps) {
+}: Readonly<PageCardLayoutProps>) {
   const resolvedIcon =
     icon === undefined ? resolveLayoutIcon(title, subtitle) : icon
 

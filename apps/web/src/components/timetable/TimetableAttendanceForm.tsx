@@ -28,7 +28,7 @@ export function TimetableAttendanceForm({
   onChange,
   onSubmit,
   onCancel,
-}: TimetableAttendanceFormProps) {
+}: Readonly<TimetableAttendanceFormProps>) {
   const hasRoleChoice = attendanceAction.options.length > 1
 
   return (

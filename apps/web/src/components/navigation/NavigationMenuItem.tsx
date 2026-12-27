@@ -8,7 +8,7 @@ export function NavigationMenuItem({
   onClick,
   className,
   icon,
-}: NavigationMenuItemProps) {
+}: Readonly<NavigationMenuItemProps>) {
   return (
     <NavLink
       to={to}

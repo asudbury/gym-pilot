@@ -4,9 +4,9 @@ import { Button } from './ui/Button'
 /** Tells the user about sessions saved on this device but not yet uploaded. */
 export function PendingSessionsNotice({
   userId,
-}: {
+}: Readonly<{
   userId: string | undefined
-}) {
+}>) {
   const { count, offline, isSyncing, wasRejected, sync } =
     usePendingSessions(userId)
 

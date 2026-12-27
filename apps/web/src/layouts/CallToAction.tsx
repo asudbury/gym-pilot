@@ -14,7 +14,7 @@ export function CallToAction({
   action,
   className = '',
   icon,
-}: CallToActionProps) {
+}: Readonly<CallToActionProps>) {
   return (
     <div
       className={`rounded-2xl border border-slate-200 bg-slate-50 p-4 ${className}`.trim()}

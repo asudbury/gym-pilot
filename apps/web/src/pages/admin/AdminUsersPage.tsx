@@ -119,7 +119,6 @@ export function AdminUsersPage() {
       await refreshSupabaseUsers()
       if (!isActive) {
         setIsLoadingSupabaseUsers(false)
-        return
       }
     })()
 

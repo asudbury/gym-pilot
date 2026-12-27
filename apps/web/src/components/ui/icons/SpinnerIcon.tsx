@@ -4,7 +4,7 @@ type SpinnerIconProps = {
   className?: string
 }
 
-export function SpinnerIcon({ className }: SpinnerIconProps) {
+export function SpinnerIcon({ className }: Readonly<SpinnerIconProps>) {
   return (
     <svg
       className={clsx('h-4 w-4 animate-spin', className)}

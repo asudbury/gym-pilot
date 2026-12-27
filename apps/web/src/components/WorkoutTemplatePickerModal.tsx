@@ -21,7 +21,7 @@ export function WorkoutTemplatePickerModal({
   isOpen,
   onSelectTemplate,
   onCancel,
-}: WorkoutTemplatePickerModalProps) {
+}: Readonly<WorkoutTemplatePickerModalProps>) {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)

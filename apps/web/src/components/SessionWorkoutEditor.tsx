@@ -87,7 +87,7 @@ export function SessionWorkoutEditor({
   items,
   onChange,
   className = '',
-}: SessionWorkoutEditorProps) {
+}: Readonly<SessionWorkoutEditorProps>) {
   const isDesktop = useIsDesktop()
   const [expandedItemId, setExpandedItemId] = useState<string | null>(() =>
     resolveExpandedWorkoutItemId(items, null),

@@ -20,7 +20,7 @@ function ExerciseActionButtons({
   copiedId,
   onToggleFavoriteExercise,
   onCopyUrl,
-}: ExerciseActionButtonsProps) {
+}: Readonly<ExerciseActionButtonsProps>) {
   return (
     <div className="flex shrink-0 flex-col gap-2 self-start">
       <Button
@@ -75,7 +75,7 @@ export function ExerciseListItem({
   onToggleFavoriteExercise,
   onCopyUrl,
   getExercisePath,
-}: ExerciseListItemProps) {
+}: Readonly<ExerciseListItemProps>) {
   if (showExerciseImages) {
     return (
       <div

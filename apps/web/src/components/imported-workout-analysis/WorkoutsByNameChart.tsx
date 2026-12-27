@@ -20,7 +20,7 @@ interface WorkoutsByNameChartProps {
 
 export function WorkoutsByNameChart({
   nameChartData,
-}: WorkoutsByNameChartProps) {
+}: Readonly<WorkoutsByNameChartProps>) {
   return (
     <div>
       <h2 className="text-xl font-bold mb-4">Workouts by Name</h2>
