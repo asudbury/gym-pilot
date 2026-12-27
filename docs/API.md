@@ -45,16 +45,16 @@ Error handling:
 
 ### Where synced keys go in Supabase
 
-[dataServices/jsonRecordDataService.ts](../packages/shared/src/dataServices/jsonRecordDataService.ts) maps each key to a table:
+`RECORD_TABLES` in [dataServices/jsonRecordDataService.ts](../packages/shared/src/dataServices/jsonRecordDataService.ts) maps each key to a module in [dataServices/jsonRecords](../packages/shared/src/dataServices/jsonRecords) that reads and writes its tables:
 
 | Key | Supabase table(s) |
 | --- | --- |
 | `PLANS_KEY` (`gym-pilot-plans`) | `workout_plan`, `workout_plan_session`, `workout_plan_exercise` |
 | `ASSIGNMENTS_KEY` (`gym-pilot-assignments`) | `workout_assignment` and its session/exercise tables |
-| `FAVORITES_KEY` (`gym-pilot.favorites`, defined in the web app) | `favourite`, `favourite_folder` |
+| `FAVORITES_KEY` (`gym-pilot.favorites`) | `favourite`, `favourite_folder` |
 | Any other key | `app_state` (one JSON row per user and key) |
 
-`PLANS_KEY` and `ASSIGNMENTS_KEY` are defined in [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts). Shared code must never import from `apps/web`.
+All three keys are defined in [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts). Shared code must never import from `apps/web`.
 
 ### Testing with your own stores
 

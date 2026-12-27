@@ -529,7 +529,7 @@ Everything the app keeps in the browser, and where it is defined. Keys in the fi
 | --- | --- | --- |
 | `gym-pilot-plans` | `PLANS_KEY`, [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts) | Workout plans |
 | `gym-pilot-assignments` | `ASSIGNMENTS_KEY`, same file | Workout assignments |
-| `gym-pilot.favorites` | `FAVORITES_KEY`, [apps/web/src/constants/storageKeys.ts](../apps/web/src/constants/storageKeys.ts) | Favourite links and folders |
+| `gym-pilot.favorites` | `FAVORITES_KEY`, same file | Favourite links and folders |
 
 ### Device-only IndexedDB records
 
