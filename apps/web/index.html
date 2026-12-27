@@ -2,12 +2,10 @@
 <html lang="en">
   <head>
     <script>
-      const theme = localStorage.getItem('theme')
-
-      if (
-        theme === 'dark' ||
-        (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      ) {
+      // Apply the saved theme before first paint to avoid a flash.
+      // Must match readStoredThemePreference() in
+      // src/features/auth/domain/uiPreferences.ts (same key, light by default).
+      if (localStorage.getItem('gym-pilot-theme-preference') === 'dark') {
         document.documentElement.classList.add('dark')
       }
     </script>
@@ -20,6 +18,13 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="apple-touch-icon" href="%BASE_URL%app-icon.svg" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
 
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Gym-Pilot" />

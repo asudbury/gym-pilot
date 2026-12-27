@@ -552,7 +552,7 @@ Unless noted, the constant is in [apps/web/src/constants/storageKeys.ts](../apps
 | `gym-pilot:spreadsheetImportInput` | `SPREADSHEET_INPUT_KEY` | Raw text pasted into the Apple Fitness spreadsheet import |
 | `gym-pilot:spreadsheetImportPreview` | `SPREADSHEET_PREVIEW_KEY` | Parsed rows awaiting import confirmation |
 | `gym-pilot.exercise-picker.recent` | `EXERCISE_PICKER_RECENT_KEY` in `features/exercises/domain/exercisePickerStorage.ts` | Recently picked exercise ids |
-| `gym-pilot-theme-preference` | `THEME_STORAGE_KEY` in `features/auth/domain/uiPreferences.ts` | Light or dark theme |
+| `gym-pilot-theme-preference` | `THEME_STORAGE_KEY` in `features/auth/domain/uiPreferences.ts` | Light or dark theme. Also read by the inline script in `apps/web/index.html`, so rename both together |
 | `gym-pilot-remembered-email`, `gym-pilot-remember-email-preference` | `features/auth/domain/loginPreferences.ts` | The "remember my email" choice and the email itself |
 | `importedWorkoutAnalysisFilter` | `LOCAL_STORAGE_FILTER_KEY` in `pages/ImportedWorkoutAnalysisPage.tsx` | Filters on the workout analysis page |
 
