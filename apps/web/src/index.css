@@ -1,12 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
+/* `dark:` utilities apply under <html class="dark"> (set from the theme preference). */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* `pwa:` utilities apply when the app runs installed (App.tsx adds <html class="pwa">). */
+@custom-variant pwa (html.pwa &);
+
+/* ---------------------------------------------------------------------------
+ * Theme tokens
+ * ------------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  --app-bg: #f8fafc;
   --app-surface: #ffffff;
   --app-surface-soft: #f8fafc;
   --app-surface-muted: #f1f5f9;
@@ -25,38 +32,43 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-
   line-height: 1.5;
-  font-weight: 400;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Prevent padding and borders from increasing element width */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+html.dark {
+  color-scheme: dark;
+
+  --app-surface: #0f172a;
+  --app-surface-soft: #111827;
+  --app-surface-muted: #1f2937;
+  --app-border: #334155;
+  --app-text: #f8fafc;
+  --app-text-muted: #cbd5e1;
+  --app-text-subtle: #94a3b8;
+  --app-accent: #818cf8;
+  --app-focus-ring: rgba(129, 140, 248, 0.34);
 }
 
-/* Prevent accidental horizontal overflow */
+/* ---------------------------------------------------------------------------
+ * Base elements
+ * (Tailwind's preflight already sets box-sizing, margins and img/video sizing.)
+ * ------------------------------------------------------------------------- */
+
 html {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
   scroll-behavior: smooth;
   overflow-x: clip;
 }
 
-body {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
+body,
+#root {
   min-height: 100vh;
-  margin: 0;
+}
 
+body {
   background:
     radial-gradient(
       circle at top left,
@@ -69,60 +81,12 @@ body {
       transparent 32%
     ),
     linear-gradient(145deg, #f8fafc 0%, #eef2ff 100%);
-
   background-attachment: fixed;
   color: var(--app-text);
   overflow-x: clip;
-
   transition:
     background-color 200ms ease,
     color 200ms ease;
-}
-
-a {
-  color: var(--app-accent);
-  text-underline-offset: 0.18em;
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-::selection {
-  background-color: rgba(99, 102, 241, 0.18);
-}
-
-/* React root */
-#root {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 100vh;
-}
-
-/* Prevent media/content from exceeding its container */
-img,
-svg,
-video,
-canvas,
-iframe {
-  max-width: 100%;
-}
-
-/* Dark mode */
-html.dark {
-  color-scheme: dark;
-
-  --app-bg: #020617;
-  --app-surface: #0f172a;
-  --app-surface-soft: #111827;
-  --app-surface-muted: #1f2937;
-  --app-border: #334155;
-  --app-text: #f8fafc;
-  --app-text-muted: #cbd5e1;
-  --app-text-subtle: #94a3b8;
-  --app-accent: #818cf8;
-  --app-focus-ring: rgba(129, 140, 248, 0.34);
 }
 
 html.dark body {
@@ -140,18 +104,28 @@ html.dark body {
     linear-gradient(145deg, #020617 0%, #0f172a 100%);
 }
 
-/* Buttons */
-button {
-  cursor: pointer;
+a {
+  color: var(--app-accent);
+  text-underline-offset: 0.18em;
 }
 
-button:disabled,
-button[disabled] {
-  cursor: not-allowed;
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+::selection {
+  background-color: rgba(99, 102, 241, 0.18);
+}
+
+/* Keep media inside its container. */
+svg,
+canvas,
+iframe {
+  max-width: 100%;
 }
 
 button {
-  @apply px-2 py-1 text-sm font-medium;
+  @apply cursor-pointer px-2 py-1 text-sm font-medium disabled:cursor-not-allowed;
   transition:
     border-color 200ms ease,
     background-color 200ms ease,
@@ -170,46 +144,13 @@ button:not(:disabled):active {
   border-color: var(--app-accent);
 }
 
-/* Destructive button */
-.btn-destructive {
-  @apply border border-rose-300 bg-rose-50 text-rose-700 transition-all duration-200 hover:border-rose-400 hover:bg-rose-100 hover:font-semibold hover:shadow-sm dark:border-rose-700 dark:bg-slate-900 dark:text-rose-500 dark:hover:border-rose-600 dark:hover:bg-slate-800 dark:hover:text-rose-300;
-}
+/* ---------------------------------------------------------------------------
+ * Dark mode remap of common slate utilities
+ * Lets components use plain `bg-white`, `text-slate-700` etc. and still follow
+ * the dark theme tokens. `html.dark` gives these rules enough specificity to
+ * win over the utilities without !important.
+ * ------------------------------------------------------------------------- */
 
-/* Generic button */
-.btn {
-  @apply inline-flex cursor-pointer items-center rounded-full px-2 py-1 text-sm font-medium;
-}
-
-/* Button tones */
-.btn-default {
-  @apply border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100;
-}
-
-.btn-white {
-  @apply border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
-}
-
-.btn-emerald {
-  @apply border border-emerald-300 bg-emerald-50 px-2 py-1 text-emerald-700;
-}
-
-.btn-orange {
-  @apply border border-orange-300 bg-orange-50 text-orange-700;
-}
-
-.btn-rose {
-  @apply border border-rose-300 bg-rose-50 text-rose-700;
-}
-
-.btn-blue {
-  @apply border border-blue-300 bg-blue-50 text-blue-700;
-}
-
-/* Dark mode surface overrides
- * Using CSS custom properties with high specificity (html.dark selector)
- * eliminates the need for !important flags. The selector specificity ensures
- * these overrides apply correctly over Tailwind utility classes.
- */
 html.dark .bg-white {
   background-color: var(--app-surface);
 }
@@ -222,11 +163,12 @@ html.dark .bg-slate-100 {
   background-color: var(--app-surface-muted);
 }
 
-html.dark .border-slate-200 {
-  border-color: var(--app-border);
+html.dark .bg-slate-900 {
+  background-color: var(--app-surface-muted);
+  color: var(--app-text);
 }
 
-html.dark .border-slate-300 {
+html.dark :is(.border-slate-200, .border-slate-300) {
   border-color: var(--app-border);
 }
 
@@ -234,19 +176,11 @@ html.dark .text-slate-900 {
   color: var(--app-text);
 }
 
-html.dark .text-slate-800 {
+html.dark :is(.text-slate-800, .text-slate-700) {
   color: var(--app-text-muted);
 }
 
-html.dark .text-slate-700 {
-  color: var(--app-text-muted);
-}
-
-html.dark .text-slate-600 {
-  color: var(--app-text-subtle);
-}
-
-html.dark .text-slate-500 {
+html.dark :is(.text-slate-600, .text-slate-500) {
   color: var(--app-text-subtle);
 }
 
@@ -254,12 +188,21 @@ html.dark .text-slate-400 {
   color: #64748b;
 }
 
-html.dark .bg-slate-900 {
-  background-color: var(--app-surface-muted);
-  color: var(--app-text);
+/* ---------------------------------------------------------------------------
+ * Workout calendar (WorkoutCalendar.tsx, built on react-calendar)
+ * ------------------------------------------------------------------------- */
+
+/* Day tiles, by the state of that day's workouts */
+.has-no-workouts {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
 }
 
-/* Calendar workout states */
+.dark .has-no-workouts {
+  background-color: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
+}
+
 .has-no-link-workouts {
   background-color: #dbeafe;
   border: 1px solid #93c5fd;
@@ -282,7 +225,7 @@ html.dark .bg-slate-900 {
 
 .has-linked-workouts {
   background-color: #dcfce7;
-  border: 1px solid #86efad;
+  border: 1px solid #86efac;
 }
 
 .dark .has-linked-workouts {
@@ -290,7 +233,7 @@ html.dark .bg-slate-900 {
   border: 1px solid #4ade80;
 }
 
-/* Current day */
+/* Today and the selected day */
 .react-calendar__tile--now {
   border: 1px solid #3b82f6;
 }
@@ -299,18 +242,15 @@ html.dark .bg-slate-900 {
   border: 1px solid #60a5fa;
 }
 
-/* Empty calendar days */
-.has-no-workouts {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+.selected-day-border {
+  border: 2px solid #3b82f6;
 }
 
-.dark .has-no-workouts {
-  background-color: var(--app-surface-muted);
-  border: 1px solid var(--app-border);
+.dark .selected-day-border {
+  border: 2px solid #60a5fa;
 }
 
-/* Calendar dots */
+/* Legend and tile dots */
 .dot-no-link {
   background-color: #3b82f6;
 }
@@ -335,47 +275,28 @@ html.dark .bg-slate-900 {
   background-color: #4ade80;
 }
 
-/* Selected calendar day */
-.selected-day-border {
-  border: 2px solid #3b82f6;
-}
-
-.dark .selected-day-border {
-  border: 2px solid #60a5fa;
-}
-
-/* Calendar */
+/* react-calendar chrome */
 .react-calendar {
   @apply w-full max-w-full bg-transparent;
-  box-sizing: border-box;
 }
 
 .react-calendar__navigation button {
-  @apply text-slate-700 dark:text-slate-300;
+  @apply text-slate-700 hover:bg-slate-100 disabled:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800;
 }
 
-.react-calendar__navigation button:hover {
-  @apply bg-slate-100 dark:bg-slate-800;
+.react-calendar__navigation__label,
+.react-calendar__navigation__arrow {
+  font-size: 1.2em;
 }
 
-.react-calendar__navigation button:disabled {
-  @apply bg-transparent;
-}
-
-.react-calendar__month-view__days__day--neighboringMonth {
-  @apply text-slate-400 dark:text-slate-500;
+@media (max-width: 768px) {
+  .react-calendar__navigation__arrow {
+    font-size: 1.5em;
+  }
 }
 
 .react-calendar abbr {
-  @apply text-slate-700 dark:text-slate-300;
-}
-
-.react-calendar__navigation__label {
-  font-size: 1.2em;
-}
-
-.react-calendar__navigation__arrow {
-  font-size: 1.2em;
+  @apply text-slate-700 no-underline dark:text-slate-300;
 }
 
 .react-calendar__month-view__weekdays__weekday {
@@ -384,21 +305,6 @@ html.dark .bg-slate-900 {
   color: var(--app-text-subtle);
 }
 
-.react-calendar__month-view__weekdays__weekday abbr {
-  text-decoration: none;
-}
-
-@media (max-width: 768px) {
-  .react-calendar {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .react-calendar__navigation__label {
-    font-size: 1.2em;
-  }
-
-  .react-calendar__navigation__arrow {
-    font-size: 1.5em;
-  }
+.react-calendar__month-view__days__day--neighboringMonth {
+  @apply text-slate-400 dark:text-slate-500;
 }

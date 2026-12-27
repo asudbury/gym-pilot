@@ -58,6 +58,7 @@ Prettier and ESLint enforce formatting. Beyond that:
 - **Naming.** Use `camelCase` for functions and variables, `PascalCase` for types and components, and `UPPER_SNAKE_CASE` for constants, including storage keys.
 - **Logging.** Use `logger` from `@gym-pilot/shared`, not `console.*`.
 - **Docs.** Give exported functions in `packages/shared` a short JSDoc comment covering purpose, side effects and anything surprising.
+- **Styling.** Use Tailwind utility classes in components. Global CSS lives only in `apps/web/src/index.css`: theme tokens, base elements and react-calendar overrides. Tailwind v4 is configured in that file, not in a `tailwind.config.js`. Add custom variants there with `@custom-variant`, the way `dark:` and `pwa:` are defined.
 - **Icons.** Keep the `iconComponents` map in `DecorativeIcon.tsx` in alphabetical order.
 
 ## Testing
