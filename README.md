@@ -27,7 +27,7 @@ Routes are declared in [apps/web/src/routes](apps/web/src/routes). Pages in [app
 | Exercise catalogue | `/exercises`, `/exercise/:slug` | `features/exercises` |
 | Favourites | `/favourites` | `features/favourites` |
 | Workout templates | `/workout-templates` | `features/workoutTemplates` |
-| Workout plans | `/workout-plans` | `features/workoutPlans`, plus plan state helpers in `features/planBuilder/domain` |
+| Workout plans | `/workout-plans` | `features/workoutPlans` |
 | Assignments | `/workout-assignments` | `features/assignments` |
 | Record a session, rest timer | `/record-session` | `features/session-record`, `features/rest-timer` |
 | Offline session queue | (background) | `features/pending-sessions`, `packages/shared/src/pendingSessions.ts` |

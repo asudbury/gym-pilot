@@ -34,17 +34,16 @@ export const helpSections = [
   {
     title: 'Plans and plan building',
     items: [
-      'Use Plans to build reusable workout templates with exercises, notes, and tabs.',
+      'Use Plans to build reusable workout plans made of sessions, each with its own exercises.',
       'Create a plan from scratch or edit an existing one before assigning it to someone.',
-      'The plan builder lets you structure workouts across tabs, rename sections, and keep your content organised.',
+      'Add a session for each training day, then fill it with exercises from a workout template.',
     ],
   },
   {
-    title: 'Assignments and exports',
+    title: 'Assignments',
     items: [
       'Create a new assignment from the Assignments page and choose a user plus a base plan.',
-      'Open an assignment to review, edit, or export it as an Excel workbook.',
-      'Exports make it easy to share a full plan or assignment with a client, trainer, or colleague.',
+      'Open an assignment to review or edit it.',
     ],
   },
   {

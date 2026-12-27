@@ -4,12 +4,12 @@ import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import {
   buildPersistedPlanRows,
   buildPlanSessionsFromRows,
-} from '../../planBuilder/domain/workoutPlanState'
+} from '../domain/workoutPlanState'
 import type {
   PlanExerciseRow,
   PlanSessionRow,
   PlanSessionState,
-} from '../../planBuilder/domain/workoutPlanState'
+} from '../domain/workoutPlanState'
 
 /** Shape returned by `loadWorkoutPlan`. */
 export type LoadedWorkoutPlan = {

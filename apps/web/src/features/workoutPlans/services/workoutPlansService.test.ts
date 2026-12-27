@@ -1,7 +1,7 @@
 import { getSupabaseClient } from '@gym-pilot/shared'
 import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildPersistedPlanRows } from '../../planBuilder/domain/workoutPlanState'
+import { buildPersistedPlanRows } from '../domain/workoutPlanState'
 import { persistWorkoutPlan } from './workoutPlansService'
 
 vi.mock('@gym-pilot/shared', () => ({
@@ -11,10 +11,10 @@ vi.mock('@gym-pilot/shared', () => ({
   },
 }))
 
-vi.mock('../../planBuilder/domain/workoutPlanState', async () => {
+vi.mock('../domain/workoutPlanState', async () => {
   const actual = await vi.importActual<
-    typeof import('../../planBuilder/domain/workoutPlanState')
-  >('../../planBuilder/domain/workoutPlanState')
+    typeof import('../domain/workoutPlanState')
+  >('../domain/workoutPlanState')
 
   return {
     ...actual,
