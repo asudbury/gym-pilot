@@ -142,7 +142,11 @@ export function createPersistenceRepository<TListResponse = unknown>(
       if (localValue !== missingMarker) {
         return localValue;
       }
-      return loadRemoteOrFallback(key, fallback, "load-remote-after-local-miss");
+      return loadRemoteOrFallback(
+        key,
+        fallback,
+        "load-remote-after-local-miss",
+      );
     },
     async save<T>(key: string, value: T): Promise<void> {
       const shouldSkipRemoteSave = await isUnchanged(key, value);
