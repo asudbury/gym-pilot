@@ -45,13 +45,14 @@ const CLIENT_QUICK_START: QuickStartItem[] = [
     description: 'Search by name or type and save your favourites for later.',
   },
   {
-    title: 'Use favourites',
+    title: 'Record sessions',
     description:
-      'Keep your most-used exercises easy to find with your saved favourites.',
+      "Log what you did. Each exercise shows last time's numbers, and you can repeat a past session.",
   },
   {
     title: 'Check the timetable',
-    description: 'Look up upcoming sessions and plan around them.',
+    description:
+      'Look up upcoming sessions and add the ones you want to your calendar.',
   },
 ]
 

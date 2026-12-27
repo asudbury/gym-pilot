@@ -47,11 +47,28 @@ export const helpSections = [
     ],
   },
   {
+    title: 'Recording sessions',
+    items: [
+      'Each exercise shows the numbers you recorded last time. Expand it and tap "Use last time" to copy them in.',
+      'To do a session again, tap Repeat on it in your session history, or "Repeat last session" on the dashboard.',
+      'What you enter is kept on this device as you go. If you leave or the page reloads, it is restored next time; tap "Start fresh" to clear it.',
+      'If you try to leave a page with unsaved changes, the app asks first.',
+      'Recording works offline. Sessions are kept on the device and upload when you are back online; a bar under the header shows when you are offline.',
+    ],
+  },
+  {
+    title: 'Session history',
+    items: [
+      'Search your sessions by name, instructor, notes or exercise, and filter by type or dates.',
+      'Deleting a session removes it straight away. Tap Undo within a few seconds to bring it back.',
+    ],
+  },
+  {
     title: 'Timetable',
     items: [
       'Use the Timetable section to check upcoming sessions for your selected gym club.',
       'Filter by instructor or class to focus on the sessions that matter to you.',
-      'The timetable is useful for keeping track of classes and planning around them.',
+      'Tap "Add to calendar" on a class to add it to your phone or computer calendar, with a reminder 30 minutes before.',
     ],
   },
   {
