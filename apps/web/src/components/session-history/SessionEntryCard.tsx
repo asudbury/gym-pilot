@@ -175,7 +175,8 @@ export function SessionEntryCard({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
-                    deleteEntry(entry.id)
+                    // Ask for confirmation first; Confirm does the delete.
+                    setPendingDeleteEntryId?.(entry.id)
                   }}
                   tone="chip-rose"
                 >

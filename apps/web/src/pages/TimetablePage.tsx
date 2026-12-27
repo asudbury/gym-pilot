@@ -515,7 +515,7 @@ export function TimetablePage() {
       setSessions,
       setActiveInstructor,
       setActiveClassName,
-      cancelled,
+      () => cancelled,
     )
 
     return () => {

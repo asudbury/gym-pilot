@@ -141,7 +141,8 @@ export async function loadTimetable(
   setSessions: (sessions: TimetableSession[]) => void,
   setActiveInstructor: (instructor: string) => void,
   setActiveClassName: (className: string) => void,
-  cancelled: boolean,
+  /** Checked after the request finishes; true means a newer load replaced this one. */
+  isCancelled: () => boolean,
 ) {
   setIsLoading(true)
   setErrorMessage(null)
@@ -200,13 +201,13 @@ export async function loadTimetable(
 
     const nextSessions = await request
 
-    if (!cancelled) {
+    if (!isCancelled()) {
       setSessions(nextSessions)
       setActiveInstructor('all')
       setActiveClassName('all')
     }
   } catch (error) {
-    if (!cancelled) {
+    if (!isCancelled()) {
       const fallbackMessage = resolveTimetableErrorMessage({
         details:
           error instanceof Error
@@ -223,7 +224,7 @@ export async function loadTimetable(
       setErrorMessage(error instanceof Error ? error.message : fallbackMessage)
     }
   } finally {
-    if (!cancelled) {
+    if (!isCancelled()) {
       setIsLoading(false)
     }
   }
