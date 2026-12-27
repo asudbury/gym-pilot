@@ -266,7 +266,7 @@ export const SpreadsheetImportPreviewPage: React.FC = () => {
                               <div className="flex items-center gap-2">
                                 <Button
                                   onClick={() =>
-                                    navigate(
+                                    void navigate(
                                       `/apple-fitness/import-spreadsheet/preview/${index}`,
                                     )
                                   }
@@ -385,7 +385,7 @@ export const SpreadsheetImportPreviewPage: React.FC = () => {
         <div className="mt-4 flex items-center gap-3 justify-start">
           <Button
             onClick={() =>
-              navigate('/apple-fitness/import-spreadsheet/confirm')
+              void navigate('/apple-fitness/import-spreadsheet/confirm')
             }
             tone="emerald"
             disabled={previewPayloads.length === 0}

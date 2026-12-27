@@ -105,7 +105,10 @@ export function LoginPage() {
 
       if (success) {
         const nextPath = resolvePostLoginRedirectPath(from)
-        navigate(nextPath, { replace: true, state: { from: location.state } })
+        void navigate(nextPath, {
+          replace: true,
+          state: { from: location.state },
+        })
       }
     } catch (error: unknown) {
       logger.error('[Login] Login failed', error)

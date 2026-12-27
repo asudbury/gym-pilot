@@ -206,7 +206,7 @@ export default function WorkoutPlanEditPage() {
         return
       }
 
-      navigate('/workout-plans')
+      void navigate('/workout-plans')
     } catch (err: unknown) {
       logger.error('[WorkoutPlanEditPage] Error saving plan:', err)
       setError(
@@ -227,7 +227,7 @@ export default function WorkoutPlanEditPage() {
       setError(deleteError)
       return
     }
-    navigate('/workout-plans')
+    void navigate('/workout-plans')
   }
 
   const handleCopy = async () => {
@@ -238,7 +238,7 @@ export default function WorkoutPlanEditPage() {
       setError(copyError ?? 'Could not copy plan.')
       return
     }
-    navigate(`/workout-plans/${newPlanId}/edit`)
+    void navigate(`/workout-plans/${newPlanId}/edit`)
   }
 
   return (

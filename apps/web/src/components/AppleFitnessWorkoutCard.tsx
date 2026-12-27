@@ -42,7 +42,7 @@ export const AppleFitnessWorkoutCard = ({
     }
 
     const searchParams = backDate ? `?back_date=${backDate}` : ''
-    navigate(`/apple-fitness/link-workout/${workout.id}${searchParams}`)
+    void navigate(`/apple-fitness/link-workout/${workout.id}${searchParams}`)
   }
 
   const handleUnlinkClick = (e: React.MouseEvent) => {

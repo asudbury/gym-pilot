@@ -157,7 +157,7 @@ export function SessionEditPage() {
       }
 
       await updateUserSession(nextEntry)
-      navigate(-1)
+      void navigate(-1)
     } catch (error) {
       setErrorMessage(String(error))
     } finally {

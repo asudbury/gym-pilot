@@ -69,7 +69,7 @@ export const SpreadsheetImportPreviewDetailPage: React.FC = () => {
           <div className="mt-4">
             <Button
               onClick={() =>
-                navigate('/apple-fitness/import-spreadsheet/preview')
+                void navigate('/apple-fitness/import-spreadsheet/preview')
               }
               tone="default"
             >
@@ -92,7 +92,7 @@ export const SpreadsheetImportPreviewDetailPage: React.FC = () => {
     } catch {
       // ignore
     }
-    navigate('/apple-fitness/import-spreadsheet/preview')
+    void navigate('/apple-fitness/import-spreadsheet/preview')
   }
 
   return (
@@ -171,7 +171,7 @@ export const SpreadsheetImportPreviewDetailPage: React.FC = () => {
             <Button
               tone="default"
               onClick={() =>
-                navigate('/apple-fitness/import-spreadsheet/preview')
+                void navigate('/apple-fitness/import-spreadsheet/preview')
               }
             >
               Cancel

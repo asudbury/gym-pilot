@@ -98,7 +98,7 @@ export function AdminLogsPage({ view = 'error' }: AdminLogsPageProps) {
               </label>
               <Button
                 onClick={() => {
-                  navigate(location.pathname, { replace: true })
+                  void navigate(location.pathname, { replace: true })
                   setReloadCounter((prev) => prev + 1)
                 }}
               >

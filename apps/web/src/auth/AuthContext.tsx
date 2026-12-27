@@ -67,7 +67,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     if (sessionExpired) {
-      navigate('/login')
+      void navigate('/login')
     }
   }, [sessionExpired, navigate])
 

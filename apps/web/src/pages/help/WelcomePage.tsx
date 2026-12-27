@@ -76,7 +76,7 @@ export function WelcomePage() {
             user.name || user.email || null,
           )
 
-          navigate('/reset-password', {
+          void navigate('/reset-password', {
             replace: true,
             state: { from: returnTo },
           })
@@ -137,7 +137,7 @@ export function WelcomePage() {
         user.name || user.email || null,
       )
       setHasAccepted(true)
-      navigate(returnTo, { replace: true })
+      void navigate(returnTo, { replace: true })
     } catch (error) {
       logger.error('[WelcomePage] Could not save terms acceptance', error)
       await recordWelcomeJourneyActivity(
@@ -173,7 +173,7 @@ export function WelcomePage() {
       logger.error('[WelcomePage] Could not sign out after decline', error)
     }
 
-    navigate('/login', { replace: true })
+    void navigate('/login', { replace: true })
   }
 
   return (

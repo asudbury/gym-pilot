@@ -31,6 +31,12 @@ import {
   type SessionType,
 } from '../features/session-record/domain/sessionConstruction'
 
+const SESSION_TITLES: Record<SessionType, string> = {
+  solo: 'Solo session',
+  class: 'Class session',
+  personal_training: 'PT session',
+}
+
 export function RecordSessionPage() {
   const { user } = useAuth()
   const { users } = useUsers()
@@ -97,7 +103,7 @@ export function RecordSessionPage() {
 
       await saveSessionOrQueue(userSession, workoutItems, user.id)
 
-      navigate(-1)
+      void navigate(-1)
     } catch (err: unknown) {
       logger.error('[RecordSessionPage] Failed to record session', err)
       setError(err)
@@ -106,12 +112,7 @@ export function RecordSessionPage() {
     }
   }
 
-  const title =
-    sessionType === 'solo'
-      ? 'Solo session'
-      : sessionType === 'class'
-        ? 'Class session'
-        : 'PT session'
+  const title = SESSION_TITLES[sessionType]
 
   return (
     <PageLayout className="max-w-4xl">

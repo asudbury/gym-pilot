@@ -79,7 +79,7 @@ export default function WorkoutTemplateEditPage() {
       setStatusMessage(error)
       return
     }
-    navigate('/workout-templates')
+    void navigate('/workout-templates')
   }
 
   async function handleDelete() {
@@ -90,7 +90,7 @@ export default function WorkoutTemplateEditPage() {
       setStatusMessage(error)
       return
     }
-    navigate('/workout-templates')
+    void navigate('/workout-templates')
   }
 
   async function handleCopy() {
@@ -102,7 +102,7 @@ export default function WorkoutTemplateEditPage() {
       setStatusMessage(error ?? 'Could not copy template')
       return
     }
-    navigate(`/workout-templates/${newTemplateId}/edit`)
+    void navigate(`/workout-templates/${newTemplateId}/edit`)
   }
 
   async function handleRemoveExercise(rowId: string) {

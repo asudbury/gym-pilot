@@ -200,7 +200,7 @@ export const SpreadsheetImportConfirmPage: React.FC = () => {
           <div className="flex gap-3">
             <Button
               onClick={() =>
-                navigate('/apple-fitness/import-spreadsheet/preview')
+                void navigate('/apple-fitness/import-spreadsheet/preview')
               }
               tone="default"
             >

@@ -149,7 +149,7 @@ export function AdminEditUserPage() {
 
       await saveSupabaseProfileRoles(draft.roles, profile.id)
 
-      navigate('/admin/users', {
+      void navigate('/admin/users', {
         state: { statusMessage: `Profile for ${trimmedName} updated.` }, // This is a string, so it's fine.
       })
     } catch (err) {
@@ -251,7 +251,7 @@ export function AdminEditUserPage() {
 
               <Button
                 onClick={() =>
-                  navigate(
+                  void navigate(
                     `/admin/users/profiles/${selectedProfile.id}/activity`,
                   )
                 }

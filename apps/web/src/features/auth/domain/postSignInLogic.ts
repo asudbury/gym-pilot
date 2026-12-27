@@ -83,7 +83,7 @@ export const handlePostSignInLogic = async ({
 
     setAuthMessageTone('default')
     setAuthMessage('Please set a new password to continue.')
-    navigate('/reset-password', { replace: true, state: { from } })
+    void navigate('/reset-password', { replace: true, state: { from } })
     return
   }
 
@@ -102,10 +102,10 @@ export const handlePostSignInLogic = async ({
       user?.email ?? null,
     )
 
-    navigate('/welcome', { replace: true, state: { from } })
+    void navigate('/welcome', { replace: true, state: { from } })
 
     return
   }
 
-  navigate(from, { replace: true })
+  void navigate(from, { replace: true })
 }

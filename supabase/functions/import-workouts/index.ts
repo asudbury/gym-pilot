@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { sendSlackMessage } from "../_shared/slackUtils.ts";
+import { sendSlackMessageInBackground } from "../_shared/slackUtils.ts";
 import { corsHeaders } from "../_shared/supabaseClient.ts";
 
 interface Workout {
@@ -164,14 +164,7 @@ export default {
           user.email || "Unknown"
         }* successfully imported ${importedCount} workout${importedCount === 1 ? "" : "s"}.`;
 
-        sendSlackMessage(slackChannel, slackMessage).then((slackResult) => {
-          if (!slackResult.success) {
-            console.error(
-              `Failed to send Slack import alert to channel ${slackChannel}:`,
-              slackResult.error,
-            );
-          }
-        });
+        sendSlackMessageInBackground(slackChannel, slackMessage, "import alert");
       }
 
       return new Response(
@@ -204,14 +197,7 @@ export default {
 
         console.log(slackMessage);
 
-        sendSlackMessage(slackChannel, slackMessage).then((slackResult) => {
-          if (!slackResult.success) {
-            console.error(
-              `Failed to send Slack import error alert to channel ${slackChannel}:`,
-              slackResult.error,
-            );
-          }
-        });
+        sendSlackMessageInBackground(slackChannel, slackMessage, "import error alert");
       }
 
       return new Response(

@@ -100,7 +100,7 @@ export function FavouritesPage() {
   }
 
   const handleOpenLink = (link: QuickLink) => {
-    navigate(link.path)
+    void navigate(link.path)
   }
 
   const handleRemoveLink = (link: QuickLink) => {

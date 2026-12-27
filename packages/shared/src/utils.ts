@@ -1,9 +1,30 @@
 import type { UserRole } from "@gym-pilot/types";
 
-export function createUUID() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random()}`;
+/**
+ * Returns a random version 4 UUID.
+ *
+ * `crypto.randomUUID` only exists on secure (https or localhost) pages, so on
+ * other pages the UUID is built from `crypto.getRandomValues`, which is
+ * available everywhere.
+ */
+export function createUUID(): string {
+  if (typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 variant
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"));
+  return [
+    hex.slice(0, 4),
+    hex.slice(4, 6),
+    hex.slice(6, 8),
+    hex.slice(8, 10),
+    hex.slice(10, 16),
+  ]
+    .map((group) => group.join(""))
+    .join("-");
 }
 
 export function isValidUuid(value: string | null | undefined): boolean {
@@ -15,21 +36,29 @@ export function isValidUuid(value: string | null | undefined): boolean {
   );
 }
 
+const KNOWN_ROLES: ReadonlySet<string> = new Set([
+  "admin",
+  "trainer",
+  "client",
+  "guest",
+]);
+
+/**
+ * Keeps only known roles. With none left, returns `fallbackRole` or, without
+ * one, `client`.
+ */
 export function normalizeUserRoles(
-  roles?: Array<UserRole | string> | null,
+  roles?: string[] | null,
   fallbackRole?: UserRole,
 ): UserRole[] {
-  const normalizedRoles = (
-    Array.isArray(roles) ? roles : fallbackRole ? [fallbackRole] : []
-  ).filter((role): role is UserRole =>
-    ["admin", "trainer", "client", "guest"].includes(String(role) as UserRole),
+  const knownRoles = (roles ?? []).filter((role): role is UserRole =>
+    KNOWN_ROLES.has(String(role)),
   );
 
-  return normalizedRoles.length > 0
-    ? normalizedRoles
-    : fallbackRole
-      ? [fallbackRole]
-      : ["client"];
+  if (knownRoles.length > 0) {
+    return knownRoles;
+  }
+  return fallbackRole ? [fallbackRole] : ["client"];
 }
 
 export function classNames(

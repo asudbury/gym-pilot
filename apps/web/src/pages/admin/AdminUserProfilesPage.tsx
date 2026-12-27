@@ -198,7 +198,7 @@ export function AdminUserProfilesPage() {
       await refreshProfiles()
       setStatusMessage(`Profile updated for ${trimmedName}.`)
       setStatusType('success')
-      navigate('/admin/users', {
+      void navigate('/admin/users', {
         replace: true,
         state: { statusMessage: `Profile updated for ${trimmedName}.` },
       })
@@ -238,7 +238,7 @@ export function AdminUserProfilesPage() {
                       type="button"
                       onClick={() => {
                         setLocalSelectedId(p.id)
-                        navigate(`/admin/users/profiles/${p.id}`)
+                        void navigate(`/admin/users/profiles/${p.id}`)
                       }}
                       className={`w-full text-left rounded-2xl border px-4 py-3 ${
                         selectedProfile?.id === p.id
@@ -260,7 +260,7 @@ export function AdminUserProfilesPage() {
                     <Button
                       onClick={() => {
                         setLocalSelectedId(p.id)
-                        navigate(`/admin/users/profiles/${p.id}`)
+                        void navigate(`/admin/users/profiles/${p.id}`)
                       }}
                       tone="chip"
                       className="ml-1 px-1 text-sm leading-none text-slate-500 hover:text-slate-700"
@@ -368,7 +368,7 @@ export function AdminUserProfilesPage() {
                         <Button
                           tone="chip"
                           onClick={() =>
-                            navigate(
+                            void navigate(
                               `/admin/users/profiles/${selectedProfile.id}/activity`,
                             )
                           }

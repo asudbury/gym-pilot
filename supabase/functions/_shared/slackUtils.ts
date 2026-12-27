@@ -39,3 +39,23 @@ export async function sendSlackMessage(channelId: string, message: string): Prom
     return { success: false, error: error instanceof Error ? error.message : String(error) };
   }
 }
+
+/**
+ * Sends a Slack message without waiting for it, so a slow Slack API never
+ * delays the function's response. Failures are logged, never thrown.
+ *
+ * @param channelId The ID or name of the Slack channel.
+ * @param message The text content of the message to send.
+ * @param description What the message is, used in the failure log (e.g. "login alert").
+ */
+export function sendSlackMessageInBackground(channelId: string, message: string, description: string): void {
+  sendSlackMessage(channelId, message)
+    .then((result) => {
+      if (!result.success) {
+        console.error(`Failed to send Slack ${description} to channel ${channelId}:`, result.error);
+      }
+    })
+    .catch((error: unknown) => {
+      console.error(`Failed to send Slack ${description} to channel ${channelId}:`, error);
+    });
+}

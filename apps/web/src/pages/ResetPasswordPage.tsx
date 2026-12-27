@@ -212,7 +212,7 @@ export function ResetPasswordPage() {
         // If user data is not available, just navigate to 'from'
         setStatusMessageText('Password updated successfully.')
         setStatusTone('default')
-        navigate(from, { replace: true })
+        void navigate(from, { replace: true })
       }
     } catch (error) {
       logger.warn(
@@ -224,7 +224,7 @@ export function ResetPasswordPage() {
         'Password updated successfully, but there was an issue with post-login checks. Please refresh or try again.',
       )
       setStatusTone('error')
-      navigate(from, { replace: true })
+      void navigate(from, { replace: true })
     }
   }
 

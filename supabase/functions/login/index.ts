@@ -1,5 +1,5 @@
 import { corsHeaders, getSupabaseClient } from "../_shared/supabaseClient.ts";
-import { sendSlackMessage } from "../_shared/slackUtils.ts"; // Import the Slack utility
+import { sendSlackMessageInBackground } from "../_shared/slackUtils.ts";
 
 // Manually defined type, as the import from "@supabase/functions-js/edge-runtime.d.ts" was causing issues.
 type Fetch = (req: Request) => Promise<Response> | Response;
@@ -43,12 +43,7 @@ const fetch: Fetch = async (req) => {
 
         console.log(slackMessage);
 
-        sendSlackMessage(slackChannel, slackMessage)
-          .then((slackResult) => {
-            if (!slackResult.success) {
-              console.error(`Failed to send Slack login alert to channel ${slackChannel}:`, slackResult.error);
-            }
-          });
+        sendSlackMessageInBackground(slackChannel, slackMessage, "login alert");
     }
     
     return new Response(JSON.stringify(data), {
@@ -65,12 +60,7 @@ const fetch: Fetch = async (req) => {
       
       console.log(slackMessage);
 
-      sendSlackMessage(slackChannel, slackMessage)
-        .then((slackResult) => {
-          if (!slackResult.success) {   
-            console.error(`Failed to send Slack login error alert to channel ${slackChannel}:`, slackResult.error);
-          }
-        });
+      sendSlackMessageInBackground(slackChannel, slackMessage, "login error alert");
     }
 
     return new Response(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }), {

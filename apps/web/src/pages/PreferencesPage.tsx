@@ -52,7 +52,7 @@ export function PreferencesPage() {
       await updateApplicationName(applicationName)
       await updateGymBrand(gymBrand)
       await updateGymName(gymName, gymBrand)
-      navigate(-1)
+      void navigate(-1)
     } catch (error) {
       setStatusMessage(String(error))
       setStatusType('error')

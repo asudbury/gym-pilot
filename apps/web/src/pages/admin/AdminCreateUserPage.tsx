@@ -195,7 +195,7 @@ export function AdminCreateUserPage() {
     setIsFrozen(false)
     setMustChangePasswordFlag(true)
     setStatusMessage({ text: 'User created successfully.', tone: 'success' })
-    navigate('/admin/users', { replace: true })
+    void navigate('/admin/users', { replace: true })
   }
 
   return (

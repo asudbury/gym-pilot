@@ -183,12 +183,12 @@ export function useFavouriteLinksMenu({
   }
 
   const handleOpenQuickLink = (link: QuickLink) => {
-    navigate(link.path)
+    void navigate(link.path)
     setMenuOpen(false)
   }
 
   const handleOpenFavouritesPage = () => {
-    navigate('/favourites')
+    void navigate('/favourites')
     setMenuOpen(false)
   }
 

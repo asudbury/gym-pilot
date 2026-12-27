@@ -47,7 +47,7 @@ export function AdminChangePasswordPage() {
       setConfirmPassword('')
       setStatusMessage('Password updated successfully.')
       setStatusType('success')
-      navigate('/preferences')
+      void navigate('/preferences')
     } catch (error) {
       logger.error('[ChangePassword] Failed to update password', error)
       // StatusMessage component will now handle parsing the error object

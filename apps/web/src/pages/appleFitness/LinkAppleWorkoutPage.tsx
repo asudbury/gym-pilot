@@ -124,7 +124,7 @@ export function LinkAppleWorkoutPage() {
       const targetUrl = backDate
         ? `/apple-fitness?date=${backDate}`
         : '/apple-fitness'
-      navigate(targetUrl)
+      void navigate(targetUrl)
     } catch (error) {
       setErrorMessage(error)
     }
@@ -135,7 +135,7 @@ export function LinkAppleWorkoutPage() {
     const targetUrl = backDate
       ? `/apple-fitness?date=${backDate}`
       : '/apple-fitness'
-    navigate(targetUrl)
+    void navigate(targetUrl)
     setErrorMessage(null)
   }
   const handleSessionSelection = (sessionId: string) => {

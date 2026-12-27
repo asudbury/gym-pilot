@@ -58,8 +58,13 @@ html.dark {
  * ------------------------------------------------------------------------- */
 
 html {
-  scroll-behavior: smooth;
   overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body,

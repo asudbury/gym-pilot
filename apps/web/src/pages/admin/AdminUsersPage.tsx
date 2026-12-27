@@ -111,7 +111,7 @@ export function AdminUsersPage() {
     const state = location.state as { statusMessage?: string } | undefined
     if (typeof state?.statusMessage === 'string') {
       setSupabaseUsersNotice(state.statusMessage)
-      navigate(location.pathname, { replace: true })
+      void navigate(location.pathname, { replace: true })
     }
 
     void (async () => {

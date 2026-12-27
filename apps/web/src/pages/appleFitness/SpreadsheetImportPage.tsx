@@ -62,7 +62,7 @@ Time + calories	-	-	0:52 318kcal`)
       }
 
       setSpreadsheetImportError(null)
-      navigate('/apple-fitness/import-spreadsheet/preview', {
+      void navigate('/apple-fitness/import-spreadsheet/preview', {
         state: { parsedSessions },
       })
     } catch (error) {

@@ -54,7 +54,7 @@ export function SessionEntryCard({
     } else if (onSelect) {
       onSelect(entry.id)
     } else {
-      navigate(`/sessions/${entry.id}/edit`)
+      void navigate(`/sessions/${entry.id}/edit`)
     }
   }
 
@@ -116,7 +116,7 @@ export function SessionEntryCard({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation()
-                  navigate(`/sessions/${entry.id}/edit`)
+                  void navigate(`/sessions/${entry.id}/edit`)
                 }}
                 tone="chip"
               >

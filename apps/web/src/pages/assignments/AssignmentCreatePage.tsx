@@ -153,7 +153,7 @@ export function AssignmentCreatePage() {
       )
 
       if (createdAssignment.id) {
-        navigate('/workout-plans')
+        void navigate('/workout-plans')
       }
     } catch (err: unknown) {
       const message =

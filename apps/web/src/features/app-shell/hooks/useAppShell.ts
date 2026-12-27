@@ -254,7 +254,7 @@ export function useAppShell() {
       return
     }
 
-    navigate('/login')
+    void navigate('/login')
   }
 
   return {

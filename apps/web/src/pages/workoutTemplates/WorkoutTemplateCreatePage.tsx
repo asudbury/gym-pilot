@@ -61,7 +61,7 @@ function WorkoutTemplateCreatePage() {
 
       // Clear local cached selections and navigate back
       localStorage.removeItem(TEMPLATE_EXERCISES_KEY)
-      navigate('/workout-templates')
+      void navigate('/workout-templates')
     } catch {
       setError('Unexpected error saving template')
     } finally {

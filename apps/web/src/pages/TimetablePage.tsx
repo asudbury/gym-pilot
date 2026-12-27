@@ -362,7 +362,7 @@ export function TimetablePage() {
           ...createAttendanceFormState(),
           message: 'Session saved.',
         })
-        navigate('/sessions', { replace: true })
+        void navigate('/sessions', { replace: true })
       } else {
         updateAttendanceForm({
           message: resolveAttendanceSaveErrorMessage(result.error),
