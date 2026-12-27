@@ -1,22 +1,19 @@
 /**
  * Supabase side of the key/value persistence layer (see storage.ts).
  *
- * Most keys are stored as one JSON row per user in `app_state`. A few keys are
- * stored in their own normalised tables instead; their mappings live in
- * ./jsonRecords and are listed in `RECORD_TABLES` below.
+ * Most keys are stored as one JSON row per user in `app_state`. Favourites are
+ * stored in their own tables instead; the mapping lives in ./jsonRecords and is
+ * listed in `RECORD_TABLES` below.
  */
 import { logger } from "../logging";
-import { ASSIGNMENTS_KEY, FAVORITES_KEY, PLANS_KEY } from "../storageKeys";
+import { FAVORITES_KEY } from "../storageKeys";
 import { getSupabaseClient } from "../supabase";
 import { getAuthenticatedUserId } from "../supabaseAuth";
-import { assignmentRecordTables } from "./jsonRecords/assignmentRecords";
 import { favouriteRecordTables } from "./jsonRecords/favouriteRecords";
-import { planRecordTables } from "./jsonRecords/planRecords";
 import type { JsonRecordTables } from "./jsonRecords/types";
 import { TableNames } from "./tableNames";
 
 export { normalizeFavoriteStorageValue } from "./jsonRecords/favouriteRecords";
-export { buildPlanSessionsWithExercises } from "./jsonRecords/planRecords";
 
 export type SupabaseRecordResponse<T> = {
   found: boolean;
@@ -25,8 +22,6 @@ export type SupabaseRecordResponse<T> = {
 
 /** Keys stored in their own tables rather than as an `app_state` row. */
 const RECORD_TABLES: Record<string, JsonRecordTables> = {
-  [PLANS_KEY]: planRecordTables,
-  [ASSIGNMENTS_KEY]: assignmentRecordTables,
   [FAVORITES_KEY]: favouriteRecordTables,
 };
 

@@ -57,7 +57,7 @@ export {
   shouldPersistErrorLogs,
 } from "./logging";
 export * from "./pendingSessions";
-export * from "./planContext";
+export * from "./usersContext";
 export * from "./profilePersistence";
 export type { SupabaseProfileUpdatePayload } from "./profilePersistence";
 export * from "./repositories";

@@ -10,11 +10,5 @@
  * `apps/web/src/constants/storageKeys.ts`.
  */
 
-/** Workout plans for the signed-in user. Synced to `workout_plan`. */
-export const PLANS_KEY = "gym-pilot-plans";
-
-/** Workout assignments for the signed-in user. Synced to `workout_assignment`. */
-export const ASSIGNMENTS_KEY = "gym-pilot-assignments";
-
 /** Favourite links and folders. Synced to `favourite` and `favourite_folder`. */
 export const FAVORITES_KEY = "gym-pilot.favorites";

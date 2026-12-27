@@ -1,7 +1,7 @@
 import {
   logger,
   saveSessionOrQueue,
-  usePlan,
+  useUsers,
   type UserSessionWorkoutItem,
 } from '@gym-pilot/shared'
 import { useEffect, useMemo, useState } from 'react'
@@ -33,7 +33,7 @@ import {
 
 export function RecordSessionPage() {
   const { user } = useAuth()
-  const { users } = usePlan()
+  const { users } = useUsers()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const trainers = users.filter((candidate) =>

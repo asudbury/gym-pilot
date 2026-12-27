@@ -8,8 +8,9 @@ For table definitions, see [data-schema.md](data-schema.md).
 
 | You want to… | Use | Defined in |
 | --- | --- | --- |
-| Read or change plans, assignments and users in a component (already filtered for the signed-in user as `visiblePlans` etc.) | `usePlan()` inside `PlanProvider` | `packages/shared/src/planContext.tsx`; helpers in `packages/shared/src/plans/` |
-| Save or load app state that should work offline and sync (plans, assignments, favourites) | `loadJsonRecord` / `saveJsonRecord` | `packages/shared/src/storage.ts` |
+| Get the list of users (profiles) in a component, or reload it | `useUsers()` inside `UsersProvider` | `packages/shared/src/usersContext.tsx` |
+| Read or change workout plans | `workoutPlansService` (talks to the `workout_plan` tables directly) | `apps/web/src/features/workoutPlans/services/workoutPlansService.ts` |
+| Save or load app state that should work offline and sync (favourites, settings) | `loadJsonRecord` / `saveJsonRecord` | `packages/shared/src/storage.ts` |
 | Query or write a specific Supabase table | `getSupabaseClient().from(TableNames.X)` | `packages/shared/src/supabase.ts`, `dataServices/tableNames.ts` |
 | Read or write the user's profile or roles | `loadSupabaseProfileSnapshot`, `saveSupabaseProfile…` | `packages/shared/src/profilePersistence.ts` (re-exported by `gymPilotSupabase.ts`) |
 | Save a recorded workout session, even offline | `saveSessionOrQueue` | `packages/shared/src/pendingSessions.ts` |
@@ -20,13 +21,13 @@ For table definitions, see [data-schema.md](data-schema.md).
 
 ## Key/value persistence (local-first)
 
-Plans, assignments, favourites and similar app state are stored as JSON values under a string key.
+Favourites and similar app state are stored as JSON values under a string key.
 
 ```ts
-import { loadJsonRecord, saveJsonRecord, PLANS_KEY } from '@gym-pilot/shared'
+import { FAVORITES_KEY, loadJsonRecord, saveJsonRecord } from '@gym-pilot/shared'
 
-const plans = await loadJsonRecord<Plan[]>(PLANS_KEY, [])
-await saveJsonRecord(PLANS_KEY, [...plans, newPlan])
+const stored = await loadJsonRecord(FAVORITES_KEY, { favorites: [], folders: [] })
+await saveJsonRecord(FAVORITES_KEY, { ...stored, folders: [...stored.folders, 'Legs'] })
 ```
 
 The four functions (`loadJsonRecord`, `saveJsonRecord`, `removeJsonRecord`, `listJsonRecords`) are backed by a `PersistenceRepository` from [repositories/persistenceRepository.ts](../packages/shared/src/repositories/persistenceRepository.ts). It is a key/value store with two layers:
@@ -46,16 +47,14 @@ Error handling:
 
 ### Where synced keys go in Supabase
 
-`RECORD_TABLES` in [dataServices/jsonRecordDataService.ts](../packages/shared/src/dataServices/jsonRecordDataService.ts) maps each key to a module in [dataServices/jsonRecords](../packages/shared/src/dataServices/jsonRecords) that reads and writes its tables:
+`RECORD_TABLES` in [dataServices/jsonRecordDataService.ts](../packages/shared/src/dataServices/jsonRecordDataService.ts) maps a key to a module in [dataServices/jsonRecords](../packages/shared/src/dataServices/jsonRecords) that reads and writes its tables:
 
 | Key | Supabase table(s) |
 | --- | --- |
-| `PLANS_KEY` (`gym-pilot-plans`) | `workout_plan`, `workout_plan_session`, `workout_plan_exercise` |
-| `ASSIGNMENTS_KEY` (`gym-pilot-assignments`) | `workout_assignment` and its session/exercise tables |
 | `FAVORITES_KEY` (`gym-pilot.favorites`) | `favourite`, `favourite_folder` |
 | Any other key | `app_state` (one JSON row per user and key) |
 
-All three keys are defined in [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts). Shared code must never import from `apps/web`.
+`FAVORITES_KEY` is defined in [packages/shared/src/storageKeys.ts](../packages/shared/src/storageKeys.ts). Shared code must never import from `apps/web`.
 
 ### Testing with your own stores
 

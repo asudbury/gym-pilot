@@ -7,7 +7,7 @@ import {
   logger,
   saveSupabaseProfile,
   saveSupabaseProfileRoles,
-  usePlan,
+  useUsers,
 } from '@gym-pilot/shared'
 import type { UserRole } from '@gym-pilot/types'
 import { useEffect, useMemo, useState } from 'react'
@@ -38,7 +38,7 @@ const formatStoredTimestamp = (value?: string | null) => {
 export function AdminUserProfilesPage() {
   const navigate = useNavigate()
   const { userId } = useParams<{ userId: string }>()
-  const { users } = usePlan()
+  const { users } = useUsers()
   const [profileRows, setProfileRows] = useState<AdminProfileRow[]>([])
   const [drafts, setDrafts] = useState<Record<string, ProfileDraft>>({})
   const [localSelectedId, setLocalSelectedId] = useState<string | null>(

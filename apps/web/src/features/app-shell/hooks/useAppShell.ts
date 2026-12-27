@@ -2,7 +2,7 @@ import {
   findExerciseById,
   getSupabaseClient,
   logger,
-  usePlan,
+  useUsers,
 } from '@gym-pilot/shared'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -34,7 +34,7 @@ export function useAppShell() {
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const { users } = usePlan()
+  const { users } = useUsers()
   const deviceType = useDeviceType()
   const currentTier = user?.accountTier ?? 'free'
   const { favorites, folders, setFavorites, setFolders } =

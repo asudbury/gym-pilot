@@ -6,7 +6,7 @@ import {
   logger,
   saveSupabaseProfile,
   saveSupabaseProfileRoles,
-  usePlan,
+  useUsers,
 } from '@gym-pilot/shared'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -35,7 +35,7 @@ const formatStoredTimestamp = (value?: string | null) => {
 export function AdminEditUserPage() {
   const navigate = useNavigate()
   const { userId } = useParams<{ userId: string }>()
-  const { users } = usePlan()
+  const { users } = useUsers()
   const [profile, setProfile] = useState<AdminProfileRow | null>(null)
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
   const [statusMessage, setStatusMessage] = useState<DisplayableError>(null)

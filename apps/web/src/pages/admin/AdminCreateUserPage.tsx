@@ -7,7 +7,7 @@ import {
   logger,
   saveSupabaseProfile,
   saveSupabaseProfileRoles,
-  usePlan,
+  useUsers,
 } from '@gym-pilot/shared'
 import type { UserRole } from '@gym-pilot/types'
 import { AdminSectionShell } from '../../components/admin/AdminSectionShell'
@@ -49,9 +49,22 @@ function normalizeAdminEmail(email: string) {
   }@gym-pilot.local`
 }
 
+/** Copies a sign-in link with the email filled in. Failures are ignored. */
+async function copyInviteLink(email: string) {
+  try {
+    const basePath =
+      import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL
+    const inviteUrl = new URL(`${window.location.origin}${basePath}`)
+    inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
+    await navigator.clipboard.writeText(inviteUrl.toString())
+  } catch {
+    // Clipboard access can be refused; the user is still created.
+  }
+}
+
 export function AdminCreateUserPage() {
   const navigate = useNavigate()
-  const { createUser, users } = usePlan()
+  const { refreshUsers, users } = useUsers()
   const [newUserName, setNewUserName] = useState('')
   const [newUserEmail, setNewUserEmail] = useState('')
   const [tempPassword, setTempPassword] = useState('')
@@ -75,166 +88,101 @@ export function AdminCreateUserPage() {
   const roleOptions = useMemo(() => getCreateUserRoleOptions(), [])
 
   const handleCreateUser = async () => {
-    const trimmedName = newUserName.trim()
-    const resolvedDisplayName = trimmedName || newUserEmail.trim() || 'New user'
+    const resolvedDisplayName =
+      newUserName.trim() || newUserEmail.trim() || 'New user'
+    const showError = (text: string) =>
+      setStatusMessage({ text, tone: 'error' })
 
-    const hasTemporaryPassword = tempPassword.trim().length > 0
-
-    if (hasTemporaryPassword && !tempPassword) {
-      setStatusMessage({
-        text: 'Provide a temporary password to create an auth-enabled user.',
-        tone: 'error',
-      })
+    // Check everything before creating the sign-in account, so a failed check
+    // never leaves an account without a profile.
+    if (!tempPassword.trim()) {
+      showError('Enter a temporary password: the new user needs it to sign in.')
       return
     }
 
-    const createdUser = createUser(
-      resolvedDisplayName,
-      newUserRoles,
-      newUserRoles.includes('client') ? selectedTrainerId || null : null,
-    )
+    if (accessEndsAt) {
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
 
-    if (!createdUser) {
-      setStatusMessage({
-        text: 'Could not create the user locally.',
-        tone: 'error',
-      })
+      if (new Date(accessEndsAt) < today) {
+        showError('Access end date must not be in the past.')
+        return
+      }
+    }
+
+    if (
+      newUserRoles.includes('admin') &&
+      !window.confirm('You are about to create an admin account. Continue?')
+    ) {
       return
     }
 
-    if (hasTemporaryPassword) {
-      let createdUserId: string | undefined
+    const client = getSupabaseClient({
+      persistSession: false,
+      autoRefreshToken: false,
+    })
 
-      try {
-        const authUser = await createSupabaseAdminAuthUser({
-          email: normalizeAdminEmail(
-            newUserEmail.trim() || resolvedDisplayName,
-          ),
-          password: tempPassword,
-          passwordChangeRequired: mustChangePasswordFlag,
-        })
-        createdUserId = authUser.id
-      } catch (error) {
-        logger.error(
-          '[AdminCreateUser] Could not create Supabase auth user',
-          error,
-        )
-        setTempPassword('')
-        setStatusMessage({
-          text:
-            error instanceof Error
-              ? `Could not create user: ${error.message}`
-              : 'Could not create user.',
-          tone: 'error',
-        })
-        return
-      }
-
-      const noPersistClient = getSupabaseClient({
-        persistSession: false,
-        autoRefreshToken: false,
-      })
-      const client = noPersistClient
-
-      if (!client) {
-        setStatusMessage({
-          text: 'Could not create the profile row: Supabase client is not available.',
-          tone: 'error',
-        })
-        return
-      }
-
-      const resolvedNewUserId = createdUserId
-
-      logger.info('[AdminCreateUser] resolvedNewUserId', {
-        resolvedNewUserId,
-        createdUserId,
-      })
-
-      if (resolvedNewUserId) {
-        // Validate access end date
-        if (accessEndsAt) {
-          const selectedDate = new Date(accessEndsAt)
-          const today = new Date()
-          today.setHours(0, 0, 0, 0)
-          if (selectedDate < today) {
-            setStatusMessage({
-              text: 'Access end date must not be in the past.',
-              tone: 'error',
-            })
-            return
-          }
-        }
-
-        // Confirm when creating an admin account
-        if (newUserRoles.includes('admin')) {
-          const confirmed = window.confirm(
-            'You are about to create an admin account. Continue?',
-          )
-          if (!confirmed) {
-            return
-          }
-        }
-
-        const profilePayload = buildCreateUserProfilePayload({
-          displayName: resolvedDisplayName,
-          roles: newUserRoles,
-          selectedTrainerId,
-          accountTier,
-          accessEndsAt: accessEndsAt || null,
-          isFrozen,
-          mustChangePassword: mustChangePasswordFlag,
-          gymClubId: selectedGymClubId || null,
-          gymBrand: selectedGymClubId ? 'Virgin' : null,
-        })
-
-        try {
-          await saveSupabaseProfile(profilePayload, resolvedNewUserId)
-          await saveSupabaseProfileRoles(
-            newUserRoles,
-            resolvedNewUserId,
-            client,
-          )
-
-          // Optionally copy an invite link
-          if (sendInviteLink) {
-            const email = newUserEmail.trim() || resolvedDisplayName
-            if (email) {
-              try {
-                const basePath =
-                  import.meta.env.BASE_URL === '/'
-                    ? ''
-                    : import.meta.env.BASE_URL
-                const inviteUrl = new URL(
-                  `${window.location.origin}${basePath}#${encodeURIComponent('/login')}`,
-                )
-                inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
-                await navigator.clipboard.writeText(inviteUrl.toString())
-              } catch {
-                // ignore
-              }
-            }
-          }
-        } catch (profileError) {
-          logger.error(
-            '[AdminCreateUser] Could not create Supabase profile row',
-            profileError,
-          )
-
-          const profileErrorMessage = isSupabaseAuthCredentialError(
-            (profileError as Error).message,
-          )
-            ? 'Could not create the profile row: Your admin session has expired. Sign in again and retry.'
-            : profileError
-
-          setStatusMessage({
-            text: String(profileErrorMessage),
-            tone: 'error',
-          })
-          return
-        }
-      }
+    if (!client) {
+      showError('Could not create the user: Supabase is not available.')
+      return
     }
+
+    let newUserId: string
+
+    try {
+      const authUser = await createSupabaseAdminAuthUser({
+        email: normalizeAdminEmail(newUserEmail.trim() || resolvedDisplayName),
+        password: tempPassword,
+        passwordChangeRequired: mustChangePasswordFlag,
+      })
+      newUserId = authUser.id
+    } catch (error) {
+      logger.error(
+        '[AdminCreateUser] Could not create Supabase auth user',
+        error,
+      )
+      setTempPassword('')
+      showError(
+        error instanceof Error
+          ? `Could not create user: ${error.message}`
+          : 'Could not create user.',
+      )
+      return
+    }
+
+    const profilePayload = buildCreateUserProfilePayload({
+      displayName: resolvedDisplayName,
+      roles: newUserRoles,
+      selectedTrainerId,
+      accountTier,
+      accessEndsAt: accessEndsAt || null,
+      isFrozen,
+      mustChangePassword: mustChangePasswordFlag,
+      gymClubId: selectedGymClubId || null,
+      gymBrand: selectedGymClubId ? 'Virgin' : null,
+    })
+
+    try {
+      await saveSupabaseProfile(profilePayload, newUserId)
+      await saveSupabaseProfileRoles(newUserRoles, newUserId, client)
+    } catch (profileError) {
+      logger.error(
+        '[AdminCreateUser] Could not create Supabase profile row',
+        profileError,
+      )
+      showError(
+        isSupabaseAuthCredentialError((profileError as Error).message)
+          ? 'Could not create the profile row: Your admin session has expired. Sign in again and retry.'
+          : String(profileError),
+      )
+      return
+    }
+
+    if (sendInviteLink) {
+      await copyInviteLink(newUserEmail.trim() || resolvedDisplayName)
+    }
+
+    await refreshUsers()
 
     setNewUserName('')
     setNewUserEmail('')

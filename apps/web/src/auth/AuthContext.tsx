@@ -1,4 +1,4 @@
-import { DexiePersistence, logger, usePlan } from '@gym-pilot/shared'
+import { DexiePersistence, logger, useUsers } from '@gym-pilot/shared'
 import type { UserRole } from '@gym-pilot/types'
 import {
   createContext,
@@ -44,7 +44,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 const persistence = new DexiePersistence()
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const { users } = usePlan()
+  const { users } = useUsers()
   const navigate = useNavigate()
   const {
     user,
