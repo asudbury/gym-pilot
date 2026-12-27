@@ -12,7 +12,7 @@ For table definitions, see [data-schema.md](data-schema.md).
 | Read or change workout plans | `workoutPlansService` (talks to the `workout_plan` tables directly) | `apps/web/src/features/workoutPlans/services/workoutPlansService.ts` |
 | Save or load app state that should work offline and sync (favourites, settings) | `loadJsonRecord` / `saveJsonRecord` | `packages/shared/src/storage.ts` |
 | Query or write a specific Supabase table | `getSupabaseClient().from(TableNames.X)` | `packages/shared/src/supabase.ts`, `dataServices/tableNames.ts` |
-| Read or write the user's profile or roles | `loadSupabaseProfileSnapshot`, `saveSupabaseProfile…` | `packages/shared/src/profilePersistence.ts` (re-exported by `gymPilotSupabase.ts`) |
+| Read or write the user's profile or roles | `loadSupabaseProfileSnapshot`, `saveSupabaseProfile…` | `packages/shared/src/profilePersistence.ts`; the full list via `listSupabaseProfiles` in `profileDirectory.ts` |
 | Save a recorded workout session, even offline | `saveSessionOrQueue` | `packages/shared/src/pendingSessions.ts` |
 | Read workout history for charts, personal bests or streaks | `loadWorkoutHistorySessions`, `loadWorkoutHistoryItems` | `packages/shared/src/dataServices/workoutHistoryDataService.ts` |
 | Sign in, sign up or sign out | `signInWithPassword`, `signUpWithPassword`, `signOutFromSupabase` | `packages/shared/src/supabase.ts` |
@@ -104,7 +104,7 @@ Before writing a new query, check [packages/shared/src/dataServices](../packages
 | `importedWorkoutsDataService.ts` | Apple Fitness and spreadsheet imports |
 | `auditLogDataService.ts`, `errorLogDataService.ts`, `userActivityDataService.ts` | Log tables |
 
-`gymPilotSupabase.ts` is a compatibility layer. It re-exports profile, activity and session helpers from these modules so older imports keep working. Add new helpers to a focused module, not there.
+Profile reads and writes live in `profilePersistence.ts`, and the full profile list in `profileDirectory.ts`, both one level up from `dataServices`. Add new helpers to a focused module like these and export them from `packages/shared/src/index.ts`.
 
 ## Offline session recording
 

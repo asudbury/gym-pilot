@@ -1,33 +1,13 @@
+/**
+ * The profile list: every `gym_pilot_profile` row the signed-in user may read,
+ * with roles attached. Used by `UsersProvider`.
+ *
+ * Single-profile reads and writes live in profilePersistence.ts.
+ */
 import type { UserRole } from "@gym-pilot/types";
 import { TableNames } from "./dataServices/tableNames";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "./logging";
-import {
-  loadSupabaseGymBrand as loadSupabaseGymBrandFromProfilePersistence,
-  loadSupabaseGymName as loadSupabaseGymNameFromProfilePersistence,
-  loadSupabaseProfileAccessState as loadSupabaseProfileAccessStateFromProfilePersistence,
-  loadSupabaseApplicationName as loadSupabaseApplicationNameFromProfilePersistence,
-  loadSupabaseProfileFlag as loadSupabaseProfileFlagFromProfilePersistence,
-  loadSupabaseProfileLoginHistory as loadSupabaseProfileLoginHistoryFromProfilePersistence,
-  loadSupabaseProfileName as loadSupabaseProfileNameFromProfilePersistence,
-  loadSupabaseProfileRoles as loadSupabaseProfileRolesFromProfilePersistence,
-  loadSupabaseProfileSnapshot as loadSupabaseProfileSnapshotFromProfilePersistence,
-  loadSupabaseProfileTermsAcceptance as loadSupabaseProfileTermsAcceptanceFromProfilePersistence,
-  saveSupabaseApplicationName as saveSupabaseApplicationNameFromProfilePersistence,
-  saveSupabaseGymBrand as saveSupabaseGymBrandFromProfilePersistence,
-  saveSupabaseGymName as saveSupabaseGymNameFromProfilePersistence,
-  saveSupabaseProfileAccessSettings as saveSupabaseProfileAccessSettingsFromProfilePersistence,
-  saveSupabaseProfileEmail as saveSupabaseProfileEmailFromProfilePersistence,
-  saveSupabaseProfileFlag as saveSupabaseProfileFlagFromProfilePersistence,
-  saveSupabaseProfile as saveSupabaseProfileFromProfilePersistence,
-  saveSupabaseProfileName as saveSupabaseProfileNameFromProfilePersistence,
-  saveSupabaseProfileRoles as saveSupabaseProfileRolesFromProfilePersistence,
-  saveSupabaseProfileTermsAcceptance as saveSupabaseProfileTermsAcceptanceFromProfilePersistence,
-  type SupabaseAccessTier,
-  type SupabaseProfile,
-  type SupabaseProfileSnapshot,
-  type SupabaseProfileUpdatePayload,
-} from "./profilePersistence";
+import type { SupabaseAccessTier, SupabaseProfile } from "./profilePersistence";
 import { getSupabaseClient } from "./supabase";
 import { getAuthenticatedUserId } from "./supabaseAuth";
 import { normalizeUserRoles } from "./utils";
@@ -163,47 +143,6 @@ function mapSupabaseProfile(
     created_at: profile.created_at, // Assuming always present from DB
     updated_at: profile.updated_at, // Assuming always present from DB
   };
-}
-
-export type { SupabaseProfile } from "./profilePersistence";
-
-export async function loadSupabaseProfileSnapshot(
-  userId?: string,
-): Promise<SupabaseProfileSnapshot> {
-  return loadSupabaseProfileSnapshotFromProfilePersistence(userId);
-}
-
-export async function loadSupabaseProfileName(): Promise<string | null> {
-  return loadSupabaseProfileNameFromProfilePersistence();
-}
-
-export async function loadSupabaseProfileAccessState(userId?: string): Promise<{
-  accountTier: SupabaseAccessTier;
-  accessEndsAt: string | null;
-  isFrozen: boolean;
-  isBlocked: boolean;
-  blockReason: "frozen" | "expired" | null;
-}> {
-  return loadSupabaseProfileAccessStateFromProfilePersistence(userId);
-}
-
-export async function loadSupabaseApplicationName(): Promise<string | null> {
-  return loadSupabaseApplicationNameFromProfilePersistence();
-}
-
-export async function loadSupabaseGymBrand(): Promise<string | null> {
-  return loadSupabaseGymBrandFromProfilePersistence();
-}
-
-export async function loadSupabaseGymName(): Promise<string | null> {
-  return loadSupabaseGymNameFromProfilePersistence();
-}
-
-export async function loadSupabaseProfileLoginHistory(): Promise<{
-  lastLoggedInAt: string | null;
-  previousLastLoggedInAt: string | null;
-}> {
-  return loadSupabaseProfileLoginHistoryFromProfilePersistence();
 }
 
 /**
@@ -370,134 +309,3 @@ export async function listSupabaseProfiles(): Promise<SupabaseProfile[]> {
 
   return profiles;
 }
-
-export async function loadSupabaseProfileRoles(
-  userId: string,
-): Promise<UserRole[]> {
-  return loadSupabaseProfileRolesFromProfilePersistence(userId);
-}
-
-export async function saveSupabaseProfileRoles(
-  roles: Array<UserRole | string> | UserRole | null | undefined,
-  userId?: string,
-  clientOverride?: SupabaseClient,
-) {
-  return saveSupabaseProfileRolesFromProfilePersistence(
-    roles,
-    userId,
-    clientOverride,
-  );
-}
-
-export async function loadSupabaseProfileFlag(
-  flag: "must_change_password",
-  userId?: string,
-): Promise<boolean> {
-  return loadSupabaseProfileFlagFromProfilePersistence(flag, userId);
-}
-
-export async function loadSupabaseProfileTermsAcceptance(
-  userId?: string,
-): Promise<boolean> {
-  return loadSupabaseProfileTermsAcceptanceFromProfilePersistence(userId);
-}
-
-export async function saveSupabaseProfileName(
-  friendlyName: string | null,
-  userId?: string,
-) {
-  return saveSupabaseProfileNameFromProfilePersistence(friendlyName, userId);
-}
-
-export async function saveSupabaseProfile(
-  payload: SupabaseProfileUpdatePayload,
-  userId?: string,
-) {
-  return saveSupabaseProfileFromProfilePersistence(payload, userId);
-}
-
-export async function saveSupabaseProfileEmail(
-  email: string | null,
-  userId?: string,
-) {
-  return saveSupabaseProfileEmailFromProfilePersistence(email, userId);
-}
-
-export async function saveSupabaseApplicationName(
-  applicationName: string | null,
-) {
-  return saveSupabaseApplicationNameFromProfilePersistence(applicationName);
-}
-
-export async function saveSupabaseGymBrand(gymBrand: string | null) {
-  return saveSupabaseGymBrandFromProfilePersistence(gymBrand);
-}
-
-export async function saveSupabaseGymName(
-  gymName: string | null,
-  gymBrand?: string | null,
-) {
-  return saveSupabaseGymNameFromProfilePersistence(gymName, gymBrand);
-}
-
-export async function saveSupabaseProfileAccessSettings(
-  accountTier: string | null,
-  accessEndsAt: string | null,
-  isFrozen: boolean,
-  userId?: string,
-) {
-  return saveSupabaseProfileAccessSettingsFromProfilePersistence(
-    accountTier,
-    accessEndsAt,
-    isFrozen,
-    userId,
-  );
-}
-
-export async function saveSupabaseProfileFlag(
-  flag: "must_change_password",
-  value: boolean,
-  userId?: string,
-) {
-  return saveSupabaseProfileFlagFromProfilePersistence(flag, value, userId);
-}
-
-export async function saveSupabaseProfileTermsAcceptance(
-  accepted: boolean,
-  userId?: string,
-) {
-  return saveSupabaseProfileTermsAcceptanceFromProfilePersistence(
-    accepted,
-    userId,
-  );
-}
-
-/**
- * Loads a remote JSON payload from Supabase for the current user.
- * Supports app-state rows plus the domain-specific plan, assignment, and favorites tables.
- */
-export {
-  loadSupabaseJsonRecord,
-  removeSupabaseJsonRecord,
-  saveSupabaseJsonRecord,
-} from "./dataServices/jsonRecordDataService";
-
-export { recordSupabaseUserActivity } from "./userActivity";
-
-export {
-  loadWorkoutItemsForSession,
-  saveWorkoutItemsForSession,
-} from "./sessionWorkoutPersistence";
-
-export {
-  bookSession,
-  cancelBooking,
-  createSession,
-  getSessionBookingTableName,
-  getSessionHistoryTableName,
-  getSessionTableName,
-  listBookings,
-  listSessions,
-  recordSession,
-  saveTimetableAttendance,
-} from "./dataServices/sessionDataService";

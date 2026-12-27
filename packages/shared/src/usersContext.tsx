@@ -14,7 +14,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { listSupabaseProfiles } from "./gymPilotSupabase";
+import { listSupabaseProfiles } from "./profileDirectory";
 import { logger } from "./logging";
 import { normalizeUserRoles } from "./utils";
 

@@ -11,6 +11,11 @@ export * from "./dataServices/workoutAssignmentDataService";
 export * from "./dataServices/workoutHistoryDataService";
 export * from "./exerciseSchema";
 export {
+  loadSupabaseJsonRecord,
+  removeSupabaseJsonRecord,
+  saveSupabaseJsonRecord,
+} from "./dataServices/jsonRecordDataService";
+export {
   bookSession,
   cancelBooking,
   createSession,
@@ -19,36 +24,10 @@ export {
   getSessionTableName,
   listBookings,
   listSessions,
-  listSupabaseProfiles,
-  loadSupabaseApplicationName,
-  loadSupabaseGymBrand,
-  loadSupabaseGymName,
-  loadSupabaseJsonRecord,
-  loadSupabaseProfileAccessState,
-  loadSupabaseProfileFlag,
-  loadSupabaseProfileLoginHistory,
-  loadSupabaseProfileName,
-  loadSupabaseProfileRoles,
-  loadSupabaseProfileSnapshot,
-  loadSupabaseProfileTermsAcceptance,
-  loadWorkoutItemsForSession,
   recordSession,
-  recordSupabaseUserActivity,
-  removeSupabaseJsonRecord,
-  saveSupabaseApplicationName,
-  saveSupabaseGymBrand,
-  saveSupabaseGymName,
-  saveSupabaseJsonRecord,
-  saveSupabaseProfile,
-  saveSupabaseProfileAccessSettings,
-  saveSupabaseProfileEmail,
-  saveSupabaseProfileFlag,
-  saveSupabaseProfileName,
-  saveSupabaseProfileRoles,
-  saveSupabaseProfileTermsAcceptance,
   saveTimetableAttendance,
-  saveWorkoutItemsForSession,
-} from "./gymPilotSupabase";
+} from "./dataServices/sessionDataService";
+export { listSupabaseProfiles } from "./profileDirectory";
 export * from "./logging";
 export {
   persistAuditLog,

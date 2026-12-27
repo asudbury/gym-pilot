@@ -8,7 +8,7 @@ import {
   loadSupabaseJsonRecord,
   removeSupabaseJsonRecord,
   saveSupabaseJsonRecord,
-} from "./gymPilotSupabase";
+} from "./dataServices/jsonRecordDataService";
 import { createPersistenceRepository } from "./repositories";
 
 /**
