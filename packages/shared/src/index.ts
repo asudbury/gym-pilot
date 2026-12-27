@@ -17,12 +17,7 @@ export {
 } from "./dataServices/jsonRecordDataService";
 export {
   bookSession,
-  cancelBooking,
   createSession,
-  getSessionBookingTableName,
-  getSessionHistoryTableName,
-  getSessionTableName,
-  listBookings,
   listSessions,
   recordSession,
   saveTimetableAttendance,

@@ -96,7 +96,7 @@ Before writing a new query, check [packages/shared/src/dataServices](../packages
 
 | Module | Covers |
 | --- | --- |
-| `sessionDataService.ts` | Timetable sessions, bookings and attendance (`createSession`, `bookSession`, `recordSession`, `cancelBooking`, `listSessions`, `listBookings`, `saveTimetableAttendance`) |
+| `sessionDataService.ts` | Timetable sessions and attendance (`createSession`, `bookSession`, `recordSession`, `listSessions`, `saveTimetableAttendance`); row building in `sessionPayloads.ts` |
 | `userSessionDataService.ts` | A user's recorded workouts (`getUserSessions`, `getUserSession`, `updateUserSession`, `deleteUserSession`) |
 | `userSessionWorkItemDataService.ts` | Exercise rows within a recorded workout |
 | `workoutHistoryDataService.ts` | Paged history reads for progress, personal bests and streaks |
