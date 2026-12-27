@@ -20,6 +20,21 @@ export type ProfileDraft = {
   mustChangePassword: boolean
 }
 
+/** Blank draft used when a profile has not been loaded into the editor yet. */
+export const EMPTY_PROFILE_DRAFT: ProfileDraft = {
+  name: '',
+  applicationName: '',
+  gymBrand: '',
+  gymName: '',
+  gymClubId: undefined,
+  accountTier: 'free',
+  accessEndsAt: '',
+  isFrozen: false,
+  roles: [],
+  trainerId: null,
+  mustChangePassword: false,
+}
+
 export function createInitialProfileDraft(
   profile: AdminProfileRowLike,
 ): ProfileDraft {

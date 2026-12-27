@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { NavLink } from 'react-router-dom'
 import type { NavigationMenuListItem } from '../../utils/navigationUtils'
 import { getToneClass } from '../toneClasses'
@@ -32,6 +32,57 @@ const mobileMenuPanelBaseClassName =
 const mobileMenuPanelGlassClassName = `${mobileMenuPanelBaseClassName} border border-white/70 bg-white/75 shadow-xl backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900`
 const mobileMenuPanelSolidClassName = `${mobileMenuPanelBaseClassName} border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900`
 
+/** A text field of the signed-in user, or '' when it is missing. */
+function readUserText(user: unknown, field: 'name' | 'email'): string {
+  if (!user || typeof user !== 'object' || !(field in user)) {
+    return ''
+  }
+  return String((user as Record<string, string | undefined>)[field])
+}
+
+/**
+ * While the mobile menu is open, closes it on Escape or on a click outside
+ * the menu (other than on the toggle button), returning focus to the toggle.
+ */
+function useMobileMenuDismissal(
+  isOpen: boolean,
+  menuContainerRef: RefObject<HTMLDivElement | null>,
+  closeMenu: (restoreFocus?: boolean) => void,
+) {
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
+    const handleDocumentClick = (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Node)) {
+        return
+      }
+      const isToggleTarget =
+        target instanceof HTMLElement &&
+        target.closest('[data-mobile-menu-toggle]')
+      if (isToggleTarget || menuContainerRef.current?.contains(target)) {
+        return
+      }
+      closeMenu(true)
+    }
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMenu(true)
+      }
+    }
+
+    document.addEventListener('click', handleDocumentClick, true)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('click', handleDocumentClick, true)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [closeMenu, isOpen, menuContainerRef])
+}
+
 export function Header({
   appName,
   desktopMenuItems,
@@ -45,15 +96,8 @@ export function Header({
 }: Readonly<HeaderProps>) {
   const menuContainerRef = useRef<HTMLDivElement | null>(null)
 
-  const headerUser =
-    user && typeof user === 'object' && 'name' in user
-      ? String((user as { name?: string }).name)
-      : ''
-
-  const headerUserEmail =
-    user && typeof user === 'object' && 'email' in user
-      ? String((user as { email?: string }).email)
-      : ''
+  const headerUser = readUserText(user, 'name')
+  const headerUserEmail = readUserText(user, 'email')
 
   const headerUserLabel = headerUser || headerUserEmail || 'Signed in'
   const showRestrictedBadge = Boolean(mustChangePassword)
@@ -82,54 +126,7 @@ export function Header({
 
   const menuLinkClassName = navigationItemBaseClassName
 
-  useEffect(() => {
-    if (!mobileMenuOpen) {
-      return
-    }
-
-    const handleDocumentClick = (event: MouseEvent) => {
-      const target = event.target as Node | null
-
-      if (!target || !(target instanceof Node)) {
-        return
-      }
-
-      const isToggleTarget =
-        target instanceof HTMLElement &&
-        target.closest('[data-mobile-menu-toggle]')
-
-      if (isToggleTarget) {
-        return
-      }
-
-      if (menuContainerRef.current?.contains(target)) {
-        return
-      }
-
-      closeMobileMenu(true)
-    }
-
-    document.addEventListener('click', handleDocumentClick, true)
-
-    return () => {
-      document.removeEventListener('click', handleDocumentClick, true)
-    }
-  }, [closeMobileMenu, mobileMenuOpen, onToggleMobileMenu])
-
-  useEffect(() => {
-    if (!mobileMenuOpen) {
-      return
-    }
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        closeMobileMenu(true)
-      }
-    }
-
-    document.addEventListener('keydown', handleEscape)
-    return () => document.removeEventListener('keydown', handleEscape)
-  }, [closeMobileMenu, mobileMenuOpen])
+  useMobileMenuDismissal(mobileMenuOpen, menuContainerRef, closeMobileMenu)
 
   return (
     <nav className="sticky top-0 z-30 h-16 w-full max-w-full border-b border-slate-200 bg-white text-slate-900 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">

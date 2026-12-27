@@ -25,6 +25,16 @@ import {
 import { PageCardLayout } from '../layouts/PageCardLayout'
 import { PageLayout } from '../layouts/PageLayout'
 
+/** A session's saved exercises, or none when they cannot be loaded. */
+async function loadWorkoutItems(sessionId: string) {
+  try {
+    const { data } = await getUserSessionWorkoutItemsForSession(sessionId)
+    return data ?? []
+  } catch {
+    return []
+  }
+}
+
 export function SessionEditPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -73,21 +83,9 @@ export function SessionEditPage() {
             formatDateTimeLocalInputValueFromValue(nextEntry.start_at),
           )
           setSessionName(nextEntry.class_name ?? '')
-
-          if (nextEntry.session_id) {
-            try {
-              const { data } = await getUserSessionWorkoutItemsForSession(
-                nextEntry.session_id,
-              )
-              if (data && data?.length > 0) {
-                setWorkoutItems(data)
-              } else {
-                setWorkoutItems([])
-              }
-            } catch {
-              setWorkoutItems([])
-            }
-          }
+        }
+        if (nextEntry?.session_id) {
+          setWorkoutItems(await loadWorkoutItems(nextEntry.session_id))
         }
 
         setErrorMessage(null)

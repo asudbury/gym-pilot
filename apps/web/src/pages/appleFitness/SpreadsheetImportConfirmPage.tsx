@@ -20,6 +20,69 @@ import {
   SPREADSHEET_PREVIEW_KEY,
 } from '../../constants/storageKeys'
 
+type ImportPayload = ReturnType<
+  typeof getSelectedSpreadsheetImportPayloads
+>[number]
+
+/** The error's message, or the fallback when it is not an Error. */
+function errorMessageOr(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback
+}
+
+/**
+ * Creates one imported session and records its workout items (or just the
+ * attendance when it has none). Returns the new session id; throws on failure.
+ */
+async function importSpreadsheetSession(
+  payload: ImportPayload,
+  userId: string,
+): Promise<string> {
+  const createResult = await createSession({
+    sessionType: 'solo',
+    startAt: payload.session.start_at,
+    durationMinutes: payload.session.duration_minutes,
+    metadata: payload.session.metadata,
+  })
+
+  if (!createResult.success || !createResult.session?.id) {
+    throw new Error(
+      errorMessageOr(createResult.error, 'Failed to create session'),
+    )
+  }
+
+  const sessionId = createResult.session.id
+  const workoutItems = payload.workout_items.map((item) => ({
+    ...item,
+    session_id: sessionId,
+    user_id: userId,
+  })) as UserSessionWorkoutItem[]
+  const details = {
+    sessionId,
+    userId,
+    role: 'client' as const,
+    notes: payload.session.notes,
+    workoutMetadata: payload.session.metadata,
+  }
+
+  if (workoutItems.length > 0) {
+    const recordResult = await recordSession({ ...details, workoutItems })
+    if (!recordResult.success) {
+      throw new Error(
+        errorMessageOr(recordResult.error, 'Failed to record workout items'),
+      )
+    }
+  } else {
+    const bookingResult = await bookSession(details)
+    if (!bookingResult.success) {
+      throw new Error(
+        errorMessageOr(bookingResult.error, 'Failed to record session'),
+      )
+    }
+  }
+
+  return sessionId
+}
+
 export const SpreadsheetImportConfirmPage: React.FC = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -66,65 +129,9 @@ export const SpreadsheetImportConfirmPage: React.FC = () => {
       const createdIds: string[] = []
       let importedCount = 0
 
+      // Sessions are created one at a time, stopping at the first failure.
       for (const payload of payloads) {
-        const createResult = await createSession({
-          sessionType: 'solo',
-          startAt: payload.session.start_at,
-          durationMinutes: payload.session.duration_minutes,
-          metadata: payload.session.metadata,
-        })
-
-        if (!createResult.success || !createResult.session?.id) {
-          throw new Error(
-            createResult.error instanceof Error
-              ? createResult.error.message
-              : 'Failed to create session',
-          )
-        }
-
-        const workoutItems: UserSessionWorkoutItem[] =
-          payload.workout_items.map((it) => ({
-            ...it,
-            session_id: createResult.session.id,
-            user_id: user.id,
-          })) as UserSessionWorkoutItem[]
-
-        if (workoutItems.length > 0) {
-          const recordResult = await recordSession({
-            sessionId: createResult.session.id,
-            userId: user.id,
-            role: 'client',
-            notes: payload.session.notes,
-            workoutMetadata: payload.session.metadata,
-            workoutItems,
-          })
-
-          if (!recordResult.success) {
-            throw new Error(
-              recordResult.error instanceof Error
-                ? recordResult.error.message
-                : 'Failed to record workout items',
-            )
-          }
-        } else {
-          const bookingResult = await bookSession({
-            sessionId: createResult.session.id,
-            userId: user.id,
-            role: 'client',
-            notes: payload.session.notes,
-            workoutMetadata: payload.session.metadata,
-          })
-
-          if (!bookingResult.success) {
-            throw new Error(
-              bookingResult.error instanceof Error
-                ? bookingResult.error.message
-                : 'Failed to record session',
-            )
-          }
-        }
-
-        createdIds.push(createResult.session.id)
+        createdIds.push(await importSpreadsheetSession(payload, user.id))
         importedCount += 1
       }
 

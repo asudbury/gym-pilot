@@ -21,11 +21,94 @@ import {
 } from '../../features/admin/domain/adminUtils'
 import {
   createInitialProfileDraft,
+  EMPTY_PROFILE_DRAFT,
   mapProfileRow,
   type ProfileDraft,
 } from '../../features/admin/domain/userProfiles'
 import { StoredTimestamp } from '../../components/admin/StoredTimestamp'
 import { UserProfileForm } from './UserProfileForm'
+
+/** Every profile row, with roles and sign-in emails filled in. */
+async function loadAdminProfileRows(): Promise<
+  { rows: AdminProfileRow[] } | { error: string }
+> {
+  const client = getSupabaseClient()
+  if (!client) {
+    return { error: 'Supabase is not configured for this session.' }
+  }
+
+  const { data, error } = await client.from(TableNames.Profile).select('*')
+  if (error) {
+    logger.error('[AdminUserProfiles] Could not load profile rows', error)
+    return { error: error.message }
+  }
+
+  const authUsers = await listSupabaseAuthUsers()
+  const emailLookup = new Map(
+    authUsers.map((user) => [user.id, user.email ?? null]),
+  )
+
+  const rolesLookup = new Map<string, UserRole[]>()
+  for (const row of data ?? []) {
+    // eslint-disable-next-line no-await-in-loop
+    rolesLookup.set(row.user_id, await loadSupabaseProfileRoles(row.user_id))
+  }
+
+  return {
+    rows: (data ?? []).map((row) =>
+      mapProfileRow(
+        { ...row, roles: rolesLookup.get(row.user_id) ?? [] },
+        emailLookup,
+      ),
+    ),
+  }
+}
+
+/** Saves a profile's roles. Returns an error message, or null on success. */
+async function saveProfileRoles(
+  profileId: string,
+  roles: UserRole[],
+): Promise<string | null> {
+  // Roles reference the auth user, so saving them without one would fail.
+  if (!(await getSupabaseAuthUserById(profileId))) {
+    return `Cannot save roles: no auth user with id ${profileId} exists. Create the auth user first via the Admin Create User page.`
+  }
+
+  try {
+    await saveSupabaseProfileRoles(roles, profileId)
+    return null
+  } catch (err) {
+    logger.error('[AdminUserProfiles] Could not save profile roles', err)
+    return 'Could not save roles: database constraint error.'
+  }
+}
+
+/** The profile columns to save from an edited draft. */
+function buildProfilePayload(draft: ProfileDraft, trimmedName: string) {
+  const gymClubId = String(draft.gymClubId ?? '')
+  return {
+    friendly_name: trimmedName,
+    application_name: draft.applicationName.trim() || null,
+    gym_brand: draft.gymClubId ? 'Virgin' : draft.gymBrand.trim() || null,
+    gym_club_id: /^\d+$/.test(gymClubId) ? Number(gymClubId) : null,
+    account_tier: draft.accountTier || 'free',
+    access_ends_at: draft.accessEndsAt
+      ? new Date(draft.accessEndsAt).toISOString()
+      : null,
+    is_frozen: draft.isFrozen,
+    trainer_id: draft.trainerId ?? null,
+    must_change_password: draft.mustChangePassword,
+  }
+}
+
+/** Builds the app's login URL with the email pre-filled. */
+function buildInviteUrl(email: string): string {
+  const basePath =
+    import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL
+  const inviteUrl = new URL(`${globalThis.location.origin}${basePath}`)
+  inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
+  return inviteUrl.toString()
+}
 
 export function AdminUserProfilesPage() {
   const navigate = useNavigate()
@@ -47,43 +130,14 @@ export function AdminUserProfilesPage() {
     setStatusMessage('')
     setStatusType('info')
 
-    const client = getSupabaseClient()
-
-    if (!client) {
-      setStatusMessage('Supabase is not configured for this session.')
+    const result = await loadAdminProfileRows()
+    if ('error' in result) {
+      setStatusMessage(result.error)
       setStatusType('error')
       return
     }
 
-    const { data, error } = await client.from(TableNames.Profile).select('*')
-
-    if (error) {
-      logger.error('[AdminUserProfiles] Could not load profile rows', error)
-      setStatusMessage(error.message)
-      setStatusType('error')
-      return
-    }
-
-    const authUsers = await listSupabaseAuthUsers()
-    const emailLookup = new Map(
-      authUsers.map((user) => [user.id, user.email ?? null]),
-    )
-
-    const userIds = (data ?? []).map((row) => row.user_id)
-    const rolesLookup = new Map<string, UserRole[]>()
-    for (const userId of userIds) {
-      // eslint-disable-next-line no-await-in-loop
-      const roles = await loadSupabaseProfileRoles(userId)
-      rolesLookup.set(userId, roles)
-    }
-
-    const nextRows = (data ?? []).map((row) =>
-      mapProfileRow(
-        { ...row, roles: rolesLookup.get(row.user_id) ?? [] },
-        emailLookup,
-      ),
-    )
-
+    const nextRows = result.rows
     setProfileRows(nextRows)
     setDrafts((current) => {
       const nextDrafts: Record<string, ProfileDraft> = { ...current }
@@ -113,20 +167,40 @@ export function AdminUserProfilesPage() {
     setDrafts((current) => ({
       ...current,
       [profileId]: {
-        name: current[profileId]?.name ?? '',
-        applicationName: current[profileId]?.applicationName ?? '',
-        gymBrand: current[profileId]?.gymBrand ?? '',
-        gymName: current[profileId]?.gymName ?? '',
-        gymClubId: current[profileId]?.gymClubId ?? undefined,
-        accountTier: current[profileId]?.accountTier ?? 'free',
-        accessEndsAt: current[profileId]?.accessEndsAt ?? '',
-        isFrozen: current[profileId]?.isFrozen ?? false,
-        roles: current[profileId]?.roles ?? [],
-        trainerId: current[profileId]?.trainerId ?? null,
-        mustChangePassword: current[profileId]?.mustChangePassword ?? false,
+        ...(current[profileId] ?? EMPTY_PROFILE_DRAFT),
         ...patch,
       },
     }))
+  }
+
+  const showError = (message: string) => {
+    setStatusMessage(message)
+    setStatusType('error')
+  }
+
+  /** Copies a login link with the user's email filled in. */
+  const handleCopyInviteLink = async (profile: AdminProfileRow) => {
+    const email = profile.email?.trim()
+    if (!email) {
+      showError(
+        'This user does not have an email address to generate an invite link for.',
+      )
+      return
+    }
+
+    try {
+      await navigator.clipboard.writeText(buildInviteUrl(email))
+      setCopiedUserId(profile.id)
+      globalThis.setTimeout(
+        () =>
+          setCopiedUserId((current) =>
+            current === profile.id ? null : current,
+          ),
+        1500,
+      )
+    } catch {
+      showError('Could not copy the invite link. Please try again.')
+    }
   }
 
   const handleSaveProfile = async (profile: AdminProfileRow) => {
@@ -147,46 +221,18 @@ export function AdminUserProfilesPage() {
     try {
       setSavingProfileId(profile.id)
 
-      const profilePayload = {
-        friendly_name: trimmedName,
-        application_name: draft.applicationName.trim() || null,
-        gym_brand: draft.gymClubId ? 'Virgin' : draft.gymBrand.trim() || null,
-        gym_club_id:
-          draft.gymClubId && /^\d+$/.test(String(draft.gymClubId))
-            ? Number(draft.gymClubId)
-            : null,
-        account_tier: draft.accountTier || 'free',
-        access_ends_at: draft.accessEndsAt
-          ? new Date(draft.accessEndsAt).toISOString()
-          : null,
-        is_frozen: draft.isFrozen,
-        trainer_id: draft.trainerId ?? null,
-        must_change_password: draft.mustChangePassword,
-      }
+      await saveSupabaseProfile(
+        buildProfilePayload(draft, trimmedName),
+        profile.id,
+      )
 
-      await saveSupabaseProfile(profilePayload, profile.id)
-
-      const authUser = await getSupabaseAuthUserById(profile.id)
-      const authUserExists = Boolean(authUser)
-
-      if (!authUserExists) {
-        // Avoid attempting the insert which would violate FK constraints.
-        setStatusMessage(
-          `Cannot save roles: no auth user with id ${profile.id} exists. Create the auth user first via the Admin Create User page.`,
-        )
+      const rolesError = await saveProfileRoles(profile.id, draft.roles)
+      if (rolesError) {
+        setStatusMessage(rolesError)
         setStatusType('error')
-        setSavingProfileId(null)
         return
       }
 
-      try {
-        await saveSupabaseProfileRoles(draft.roles, profile.id)
-      } catch (err) {
-        logger.error('[AdminUserProfiles] Could not save profile roles', err)
-        setStatusMessage('Could not save roles: database constraint error.')
-        setStatusType('error')
-        setSavingProfileId(null)
-      }
       await refreshProfiles()
       setStatusMessage(`Profile updated for ${trimmedName}.`)
       setStatusType('success')
@@ -206,6 +252,11 @@ export function AdminUserProfilesPage() {
   const selectedTitle = selectedProfile
     ? `User profile: ${selectedProfile.name}`
     : 'User profile'
+  const isSavingSelected = savingProfileId === selectedProfile?.id
+  const inviteButtonLabel =
+    copiedUserId === selectedProfile?.id
+      ? 'Invite link copied'
+      : 'Copy invite link'
 
   return (
     <AdminSectionShell
@@ -312,49 +363,11 @@ export function AdminUserProfilesPage() {
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <Button
                           tone="chip"
-                          onClick={async () => {
-                            const email = selectedProfile.email?.trim()
-                            if (!email) {
-                              setStatusMessage(
-                                'This user does not have an email address to generate an invite link for.',
-                              )
-                              setStatusType('error')
-                              return
-                            }
-
-                            try {
-                              const basePath =
-                                import.meta.env.BASE_URL === '/'
-                                  ? ''
-                                  : import.meta.env.BASE_URL
-                              const inviteUrl = new URL(
-                                `${globalThis.location.origin}${basePath}#${encodeURIComponent('/login')}`,
-                              )
-                              inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
-                              await navigator.clipboard.writeText(
-                                inviteUrl.toString(),
-                              )
-                              setCopiedUserId(selectedProfile.id)
-                              globalThis.setTimeout(
-                                () =>
-                                  setCopiedUserId((current) =>
-                                    current === selectedProfile.id
-                                      ? null
-                                      : current,
-                                  ),
-                                1500,
-                              )
-                            } catch {
-                              setStatusMessage(
-                                'Could not copy the invite link. Please try again.',
-                              )
-                              setStatusType('error')
-                            }
-                          }}
+                          onClick={() =>
+                            void handleCopyInviteLink(selectedProfile)
+                          }
                         >
-                          {copiedUserId === selectedProfile.id
-                            ? 'Invite link copied'
-                            : 'Copy invite link'}
+                          {inviteButtonLabel}
                         </Button>
 
                         <Button
@@ -378,11 +391,9 @@ export function AdminUserProfilesPage() {
                             void handleSaveProfile(selectedProfile)
                           }
                           className="px-4 py-2"
-                          disabled={savingProfileId === selectedProfile.id}
+                          disabled={isSavingSelected}
                         >
-                          {savingProfileId === selectedProfile.id
-                            ? 'Saving…'
-                            : 'Save profile'}
+                          {isSavingSelected ? 'Saving…' : 'Save profile'}
                         </Button>
                         {statusMessage ? (
                           <StatusMessageNotification

@@ -12,8 +12,64 @@ import {
   saveSupabaseProfileFlag,
 } from '@gym-pilot/shared'
 import { recordWelcomeJourneyActivity } from '../features/auth/domain/welcomeJourneyLogging'
+import { validateNewPassword } from '../features/auth/domain/newPasswordValidation'
 import { handlePostSignInLogic } from '../features/auth/domain/postSignInLogic'
 import { StatusMessageNotification } from '../components/ui/StatusMessageNotification'
+
+type SupabaseClientInstance = NonNullable<ReturnType<typeof getSupabaseClient>>
+type ResetSource = 'reset_link' | 'signed_in_flow'
+
+/**
+ * Signs in with the tokens from a reset link, or checks there is a session
+ * when the user is already signed in. Returns the error, or null.
+ */
+async function restoreResetSession(
+  client: SupabaseClientInstance,
+  tokens: { accessToken: string; refreshToken: string } | null,
+): Promise<unknown> {
+  if (tokens) {
+    const { error } = await client.auth.setSession({
+      access_token: tokens.accessToken,
+      refresh_token: tokens.refreshToken,
+    })
+    return error
+  }
+
+  const {
+    data: { session },
+    error,
+  } = await client.auth.getSession()
+  return session ? error : new Error('No active session found.')
+}
+
+async function recordPasswordResetSuccess(
+  user: { id: string; email?: string | null },
+  source: ResetSource,
+) {
+  const email = user.email ?? null
+  await recordWelcomeJourneyActivity(
+    'welcome_journey_password_reset',
+    { step: 'reset_password', outcome: 'succeeded', source },
+    user.id,
+    email,
+  )
+  await recordSupabaseUserActivity('password_set', { source }, user.id, email)
+}
+
+/** Clears must_change_password, giving up after two seconds. */
+async function clearMustChangePasswordFlag() {
+  try {
+    await Promise.race([
+      saveSupabaseProfileFlag('must_change_password', false),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ])
+  } catch (err) {
+    logger.warn(
+      '[ResetPassword] Could not persist must_change_password flag',
+      err,
+    )
+  }
+}
 
 export function ResetPasswordPage() {
   const navigate = useNavigate()
@@ -46,41 +102,75 @@ export function ResetPasswordPage() {
     return state?.from?.pathname || '/'
   }, [location.state])
 
+  const finishPasswordReset = async (
+    client: SupabaseClientInstance,
+    source: ResetSource,
+  ) => {
+    try {
+      const { data: authUserData } = await client.auth.getUser()
+      const user = authUserData.user
+
+      if (!user) {
+        setStatusMessageText('Password updated successfully.')
+        setStatusTone('default')
+        void navigate(from, { replace: true })
+        return
+      }
+
+      await recordPasswordResetSuccess(user, source)
+      // Clear the flag before the post-sign-in checks, or they send the
+      // user straight back to this page.
+      await clearMustChangePasswordFlag()
+
+      await handlePostSignInLogic({
+        user,
+        email: user.email ?? '',
+        from,
+        navigate,
+        setAuthMessage: setStatusMessageText,
+        setAuthMessageTone: setStatusTone,
+      })
+    } catch (error) {
+      logger.warn(
+        '[ResetPassword] Error during post-password-update logic',
+        error,
+      )
+      setStatusMessageText(
+        'Password updated successfully, but there was an issue with post-login checks. Please refresh or try again.',
+      )
+      setStatusTone('error')
+      void navigate(from, { replace: true })
+    }
+  }
+
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setIsSubmitting(true)
     setStatusMessageText('')
     setStatusTone('default')
 
-    if (password.length < 8) {
-      setStatusMessageText('Password must be at least 8 characters long.')
+    const source: ResetSource = hasResetTokens ? 'reset_link' : 'signed_in_flow'
+    const fail = (message: string, clearPassword: boolean) => {
+      setStatusMessageText(message)
       setStatusTone('error')
       setIsSubmitting(false)
-      setPassword('')
+      if (clearPassword) {
+        setPassword('')
+      }
       setConfirmPassword('')
-      return
     }
 
-    // Ensure password meets rules before submitting
-    if (!Object.values(passwordRules).every(Boolean)) {
-      setStatusMessageText('Your password does not meet the required criteria.')
-      setStatusTone('error')
-      setIsSubmitting(false)
-      setConfirmPassword('')
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setStatusMessageText('The passwords do not match.')
-      setStatusTone('error')
-      setIsSubmitting(false)
-      setPassword('')
-      setConfirmPassword('')
+    const problem = validateNewPassword(
+      password,
+      confirmPassword,
+      passwordRules,
+    )
+    if (problem) {
+      fail(problem.message, problem.clearPassword)
       return
     }
 
     const client = getSupabaseClient()
-
     if (!client) {
       setStatusMessageText('Supabase is not available right now.')
       setStatusTone('error')
@@ -88,27 +178,10 @@ export function ResetPasswordPage() {
       return
     }
 
-    let sessionError = null
-
-    if (hasResetTokens) {
-      const sessionResponse = await client.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken,
-      })
-
-      sessionError = sessionResponse.error
-    } else {
-      const {
-        data: { session },
-        error,
-      } = await client.auth.getSession()
-      sessionError = error
-
-      if (!session) {
-        sessionError = new Error('No active session found.')
-      }
-    }
-
+    const sessionError = await restoreResetSession(
+      client,
+      hasResetTokens ? { accessToken, refreshToken } : null,
+    )
     if (sessionError) {
       logger.error(
         '[ResetPassword] Could not restore Supabase session',
@@ -116,116 +189,35 @@ export function ResetPasswordPage() {
       )
       void recordWelcomeJourneyActivity(
         'welcome_journey_error',
-        {
-          step: 'reset_password',
-          outcome: 'session_restore_failed',
-          source: hasResetTokens ? 'reset_link' : 'signed_in_flow',
-        },
+        { step: 'reset_password', outcome: 'session_restore_failed', source },
         null,
         null,
       )
-      setStatusMessageText(
+      fail(
         'The password reset link could not be used. Please request a new one or sign in again.',
+        true,
       )
-      setStatusTone('error')
-      setIsSubmitting(false)
-      setPassword('')
-      setConfirmPassword('')
       return
     }
 
     const { error: updateError } = await client.auth.updateUser({ password })
-
     setIsSubmitting(false)
 
     if (updateError) {
       logger.error('[ResetPassword] Password update failed', updateError)
-
       void recordWelcomeJourneyActivity(
         'welcome_journey_password_reset',
-        {
-          step: 'reset_password',
-          outcome: 'failed',
-          source: hasResetTokens ? 'reset_link' : 'signed_in_flow',
-        },
+        { step: 'reset_password', outcome: 'failed', source },
         null,
       )
-      // StatusMessage component will now handle parsing the error object
       setStatusMessageText(updateError.message)
       setStatusTone('error')
       setPassword('')
       setConfirmPassword('')
       return
     }
-    try {
-      const { data: authUserData } = await client.auth.getUser()
-      const user = authUserData.user // Type inferred from client.auth.getUser()
-      const currentUserId = user?.id ?? null // Access properties directly
-      const currentUserEmail = user?.email ?? null // Access properties directly
 
-      if (user) {
-        if (currentUserId) {
-          await recordWelcomeJourneyActivity(
-            'welcome_journey_password_reset',
-            {
-              step: 'reset_password',
-              outcome: 'succeeded',
-              source: hasResetTokens ? 'reset_link' : 'signed_in_flow',
-            },
-            currentUserId,
-            currentUserEmail,
-          )
-
-          await recordSupabaseUserActivity(
-            'password_set',
-            { source: hasResetTokens ? 'reset_link' : 'signed_in_flow' },
-            currentUserId,
-            currentUserEmail,
-          )
-        }
-
-        // Persist the must_change_password flag to false
-        // This should happen *before* calling handlePostSignInLogic
-        // so that handlePostSignInLogic doesn't redirect to reset-password again.
-        try {
-          await Promise.race([
-            saveSupabaseProfileFlag('must_change_password', false),
-            new Promise((res) => setTimeout(res, 2000)),
-          ])
-        } catch (err) {
-          logger.warn(
-            '[ResetPassword] Could not persist must_change_password flag',
-            err,
-          )
-        }
-
-        // Now call the common post-sign-in logic
-        await handlePostSignInLogic({
-          user: user,
-          email: currentUserEmail || '',
-          from,
-          navigate,
-          setAuthMessage: setStatusMessageText,
-          setAuthMessageTone: setStatusTone,
-        })
-      } else {
-        // If user data is not available, just navigate to 'from'
-        setStatusMessageText('Password updated successfully.')
-        setStatusTone('default')
-        void navigate(from, { replace: true })
-      }
-    } catch (error) {
-      logger.warn(
-        '[ResetPassword] Error during post-password-update logic',
-        error,
-      )
-      // Fallback navigation if post-sign-in logic fails
-      setStatusMessageText(
-        'Password updated successfully, but there was an issue with post-login checks. Please refresh or try again.',
-      )
-      setStatusTone('error')
-      void navigate(from, { replace: true })
-    }
+    await finishPasswordReset(client, source)
   }
 
   return (

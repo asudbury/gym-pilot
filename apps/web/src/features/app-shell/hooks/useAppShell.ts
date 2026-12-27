@@ -30,48 +30,35 @@ import { useBroadcastMessage } from './useBroadcastMessage'
 import { useInstallHint } from './useInstallHint'
 import { useMustChangePassword } from './useMustChangePassword'
 
-export function useAppShell() {
-  const { pathname, search } = useLocation()
-  const navigate = useNavigate()
-  const { user, logout } = useAuth()
-  const { users } = useUsers()
-  const deviceType = useDeviceType()
-  const currentTier = user?.accountTier ?? 'free'
-  const { favorites, folders, setFavorites, setFolders } =
-    useFavouritesFeature()
-  const { broadcastMessage } = useBroadcastMessage()
-  const { showInstallHint, setShowInstallHint } = useInstallHint()
-  const { mustChangePassword } = useMustChangePassword()
+const DEFAULT_HOME_FILTERS: HomeFilters = {
+  searchTerm: '',
+  selectedCategory: null,
+  showImages: true,
+}
 
-  const [homeFilters, setHomeFilters] = useState<HomeFilters>(() => {
-    if (typeof window === 'undefined') {
-      return { searchTerm: '', selectedCategory: null, showImages: true }
-    }
+/** The home page filters saved for this tab, or the defaults. */
+function readStoredHomeFilters(): HomeFilters {
+  if (typeof window === 'undefined') {
+    return DEFAULT_HOME_FILTERS
+  }
 
-    const savedFilters = globalThis.sessionStorage.getItem(HOME_FILTER_KEY)
+  const savedFilters = globalThis.sessionStorage.getItem(HOME_FILTER_KEY)
+  if (!savedFilters) {
+    return DEFAULT_HOME_FILTERS
+  }
 
-    if (!savedFilters) {
-      return { searchTerm: '', selectedCategory: null, showImages: true }
-    }
-
-    try {
-      const parsed = JSON.parse(savedFilters) as Partial<HomeFilters>
-      return normalizeHomeFilters(parsed)
-    } catch {
-      globalThis.sessionStorage.removeItem(HOME_FILTER_KEY)
-      return { searchTerm: '', selectedCategory: null, showImages: true }
-    }
-  })
-
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  useEffect(() => {
-    globalThis.sessionStorage.setItem(
-      HOME_FILTER_KEY,
-      JSON.stringify(normalizeHomeFilters(homeFilters)),
+  try {
+    return normalizeHomeFilters(
+      JSON.parse(savedFilters) as Partial<HomeFilters>,
     )
-  }, [homeFilters])
+  } catch {
+    globalThis.sessionStorage.removeItem(HOME_FILTER_KEY)
+    return DEFAULT_HOME_FILTERS
+  }
+}
 
+/** On the Supabase sign-in callback route, swaps the code for a session and goes home. */
+function useSupabaseAuthCallback(pathname: string, search: string) {
   useEffect(() => {
     const client = getSupabaseClient()
 
@@ -92,6 +79,72 @@ export function useAppShell() {
         globalThis.location.assign(getHashHomeUrl())
       })
   }, [pathname, search])
+}
+
+/**
+ * The mobile bottom bar: Home, then Exercises and Timetable when the tier
+ * allows them on mobile, then Profile when signed in or Login when not.
+ */
+function buildBottomNavigationItems(
+  tier: string,
+  isSignedIn: boolean,
+): NavigationMenuListItem[] {
+  const items: NavigationMenuListItem[] = [
+    { to: '/', label: 'Home', icon: 'home' },
+  ]
+  const visibleOnMobile = (key: string) => {
+    const meta = navigationMeta.find((item) => item.key === key)
+    return meta && isVisibleForTierAndDevice(tier, 'mobile', meta.visibility)
+      ? meta
+      : undefined
+  }
+
+  for (const key of ['exercises', 'timetable']) {
+    const meta = visibleOnMobile(key)
+    if (meta) {
+      items.push({ to: meta.to, label: meta.label, icon: meta.icon })
+    }
+  }
+
+  if (!isSignedIn) {
+    items.push({ to: '/login', label: 'Login', icon: 'lock' })
+    return items
+  }
+
+  const preferencesMeta = visibleOnMobile('preferences')
+  if (preferencesMeta) {
+    items.push({ to: preferencesMeta.to, label: 'Profile', icon: 'user' })
+  }
+  return items
+}
+
+export function useAppShell() {
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const { users } = useUsers()
+  const deviceType = useDeviceType()
+  const currentTier = user?.accountTier ?? 'free'
+  const { favorites, folders, setFavorites, setFolders } =
+    useFavouritesFeature()
+  const { broadcastMessage } = useBroadcastMessage()
+  const { showInstallHint, setShowInstallHint } = useInstallHint()
+  const { mustChangePassword } = useMustChangePassword()
+
+  const [homeFilters, setHomeFilters] = useState<HomeFilters>(
+    readStoredHomeFilters,
+  )
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    globalThis.sessionStorage.setItem(
+      HOME_FILTER_KEY,
+      JSON.stringify(normalizeHomeFilters(homeFilters)),
+    )
+  }, [homeFilters])
+
+  useSupabaseAuthCallback(pathname, search)
 
   useEffect(() => {
     setMobileMenuOpen(false)
@@ -177,63 +230,10 @@ export function useAppShell() {
     deviceType: 'tablet',
   })
 
-  const bottomNavigationItems: NavigationMenuListItem[] = [
-    {
-      to: '/',
-      label: 'Home',
-      icon: 'home',
-    },
-  ]
-
-  const exercisesMeta = navigationMeta.find((item) => item.key === 'exercises')
-  if (
-    exercisesMeta &&
-    isVisibleForTierAndDevice(currentTier, 'mobile', exercisesMeta.visibility)
-  ) {
-    bottomNavigationItems.push({
-      to: exercisesMeta.to,
-      label: exercisesMeta.label,
-      icon: exercisesMeta.icon,
-    })
-  }
-
-  const timetableMeta = navigationMeta.find((item) => item.key === 'timetable')
-  if (
-    timetableMeta &&
-    isVisibleForTierAndDevice(currentTier, 'mobile', timetableMeta.visibility)
-  ) {
-    bottomNavigationItems.push({
-      to: timetableMeta.to,
-      label: timetableMeta.label,
-      icon: timetableMeta.icon,
-    })
-  }
-
-  if (user) {
-    const preferencesMeta = navigationMeta.find(
-      (item) => item.key === 'preferences',
-    )
-    if (
-      preferencesMeta &&
-      isVisibleForTierAndDevice(
-        currentTier,
-        'mobile',
-        preferencesMeta.visibility,
-      )
-    ) {
-      bottomNavigationItems.push({
-        to: preferencesMeta.to,
-        label: 'Profile',
-        icon: 'user',
-      })
-    }
-  } else {
-    bottomNavigationItems.push({
-      to: '/login',
-      label: 'Login',
-      icon: 'lock',
-    })
-  }
+  const bottomNavigationItems = buildBottomNavigationItems(
+    currentTier,
+    Boolean(user),
+  )
 
   const currentRouteVisibility = routeVisibilityRules[pathname]
   const isCurrentRouteVisible = isVisibleForTierAndDevice(

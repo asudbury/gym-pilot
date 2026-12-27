@@ -22,6 +22,81 @@ type ImportWorkoutsResponse = {
   error?: string
 }
 
+const IMPORT_BATCH_SIZE = 100
+
+type SupabaseClientInstance = NonNullable<ReturnType<typeof getSupabaseClient>>
+
+/** Sends one batch to the import function. */
+async function importWorkoutBatch(
+  client: SupabaseClientInstance,
+  accessToken: string,
+  batch: Workout[],
+): Promise<
+  { importedCount: number; changedWorkouts: Workout[] } | { error: string }
+> {
+  try {
+    const { data, error } =
+      await client.functions.invoke<ImportWorkoutsResponse>('import-workouts', {
+        body: { workouts: batch },
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+
+    if (error) {
+      const details =
+        typeof error.message === 'string' && error.message.trim()
+          ? error.message
+          : 'Unknown error'
+      return { error: `Import failed: ${details}` }
+    }
+
+    const payload = data ?? {}
+    if (payload.error) {
+      return { error: `Import failed: ${payload.error}` }
+    }
+
+    return {
+      importedCount: payload.importedCount ?? 0,
+      changedWorkouts: payload.changedWorkouts ?? [],
+    }
+  } catch (error) {
+    return {
+      error:
+        error instanceof Error
+          ? `An error occurred during import: ${error.message}`
+          : 'An error occurred during import.',
+    }
+  }
+}
+
+/** Imports the workouts in batches, stopping at the first failed batch. */
+async function importWorkoutsInBatches(
+  client: SupabaseClientInstance,
+  accessToken: string,
+  workouts: Workout[],
+): Promise<
+  | { totalImportedCount: number; allChangedWorkouts: Workout[] }
+  | { error: string }
+> {
+  let totalImportedCount = 0
+  const allChangedWorkouts: Workout[] = []
+
+  // Batches run one after another so a failure stops the rest.
+  for (let i = 0; i < workouts.length; i += IMPORT_BATCH_SIZE) {
+    const result = await importWorkoutBatch(
+      client,
+      accessToken,
+      workouts.slice(i, i + IMPORT_BATCH_SIZE),
+    )
+    if ('error' in result) {
+      return result
+    }
+    totalImportedCount += result.importedCount
+    allChangedWorkouts.push(...result.changedWorkouts)
+  }
+
+  return { totalImportedCount, allChangedWorkouts }
+}
+
 export const AppleFitnessPage: React.FC = () => {
   const { user } = useAuth()
   const [workouts, setWorkouts] = useState<Workout[]>([])
@@ -128,62 +203,16 @@ export const AppleFitnessPage: React.FC = () => {
         return
       }
 
-      const BATCH_SIZE = 100
-      let totalImportedCount = 0
-      const allChangedWorkouts: Workout[] = []
-      let hasError = false
-
-      for (let i = 0; i < workoutsToImport.length; i += BATCH_SIZE) {
-        const batch = workoutsToImport.slice(i, i + BATCH_SIZE)
-
-        try {
-          const { data: importResult, error: importError } =
-            await client.functions.invoke<ImportWorkoutsResponse>(
-              'import-workouts',
-              {
-                body: { workouts: batch },
-                headers: {
-                  Authorization: `Bearer ${session.access_token}`,
-                },
-              },
-            )
-
-          if (importError) {
-            const details =
-              typeof importError.message === 'string' &&
-              importError.message.trim()
-                ? importError.message
-                : 'Unknown error'
-
-            setError(`Import failed: ${details}`)
-            hasError = true
-            break
-          }
-
-          const payload = importResult ?? {}
-
-          if (payload.error) {
-            setError(`Import failed: ${payload.error}`)
-            hasError = true
-            break
-          }
-
-          totalImportedCount += payload.importedCount ?? 0
-          allChangedWorkouts.push(...(payload.changedWorkouts ?? []))
-        } catch (error) {
-          setError(
-            error instanceof Error
-              ? `An error occurred during import: ${error.message}`
-              : 'An error occurred during import.',
-          )
-          hasError = true
-          break
-        }
-      }
-
-      if (hasError) {
+      const result = await importWorkoutsInBatches(
+        client,
+        session.access_token,
+        workoutsToImport,
+      )
+      if ('error' in result) {
+        setError(result.error)
         return
       }
+      const { totalImportedCount, allChangedWorkouts } = result
 
       const workoutWord = totalImportedCount === 1 ? 'workout' : 'workouts'
       const importedMessage =

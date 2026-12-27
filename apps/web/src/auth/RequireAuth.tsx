@@ -19,11 +19,7 @@ export function RequireAuth({
   const { termsAccepted, mustChangePassword, isChecking } =
     useRequireAuthGuards()
 
-  if (!AUTH_PROTECTION_ENABLED) {
-    return <Outlet />
-  }
-
-  if (isPublicRoute(location.pathname)) {
+  if (!AUTH_PROTECTION_ENABLED || isPublicRoute(location.pathname)) {
     return <Outlet />
   }
 
@@ -36,16 +32,19 @@ export function RequireAuth({
     return <Navigate to="/login" replace state={{ from: location }} />
   }
 
-  if (user?.id && location.pathname !== '/welcome' && !isChecking) {
-    if (termsAccepted === false) {
-      const returnTo = `${location.pathname}${location.search}`
-      return (
-        <Navigate
-          to={`/welcome?returnTo=${encodeURIComponent(returnTo)}`}
-          replace
-        />
-      )
-    }
+  const mustAcceptTerms =
+    user?.id &&
+    location.pathname !== '/welcome' &&
+    !isChecking &&
+    termsAccepted === false
+  if (mustAcceptTerms) {
+    const returnTo = `${location.pathname}${location.search}`
+    return (
+      <Navigate
+        to={`/welcome?returnTo=${encodeURIComponent(returnTo)}`}
+        replace
+      />
+    )
   }
 
   // If the profile requires a password change, force the reset page.
@@ -61,16 +60,10 @@ export function RequireAuth({
     return null
   }
 
-  if (requiredRole && !hasAccess(requiredRole)) {
+  const lacksRole = requiredRole && !hasAccess(requiredRole)
+  const lacksClubId = requireClubId && !user?.gymName?.trim()
+  if (lacksRole || lacksClubId) {
     return <Navigate to="/" replace />
-  }
-
-  if (requireClubId) {
-    const hasStoredClubId = Boolean(user?.gymName?.trim())
-
-    if (!hasStoredClubId) {
-      return <Navigate to="/" replace />
-    }
   }
 
   return <Outlet />
