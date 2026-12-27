@@ -37,8 +37,9 @@ export {
 } from "./logging";
 export * from "./pendingSessions";
 export * from "./usersContext";
+export { invalidateSupabaseProfileCache } from "./profileCache";
 export * from "./profilePersistence";
-export type { SupabaseProfileUpdatePayload } from "./profilePersistence";
+export type * from "./profileTypes";
 export * from "./repositories";
 export * from "./schemaDocs";
 export * from "./sessionWorkout";

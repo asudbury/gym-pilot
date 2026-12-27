@@ -104,7 +104,7 @@ Before writing a new query, check [packages/shared/src/dataServices](../packages
 | `importedWorkoutsDataService.ts` | Apple Fitness and spreadsheet imports |
 | `auditLogDataService.ts`, `errorLogDataService.ts`, `userActivityDataService.ts` | Log tables |
 
-Profile reads and writes live in `profilePersistence.ts`, and the full profile list in `profileDirectory.ts`, both one level up from `dataServices`. Add new helpers to a focused module like these and export them from `packages/shared/src/index.ts`.
+Profiles live one level up from `dataServices`: reads and writes for one user in `profilePersistence.ts`, the full list in `profileDirectory.ts`, the shared types in `profileTypes.ts`, row mapping in `profileNormalization.ts`, and the snapshot cache (memory and IndexedDB, cleared on every write and sign-in) in `profileCache.ts`. Add new helpers to a focused module like these and export them from `packages/shared/src/index.ts`.
 
 ## Offline session recording
 
