@@ -9,7 +9,7 @@
  * assignments, favourites) are defined in packages/shared/src/storageKeys.ts.
  */
 
-export { FAVORITES_KEY, PLANS_KEY } from '@gym-pilot/shared'
+export { FAVORITES_KEY } from '@gym-pilot/shared'
 
 export const HOME_FILTER_KEY = 'gym-pilot.home-filters'
 export const TIMETABLE_ATTENDANCE_KEY = 'gym-pilot.timetable-attendance'

@@ -1,7 +1,12 @@
+/**
+ * React context for workout plans, their assignments to users, and the user
+ * list. `PlanProvider` loads everything on mount, saves plans and assignments
+ * whenever they change, and exposes both the full lists and the "visible"
+ * lists filtered for the signed-in viewer (see `plans/planVisibility.ts`).
+ */
 import type {
   Assignment,
   Plan,
-  PlanItem,
   PlanSession,
   User,
   UserRole,
@@ -14,10 +19,27 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ASSIGNMENTS_KEY, PLANS_KEY } from "./storageKeys";
 import { listSupabaseProfiles } from "./gymPilotSupabase";
 import { logger } from "./logging";
-import { DexiePersistence, listJsonRecords } from "./storage";
+import {
+  buildUserSlug,
+  createAssignmentCopy,
+  hasAnyPlanItems,
+  normalizePlanSessions,
+} from "./plans/planNormalization";
+import {
+  loadStoredAssignments,
+  loadStoredPlans,
+  resolveCurrentViewer,
+  saveAssignments,
+  savePlans,
+} from "./plans/planStorage";
+import {
+  filterAssignmentsForViewer,
+  filterPlansForViewer,
+  filterUsersForViewer,
+  type PlanViewer,
+} from "./plans/planVisibility";
 import { createUUID, normalizeUserRoles } from "./utils";
 
 type PlanContextValue = {
@@ -32,25 +54,30 @@ type PlanContextValue = {
     personInput: string | string[] | undefined,
     planSessions?: PlanSession[],
   ) => void;
+  /** `assignedUserIds` is ignored: use `assignUsersToPlan` for that. */
   updatePlan: (
     planId: string,
     planName: string,
     planSessions?: PlanSession[],
     assignedUserIds?: string[],
   ) => void;
+  /** Makes `assignedUserIds` the full set of users assigned to the plan. */
   assignUsersToPlan: (planId: string, assignedUserIds: string[]) => void;
   updateAssignment: (
     assignmentId: string,
     planName: string,
     planSessions?: PlanSession[],
   ) => void;
+  /** Records a completed-exercise value on every assignment of the plan. */
   updatePlanExercise: (
     planId: string,
     exerciseId: string,
     value: string,
   ) => void;
+  /** Deletes the plan and all of its assignments. */
   deletePlan: (planId: string) => void;
   deleteAssignment: (assignmentId: string) => void;
+  /** Adds a local user, or returns the existing one with the same name. */
   createUser: (
     name: string,
     roles?: UserRole | UserRole[],
@@ -58,448 +85,49 @@ type PlanContextValue = {
   ) => User | undefined;
 };
 
-type PlanProviderProps = {
-  children: ReactNode;
-  storageKey?: string;
-};
-
 const PlanContext = createContext<PlanContextValue | undefined>(undefined);
-const persistence = new DexiePersistence();
-const CURRENT_USER_ID_STORAGE_KEY = "gym-pilot-current-user-id";
 
-function normalizePlan(plan: Plan): Plan {
-  const fallbackName = plan.planName || "Untitled plan";
-  const normalizedSessions =
-    Array.isArray(plan.planSessions) && plan.planSessions.length > 0
-      ? plan.planSessions.map((session) => ({
-          ...session,
-          id: session.id || createUUID(),
-          title: session.title?.trim() || "Day 1",
-          planItems: Array.isArray(session.planItems)
-            ? session.planItems.map((item) => normalizePlanItem(item))
-            : [],
-        }))
-      : [{ id: createUUID(), title: "Day 1", planItems: [] }];
+/** Fired by the web app whenever the signed-in user changes. */
+const AUTH_UPDATED_EVENT = "gym-pilot-auth-updated";
 
-  return {
-    ...plan,
-    planName: fallbackName,
-    planSessions: normalizedSessions,
-  };
-}
-
-function normalizeAssignment(assignment: Assignment): Assignment {
-  const normalizedSessions =
-    Array.isArray(assignment.planSessions) && assignment.planSessions.length > 0
-      ? assignment.planSessions.map((session) => ({
-          ...session,
-          id: session.id || createUUID(),
-          title: session.title?.trim() || "Day 1",
-          planItems: Array.isArray(session.planItems)
-            ? session.planItems.map((item) => normalizePlanItem(item))
-            : [],
-        }))
-      : [];
-
-  return {
-    ...assignment,
-    planName: assignment.planName || "Untitled plan",
-    planSessions: normalizedSessions,
-    completedExercises: assignment.completedExercises ?? {},
-  };
-}
-
-function getCurrentUserIdFromSessionStorage(): string | undefined {
-  if (typeof window === "undefined") {
-    return undefined;
-  }
-
-  const currentUserId = window.sessionStorage
-    .getItem(CURRENT_USER_ID_STORAGE_KEY)
-    ?.trim();
-
-  return currentUserId ? currentUserId : undefined;
-}
-
-async function resolveCurrentUserContext(): Promise<{
-  id?: string;
-  role?: UserRole;
-  roles?: UserRole[];
-}> {
-  const sessionUserId = getCurrentUserIdFromSessionStorage();
-
-  const storedSession = await persistence.load<Partial<{
-    id?: string;
-    role?: UserRole;
-    roles?: UserRole[];
-  }> | null>("gym-pilot-auth-session", null);
-  const resolvedUserId = sessionUserId?.trim() || storedSession?.id?.trim();
-
-  if (!resolvedUserId) {
-    return {};
-  }
-
-  const storedRoles = Array.isArray(storedSession?.roles)
-    ? normalizeUserRoles(storedSession.roles)
-    : [];
-  const fallbackRole =
-    storedSession?.role && normalizeUserRoles([storedSession.role])[0]
-      ? storedSession.role
-      : resolvedUserId === "mvp-bypass"
-        ? "admin"
-        : undefined;
-  const resolvedRoles =
-    storedRoles.length > 0 ? storedRoles : fallbackRole ? [fallbackRole] : [];
-  const primaryRole = resolvedRoles[0];
-
-  return {
-    id: resolvedUserId,
-    role: primaryRole,
-    roles: resolvedRoles,
-  };
-}
-
-function getScopedStorageKey(storageKey: string, ownerUserId?: string) {
-  const effectiveUserId = ownerUserId?.trim();
-
-  return effectiveUserId
-    ? `${storageKey}:${effectiveUserId}`
-    : `${storageKey}:anonymous`;
-}
-
-async function getStoredPlans(storageKey: string): Promise<Plan[]> {
-  const matchingKeys = new Set<string>([storageKey]);
-  const storedRecords = await listJsonRecords();
-
-  storedRecords.forEach((record: { key: string; value: unknown }) => {
-    if (
-      typeof record.key === "string" &&
-      (record.key === storageKey || record.key.startsWith(`${storageKey}:`))
-    ) {
-      matchingKeys.add(record.key);
-    }
-  });
-
-  const PlanCollections = await Promise.all(
-    [...matchingKeys].map((key) => persistence.load<Plan[]>(key, [])),
-  );
-  const storedPlans = PlanCollections.flatMap((collection) =>
-    Array.isArray(collection) ? collection : [],
-  );
-
-  if (!Array.isArray(storedPlans)) {
-    return [];
-  }
-
-  const normalizedPlans = storedPlans.map((plan) => normalizePlan(plan));
-  const uniquePlans = new Map<string, Plan>();
-
-  normalizedPlans.forEach((plan) => {
-    if (!uniquePlans.has(plan.id)) {
-      uniquePlans.set(plan.id, plan);
-    }
-  });
-
-  return Array.from(uniquePlans.values());
-}
-
-async function getStoredAssignments(): Promise<Assignment[]> {
-  const stored = await persistence.load<Assignment[]>(ASSIGNMENTS_KEY, []);
-
-  if (!Array.isArray(stored)) {
-    return [];
-  }
-
-  return stored.map((assignment) => normalizeAssignment(assignment));
-}
-
-function buildUserSlug(name: string) {
-  return (
-    name
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "") || "user"
-  );
-}
-
-function userHasRole(
-  user: Partial<User> | undefined,
-  requiredRole: UserRole,
-): boolean {
-  return normalizeUserRoles(user?.roles, user?.role).includes(requiredRole);
-}
-
-function resolveEffectiveUserRole(
-  currentUserRole?: UserRole,
-  currentUserRoles?: UserRole[],
-): UserRole | undefined {
-  if (currentUserRoles?.includes("admin")) {
-    return "admin";
-  }
-
-  if (currentUserRoles?.includes("trainer")) {
-    return "trainer";
-  }
-
-  if (currentUserRoles?.includes("client")) {
-    return "client";
-  }
-
-  if (currentUserRoles?.includes("guest")) {
-    return "guest";
-  }
-
-  return currentUserRole;
-}
-
-function filterUsersForViewer(
-  users: User[],
-  currentUserId?: string,
-  currentUserRole?: UserRole,
-  currentUserRoles?: UserRole[],
-): User[] {
-  const viewerId = currentUserId?.trim();
-  const effectiveRole = resolveEffectiveUserRole(
-    currentUserRole,
-    currentUserRoles,
-  );
-
-  if (!effectiveRole || effectiveRole === "guest") {
-    return users;
-  }
-
-  if (effectiveRole === "admin") {
-    return users;
-  }
-
-  if (effectiveRole === "trainer") {
-    const assignedClientIds = new Set(
-      users
-        .filter(
-          (user) => userHasRole(user, "client") && user.trainerId === viewerId,
-        )
-        .map((user) => user.id),
-    );
-
-    return users.filter(
-      (user) => user.id === viewerId || assignedClientIds.has(user.id),
-    );
-  }
-
-  if (viewerId) {
-    return users.filter((user) => user.id === viewerId);
-  }
-
-  return [];
-}
-
-function filterPlansForViewer(
-  plans: Plan[],
-  users: User[],
-  currentUserId?: string,
-  currentUserRole?: UserRole,
-  currentUserRoles?: UserRole[],
-): Plan[] {
-  const viewerId = currentUserId?.trim();
-  const effectiveRole = resolveEffectiveUserRole(
-    currentUserRole,
-    currentUserRoles,
-  );
-
-  if (!effectiveRole || effectiveRole === "guest") {
-    return plans;
-  }
-
-  if (effectiveRole === "admin") {
-    return plans;
-  }
-
-  const visibleUserIds = new Set(
-    users.filter((user) => userHasRole(user, "client")).map((user) => user.id),
-  );
-  const assignedClientIds = new Set(
-    users
-      .filter(
-        (user) => userHasRole(user, "client") && user.trainerId === viewerId,
-      )
-      .map((user) => user.id),
-  );
-
-  if (effectiveRole === "trainer") {
-    return plans.filter((plan) => {
-      const creatorId = plan.createdByUserId?.trim();
-
-      if (!creatorId) {
-        return true;
-      }
-
-      return (
-        creatorId === viewerId ||
-        assignedClientIds.has(creatorId) ||
-        visibleUserIds.has(creatorId)
-      );
-    });
-  }
-
-  return plans.filter((plan) => {
-    const creatorId = plan.createdByUserId?.trim();
-
-    return !creatorId || creatorId === viewerId;
-  });
-}
-
-function filterAssignmentsForViewer(
-  assignments: Assignment[],
-  users: User[],
-  currentUserId?: string,
-  currentUserRole?: UserRole,
-  currentUserRoles?: UserRole[],
-): Assignment[] {
-  const viewerId = currentUserId?.trim();
-  const effectiveRole = resolveEffectiveUserRole(
-    currentUserRole,
-    currentUserRoles,
-  );
-
-  if (!effectiveRole || effectiveRole === "guest") {
-    return assignments;
-  }
-
-  if (effectiveRole === "admin") {
-    return assignments;
-  }
-
-  const visibleUserIds = new Set(
-    users.filter((user) => userHasRole(user, "client")).map((user) => user.id),
-  );
-  const assignedClientIds = new Set(
-    users
-      .filter(
-        (user) => userHasRole(user, "client") && user.trainerId === viewerId,
-      )
-      .map((user) => user.id),
-  );
-
-  if (effectiveRole === "trainer") {
-    return assignments.filter((assignment) => {
-      const assignedUserId = assignment.assignedUserId?.trim();
-
-      return Boolean(
-        assignedUserId &&
-        (assignedUserId === viewerId ||
-          assignedClientIds.has(assignedUserId) ||
-          visibleUserIds.has(assignedUserId)),
-      );
-    });
-  }
-
-  return assignments.filter(
-    (assignment) => assignment.assignedUserId?.trim() === viewerId,
-  );
-}
-
-function normalizePlanItem(item: Partial<PlanItem> = {}): PlanItem {
-  return {
-    id: item.id || createUUID(),
-    exercise_id: item.exercise_id || item.id || "",
-    exercise_name: item.exercise_name || item.id || "Untitled exercise",
-    reps: item.reps ?? "",
-    workingSets: item.workingSets ?? "",
-    notes: item.notes ?? "",
-    weight: item.weight ?? "",
-    goal: item.goal ?? "",
-  };
-}
-
-function createAssignmentCopy(
-  basePlan: Plan,
-  user: User,
-  allocatorUserId?: string,
-): Assignment {
-  return {
-    id: createUUID(),
-    assignmentName: basePlan.planName + " - " + user.name,
-    planId: basePlan.id,
-    planName: basePlan.planName,
-    planSessions: (basePlan.planSessions ?? []).map((session) => ({
-      ...session,
-      id: session.id || createUUID(),
-      title: session.title?.trim() || "Day 1",
-      planItems: (session.planItems ?? []).map((item) =>
-        normalizePlanItem(item),
-      ),
-    })),
-    assignedUserId: user.id,
-    allocatedByUserId: allocatorUserId?.trim() || undefined,
-    assignedUserName: user.name,
-    completedExercises: {},
-  };
-}
-
-export function PlanProvider({
-  children,
-  storageKey = PLANS_KEY,
-}: PlanProviderProps) {
+export function PlanProvider({ children }: { children: ReactNode }) {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [plansHydrated, setPlansHydrated] = useState(false);
   const [assignmentsHydrated, setAssignmentsHydrated] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<string | undefined>(
-    undefined,
-  );
-  const [currentUserRole, setCurrentUserRole] = useState<UserRole | undefined>(
-    undefined,
-  );
-  const [currentUserRoles, setCurrentUserRoles] = useState<UserRole[]>([]);
+  const [viewer, setViewer] = useState<PlanViewer>({});
 
   useEffect(() => {
     let isActive = true;
 
-    const syncCurrentUserContext = async () => {
-      const resolvedUserContext = await resolveCurrentUserContext();
+    const syncViewer = async () => {
+      const resolvedViewer = await resolveCurrentViewer();
 
       if (isActive) {
-        setCurrentUserId(resolvedUserContext.id);
-        setCurrentUserRole(resolvedUserContext.role);
-        setCurrentUserRoles(resolvedUserContext.roles ?? []);
+        setViewer(resolvedViewer);
       }
     };
 
-    void syncCurrentUserContext();
-
-    const handleAuthUpdate = () => {
-      void syncCurrentUserContext();
-    };
-
-    window.addEventListener("gym-pilot-auth-updated", handleAuthUpdate);
+    void syncViewer();
+    window.addEventListener(AUTH_UPDATED_EVENT, syncViewer);
 
     return () => {
       isActive = false;
-      window.removeEventListener("gym-pilot-auth-updated", handleAuthUpdate);
+      window.removeEventListener(AUTH_UPDATED_EVENT, syncViewer);
     };
   }, []);
 
   useEffect(() => {
     let isActive = true;
 
-    void getStoredPlans(storageKey).then((storedPlans) => {
+    void loadStoredPlans().then((storedPlans) => {
       if (isActive) {
         setPlans(storedPlans);
         setPlansHydrated(true);
       }
     });
-
-    return () => {
-      isActive = false;
-    };
-  }, [storageKey]);
-
-  useEffect(() => {
-    let isActive = true;
-
-    void getStoredAssignments().then((storedAssignments) => {
+    void loadStoredAssignments().then((storedAssignments) => {
       if (isActive) {
         setAssignments(storedAssignments);
         setAssignmentsHydrated(true);
@@ -514,134 +142,100 @@ export function PlanProvider({
   useEffect(() => {
     let isActive = true;
 
-    const loadUsersFromSupabase = async () => {
-      const profiles = await listSupabaseProfiles();
-
+    void listSupabaseProfiles().then((profiles) => {
       if (!isActive) {
         return;
       }
 
-      const resolvedUsers = profiles.map((profile) => {
-        const roles = normalizeUserRoles(profile.roles);
+      setUsers(
+        profiles.map((profile) => {
+          const roles = normalizeUserRoles(profile.roles);
+          const name = profile.friendly_name?.trim() || profile.user_id;
 
-        return {
-          id: profile.user_id,
-          name: profile.friendly_name?.trim() || profile.user_id,
-          slug: buildUserSlug(profile.friendly_name?.trim() || profile.user_id),
-          role: (roles[0] ?? "client") as UserRole,
-          roles,
-          trainerId: profile.trainer_id ?? null,
-          applicationName: profile.application_name?.trim() || null,
-          gymBrand: profile.gym_brand?.trim() || null,
-          gymName: null,
-        };
-      });
-
-      setUsers(resolvedUsers);
-    };
-
-    void loadUsersFromSupabase();
+          return {
+            id: profile.user_id,
+            name,
+            slug: buildUserSlug(name),
+            role: roles[0] ?? "client",
+            roles,
+            trainerId: profile.trainer_id ?? null,
+            applicationName: profile.application_name?.trim() || null,
+            gymBrand: profile.gym_brand?.trim() || null,
+            gymName: null,
+          };
+        }),
+      );
+    });
 
     return () => {
       isActive = false;
     };
-  }, [currentUserId, currentUserRole]);
+  }, [viewer.id, viewer.role]);
+
+  // Save only after the first load, so the empty initial state never
+  // overwrites what is stored.
+  useEffect(() => {
+    if (plansHydrated) {
+      logger.info("[PlanContext] Saving plans", { count: plans.length });
+      void savePlans(plans);
+    }
+  }, [plans, plansHydrated]);
 
   useEffect(() => {
-    if (!plansHydrated) {
-      return;
+    if (assignmentsHydrated) {
+      logger.info("[PlanContext] Saving assignments", {
+        count: assignments.length,
+      });
+      void saveAssignments(assignments);
     }
-
-    const scopedStorageKey = getScopedStorageKey(storageKey, currentUserId);
-    logger.info("[PlanContext] Saving plans", {
-      scopedStorageKey,
-      count: plans.length,
-    });
-
-    void persistence.save(PLANS_KEY, plans);
-  }, [plans, plansHydrated, storageKey, currentUserId]);
-
-  useEffect(() => {
-    if (!assignmentsHydrated) {
-      return;
-    }
-
-    logger.info("[PlanContext] Saving assignments", {
-      count: assignments.length,
-    });
-    void persistence.save(ASSIGNMENTS_KEY, assignments);
   }, [assignments, assignmentsHydrated]);
+
+  const addPlan = (planName: string, planSessions?: PlanSession[]) => {
+    const sessions = normalizePlanSessions(planSessions);
+
+    if (!hasAnyPlanItems(sessions)) {
+      return;
+    }
+
+    setPlans((current) => [
+      ...current,
+      {
+        id: createUUID(),
+        planName,
+        planSessions: sessions,
+        createdByUserId: viewer.id,
+      },
+    ]);
+  };
 
   const createPlan = (planName: string, planSessions?: PlanSession[]) => {
     const trimmedName = planName.trim();
 
-    if (!trimmedName) {
-      return;
+    if (trimmedName) {
+      addPlan(trimmedName, planSessions);
     }
-
-    const normalizedSessions = (planSessions ?? []).map((session, index) => ({
-      ...session,
-      id: session.id || createUUID(),
-      title: session.title?.trim() || `Day ${index + 1}`,
-      planItems: (session.planItems ?? []).map((item) =>
-        normalizePlanItem(item),
-      ),
-    }));
-
-    if (!normalizedSessions.some((session) => session.planItems.length > 0)) {
-      return;
-    }
-
-    const newPlan: Plan = {
-      id: createUUID(),
-      planName: trimmedName,
-      planSessions: normalizedSessions,
-      createdByUserId: currentUserId,
-    };
-
-    setPlans((current) => [...current, newPlan]);
   };
 
   const createPlanForPeople = (
     personInput: string | string[] | undefined,
     planSessions?: PlanSession[],
   ) => {
-    const assignedPeople = (
+    const people = (
       Array.isArray(personInput) ? personInput : [personInput ?? ""]
     )
       .map((value) => value.trim())
       .filter(Boolean);
 
-    const normalizedSessions = (planSessions ?? []).map((session, index) => ({
-      ...session,
-      id: session.id || createUUID(),
-      title: session.title?.trim() || `Day ${index + 1}`,
-      planItems: (session.planItems ?? []).map((item) =>
-        normalizePlanItem(item),
-      ),
-    }));
-
-    if (!normalizedSessions.some((session) => session.planItems.length > 0)) {
-      return;
-    }
-
-    const fallbackName =
-      assignedPeople.length > 0 ? assignedPeople.join(", ") : "Untitled plan";
-    const newPlanItem: Plan = {
-      id: createUUID(),
-      planName: fallbackName,
-      planSessions: normalizedSessions,
-      createdByUserId: currentUserId,
-    };
-
-    setPlans((current) => [...current, newPlanItem]);
+    addPlan(
+      people.length > 0 ? people.join(", ") : "Untitled plan",
+      planSessions,
+    );
   };
 
   const updatePlan = (
     planId: string,
     planName: string,
     planSessions?: PlanSession[],
-    assignedUserIds?: string[],
   ) => {
     const trimmedName = planName.trim();
 
@@ -649,81 +243,55 @@ export function PlanProvider({
       return;
     }
 
-    void assignedUserIds;
-
     setPlans((current) =>
-      current.map((plan) => {
-        if (plan.id !== planId) {
-          return plan;
-        }
-
-        const normalizedSessions = (
-          planSessions ??
-          plan.planSessions ??
-          []
-        ).map((session, index) => ({
-          ...session,
-          id: session.id || createUUID(),
-          title: session.title?.trim() || `Day ${index + 1}`,
-          planItems: (session.planItems ?? []).map((item) =>
-            normalizePlanItem(item),
-          ),
-        }));
-
-        return {
-          ...plan,
-          planName: trimmedName,
-          planSessions: normalizedSessions,
-        };
-      }),
+      current.map((plan) =>
+        plan.id === planId
+          ? {
+              ...plan,
+              planName: trimmedName,
+              planSessions: normalizePlanSessions(
+                planSessions ?? plan.planSessions,
+              ),
+            }
+          : plan,
+      ),
     );
   };
 
   const assignUsersToPlan = (planId: string, assignedUserIds: string[]) => {
-    const resolvedAssignedUserIds = (assignedUserIds ?? []).filter(
-      (value): value is string =>
-        typeof value === "string" && value.trim() !== "",
-    );
+    const basePlan = plans.find((plan) => plan.id === planId);
 
-    void resolvedAssignedUserIds;
+    if (!basePlan) {
+      return;
+    }
+
+    const wantedIds = new Set(
+      (assignedUserIds ?? []).filter(
+        (value) => typeof value === "string" && value.trim() !== "",
+      ),
+    );
+    const assignedUsers = users.filter((user) => wantedIds.has(user.id));
 
     setAssignments((current) => {
-      const basePlan = plans.find((plan) => plan.id === planId);
-
-      if (!basePlan) {
-        return current;
-      }
-
-      const existingAssignments = current.filter(
-        (assignment) => assignment.planId === planId,
-      );
-      const nextAssignments: Assignment[] = [];
-      const assignedUsers = users.filter((user) =>
-        resolvedAssignedUserIds.includes(user.id),
-      );
-
-      assignedUsers.forEach((user) => {
-        const existingAssignment = existingAssignments.find(
-          (assignment) => assignment.assignedUserId === user.id,
+      const nextForPlan = assignedUsers.map((user) => {
+        const existing = current.find(
+          (assignment) =>
+            assignment.planId === planId &&
+            assignment.assignedUserId === user.id,
         );
 
-        if (existingAssignment) {
-          nextAssignments.push({
-            ...existingAssignment,
-            assignedUserName: user.name,
-            completedExercises: existingAssignment.completedExercises ?? {},
-          });
-          return;
-        }
-
-        nextAssignments.push(
-          createAssignmentCopy(basePlan, user, currentUserId),
-        );
+        return existing
+          ? {
+              ...existing,
+              assignedUserName: user.name,
+              completedExercises: existing.completedExercises ?? {},
+            }
+          : createAssignmentCopy(basePlan, user, viewer.id);
       });
 
       return [
         ...current.filter((assignment) => assignment.planId !== planId),
-        ...nextAssignments,
+        ...nextForPlan,
       ];
     });
   };
@@ -734,37 +302,23 @@ export function PlanProvider({
     planSessions?: PlanSession[],
   ) => {
     const trimmedName = planName.trim();
+    const sessions = normalizePlanSessions(planSessions);
 
-    if (!trimmedName) {
-      return;
-    }
-
-    const normalizedSessions = (planSessions ?? []).map((session, index) => ({
-      ...session,
-      id: session.id || createUUID(),
-      title: session.title?.trim() || `Day ${index + 1}`,
-      planItems: (session.planItems ?? []).map((item) =>
-        normalizePlanItem(item),
-      ),
-    }));
-
-    if (!normalizedSessions.some((session) => session.planItems.length > 0)) {
+    if (!trimmedName || !hasAnyPlanItems(sessions)) {
       return;
     }
 
     setAssignments((current) =>
-      current.map((assignment) => {
-        if (assignment.id !== assignmentId) {
-          return assignment;
-        }
-
-        return {
-          ...assignment,
-          assignmentName: assignment.assignmentName || trimmedName,
-          planName: trimmedName,
-          planSessions: normalizedSessions,
-        };
-      }),
+      current.map((assignment) =>
+        assignment.id === assignmentId
+          ? {
+              ...assignment,
+              assignmentName: assignment.assignmentName || trimmedName,
+              planName: trimmedName,
+              planSessions: sessions,
+            }
+          : assignment,
+      ),
     );
   };
 
@@ -774,19 +328,17 @@ export function PlanProvider({
     value: string,
   ) => {
     setAssignments((current) =>
-      current.map((assignment) => {
-        if (assignment.planId !== planId) {
-          return assignment;
-        }
-
-        return {
-          ...assignment,
-          completedExercises: {
-            ...(assignment.completedExercises ?? {}),
-            [exerciseId]: value,
-          },
-        };
-      }),
+      current.map((assignment) =>
+        assignment.planId === planId
+          ? {
+              ...assignment,
+              completedExercises: {
+                ...(assignment.completedExercises ?? {}),
+                [exerciseId]: value,
+              },
+            }
+          : assignment,
+      ),
     );
   };
 
@@ -822,19 +374,16 @@ export function PlanProvider({
       return duplicate;
     }
 
-    const resolvedRoles: UserRole[] = normalizeUserRoles(
+    const resolvedRoles = normalizeUserRoles(
       Array.isArray(roles) ? roles : [roles],
     );
-    const primaryRole: UserRole = resolvedRoles[0] ?? "client";
-    const isClientUser = resolvedRoles.includes("client");
-
     const nextUser: User = {
       id: createUUID(),
       name: trimmedName,
       slug: buildUserSlug(trimmedName),
-      role: primaryRole,
+      role: resolvedRoles[0] ?? "client",
       roles: resolvedRoles,
-      trainerId: isClientUser ? (trainerId ?? null) : null,
+      trainerId: resolvedRoles.includes("client") ? (trainerId ?? null) : null,
       applicationName: null,
       gymBrand: null,
       gymName: null,
@@ -845,38 +394,20 @@ export function PlanProvider({
   };
 
   const visiblePlans = useMemo(
-    () =>
-      filterPlansForViewer(
-        plans,
-        users,
-        currentUserId,
-        currentUserRole,
-        currentUserRoles,
-      ),
-    [plans, users, currentUserId, currentUserRole, currentUserRoles],
+    () => filterPlansForViewer(plans, users, viewer),
+    [plans, users, viewer],
   );
   const visibleAssignments = useMemo(
-    () =>
-      filterAssignmentsForViewer(
-        assignments,
-        users,
-        currentUserId,
-        currentUserRole,
-        currentUserRoles,
-      ),
-    [assignments, users, currentUserId, currentUserRole, currentUserRoles],
+    () => filterAssignmentsForViewer(assignments, users, viewer),
+    [assignments, users, viewer],
   );
   const visibleUsers = useMemo(
-    () =>
-      filterUsersForViewer(
-        users,
-        currentUserId,
-        currentUserRole,
-        currentUserRoles,
-      ),
-    [users, currentUserId, currentUserRole, currentUserRoles],
+    () => filterUsersForViewer(users, viewer),
+    [users, viewer],
   );
 
+  // The actions read `plans`, `users` and `viewer`, so the value must change
+  // whenever they do.
   const value = useMemo<PlanContextValue>(
     () => ({
       plans,
@@ -895,7 +426,15 @@ export function PlanProvider({
       deleteAssignment,
       createUser,
     }),
-    [plans, assignments, users],
+    [
+      plans,
+      assignments,
+      users,
+      viewer,
+      visiblePlans,
+      visibleAssignments,
+      visibleUsers,
+    ],
   );
 
   return <PlanContext.Provider value={value}>{children}</PlanContext.Provider>;

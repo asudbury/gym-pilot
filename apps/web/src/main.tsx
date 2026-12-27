@@ -4,7 +4,6 @@ import { HashRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { PlanProvider } from '@gym-pilot/shared'
-import { PLANS_KEY } from './constants/storageKeys'
 import { GoogleAnalytics } from './components/GoogleAnalytics.tsx'
 import { AuthProvider } from './auth/AuthContext.tsx'
 import { getSupabaseClient, logger } from '@gym-pilot/shared'
@@ -31,7 +30,7 @@ createRoot(document.getElementById('root')!).render(
     <HashRouter>
       <ErrorBoundary>
         <GoogleAnalytics />
-        <PlanProvider storageKey={PLANS_KEY}>
+        <PlanProvider>
           <AuthProvider>
             <App />
           </AuthProvider>

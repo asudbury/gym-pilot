@@ -8,6 +8,7 @@ For table definitions, see [data-schema.md](data-schema.md).
 
 | You want to… | Use | Defined in |
 | --- | --- | --- |
+| Read or change plans, assignments and users in a component (already filtered for the signed-in user as `visiblePlans` etc.) | `usePlan()` inside `PlanProvider` | `packages/shared/src/planContext.tsx`; helpers in `packages/shared/src/plans/` |
 | Save or load app state that should work offline and sync (plans, assignments, favourites) | `loadJsonRecord` / `saveJsonRecord` | `packages/shared/src/storage.ts` |
 | Query or write a specific Supabase table | `getSupabaseClient().from(TableNames.X)` | `packages/shared/src/supabase.ts`, `dataServices/tableNames.ts` |
 | Read or write the user's profile or roles | `loadSupabaseProfileSnapshot`, `saveSupabaseProfile…` | `packages/shared/src/profilePersistence.ts` (re-exported by `gymPilotSupabase.ts`) |
