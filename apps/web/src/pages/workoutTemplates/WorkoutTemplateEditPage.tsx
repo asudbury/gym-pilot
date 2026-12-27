@@ -156,9 +156,8 @@ export default function WorkoutTemplateEditPage() {
           <BackLink />
         </div>
 
-        {loading ? (
-          <p className="mt-4">Loading…</p>
-        ) : template ? (
+        {loading && <p className="mt-4">Loading…</p>}
+        {!loading && template ? (
           <div className="mt-6">
             <label
               htmlFor="template-name"
@@ -293,10 +292,8 @@ export default function WorkoutTemplateEditPage() {
               </div>
             </div>
           </div>
-        ) : (
-          <p className="mt-4">Template not found.</p>
-        )}
-        {null}
+        ) : null}
+        {!loading && !template && <p className="mt-4">Template not found.</p>}
       </PageCard>
     </PageLayout>
   )

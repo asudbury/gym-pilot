@@ -54,6 +54,13 @@ function useClearAfterDelay(
  * Creates a plan (`/workout-plans/create`) or edits one
  * (`/workout-plans/:id/edit`). All changes stay local until Save.
  */
+function getSaveButtonLabel(isSaving: boolean, isEditMode: boolean): string {
+  if (isSaving) {
+    return 'Saving...'
+  }
+  return isEditMode ? 'Save Changes' : 'Create Plan'
+}
+
 export default function WorkoutPlanEditPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
@@ -319,30 +326,25 @@ export default function WorkoutPlanEditPage() {
               onClick={handleSavePlan}
               disabled={isSaving || isLoadingPlan}
             >
-              {isSaving
-                ? 'Saving...'
-                : isEditMode
-                  ? 'Save Changes'
-                  : 'Create Plan'}
+              {getSaveButtonLabel(isSaving, isEditMode)}
             </Button>
             <Button tone="default" onClick={() => navigate('/workout-plans')}>
               Cancel
             </Button>
-            {isEditMode ? (
-              pendingDelete ? (
-                <>
-                  <Button tone="chip" onClick={() => setPendingDelete(false)}>
-                    Cancel
-                  </Button>
-                  <Button tone="chip-destructive" onClick={handleDelete}>
-                    Confirm delete
-                  </Button>
-                </>
-              ) : (
-                <Button tone="chip-rose" onClick={() => setPendingDelete(true)}>
-                  Delete
+            {isEditMode && pendingDelete ? (
+              <>
+                <Button tone="chip" onClick={() => setPendingDelete(false)}>
+                  Cancel
                 </Button>
-              )
+                <Button tone="chip-destructive" onClick={handleDelete}>
+                  Confirm delete
+                </Button>
+              </>
+            ) : null}
+            {isEditMode && !pendingDelete ? (
+              <Button tone="chip-rose" onClick={() => setPendingDelete(true)}>
+                Delete
+              </Button>
             ) : null}
             <div className="ml-auto">
               {isEditMode ? (

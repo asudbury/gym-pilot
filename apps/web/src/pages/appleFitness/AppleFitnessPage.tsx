@@ -185,9 +185,10 @@ export const AppleFitnessPage: React.FC = () => {
         return
       }
 
+      const workoutWord = totalImportedCount === 1 ? 'workout' : 'workouts'
       const importedMessage =
         totalImportedCount > 0
-          ? `Imported ${totalImportedCount} new or changed workout${totalImportedCount === 1 ? '' : 's'}.`
+          ? `Imported ${totalImportedCount} new or changed ${workoutWord}.`
           : 'No new or changed workouts to import.'
 
       setWorkouts(allChangedWorkouts)

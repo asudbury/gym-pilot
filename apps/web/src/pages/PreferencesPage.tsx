@@ -9,6 +9,12 @@ import { getDisplayRoles } from '../features/admin/domain/adminUtils'
 import { PageCardLayout } from '../layouts/PageCardLayout'
 import { PageLayout } from '../layouts/PageLayout'
 
+const STATUS_TEXT_CLASS_NAMES = {
+  error: 'text-rose-600',
+  success: 'text-emerald-600',
+  info: 'text-slate-600 dark:text-slate-100',
+} as const
+
 export function PreferencesPage() {
   const {
     user,
@@ -192,7 +198,7 @@ export function PreferencesPage() {
 
         {statusMessage ? (
           <div
-            className={`mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm transition-colors dark:border-slate-700 dark:bg-slate-950 ${statusType === 'error' ? 'text-rose-600' : statusType === 'success' ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-100'}`}
+            className={`mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm transition-colors dark:border-slate-700 dark:bg-slate-950 ${STATUS_TEXT_CLASS_NAMES[statusType]}`}
           >
             {statusMessage}
           </div>

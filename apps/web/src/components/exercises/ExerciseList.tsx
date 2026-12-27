@@ -71,6 +71,10 @@ export function ExerciseList({
   )
   const visibleRows = exerciseRows.slice(startRow, endRow)
 
+  const columnsClassName = isLargeScreen
+    ? 'xl:grid-cols-3 lg:grid-cols-3 md:grid-cols-2'
+    : 'grid-cols-1'
+
   return (
     <div className="overflow-hidden rounded-2xl">
       <style>
@@ -101,11 +105,7 @@ export function ExerciseList({
             {visibleRows.map((row, rowIndex) => (
               <div
                 key={`exercise-row-${startRow + rowIndex}`}
-                className={
-                  showExerciseImages
-                    ? `grid items-start gap-3 md:gap-4 ${isLargeScreen ? 'xl:grid-cols-3 lg:grid-cols-3 md:grid-cols-2' : 'grid-cols-1'}`
-                    : `grid items-start gap-1 md:gap-1.5 ${isLargeScreen ? 'xl:grid-cols-3 lg:grid-cols-3 md:grid-cols-2' : 'grid-cols-1'}`
-                }
+                className={`grid items-start ${showExerciseImages ? 'gap-3 md:gap-4' : 'gap-1 md:gap-1.5'} ${columnsClassName}`}
               >
                 {row.map(({ exercise, position }) => (
                   <ExerciseListItem

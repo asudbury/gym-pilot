@@ -142,6 +142,8 @@ export function SessionWorkoutEditor({
       {items.map((item, index) => {
         const itemId = item.id ?? null
         const isExpanded = itemId !== null && expandedItemId === itemId
+        const isEditingExercises =
+          itemId !== null && showEditExercisePicker === itemId
 
         return (
           <div
@@ -199,9 +201,7 @@ export function SessionWorkoutEditor({
                 <div className="flex flex-col gap-2 md:flex-row">
                   {item.category === 'exercise' ? (
                     <ExerciseMultiPicker
-                      isOpen={
-                        itemId !== null && showEditExercisePicker === itemId
-                      }
+                      isOpen={isEditingExercises}
                       onSelectExercises={(exercises) => {
                         const newItems = exercises.map((exercise) => ({
                           category: 'exercise' as const,

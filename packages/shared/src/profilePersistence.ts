@@ -132,7 +132,8 @@ export async function loadSupabaseProfileAccessState(userId?: string): Promise<{
   const isExpired = Boolean(
     accessEndsAt && new Date(accessEndsAt).getTime() < Date.now(),
   );
-  const blockReason = isFrozen ? "frozen" : isExpired ? "expired" : null;
+  const expiredReason = isExpired ? "expired" : null;
+  const blockReason = isFrozen ? "frozen" : expiredReason;
 
   return {
     accountTier,
@@ -325,9 +326,13 @@ export async function saveSupabaseProfileRoles(
   }
 
   const { client, userId: targetUserId } = target;
-  const nextRoles = normalizeUserRoles(
-    Array.isArray(roles) ? roles : roles ? [roles] : [],
-  );
+  let roleList: string[] = [];
+  if (Array.isArray(roles)) {
+    roleList = roles;
+  } else if (roles) {
+    roleList = [roles];
+  }
+  const nextRoles = normalizeUserRoles(roleList);
 
   if (sameRoles(await loadSupabaseProfileRoles(targetUserId), nextRoles)) {
     return;

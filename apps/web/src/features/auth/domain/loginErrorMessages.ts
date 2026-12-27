@@ -15,12 +15,12 @@ function getErrorText(input: unknown): string {
   }
 
   if (input && typeof input === 'object') {
-    const candidate =
-      'message' in input && typeof input.message === 'string'
-        ? input.message
-        : 'error' in input && input.error && typeof input.error === 'string'
-          ? input.error
-          : ''
+    let candidate = ''
+    if ('message' in input && typeof input.message === 'string') {
+      candidate = input.message
+    } else if ('error' in input && typeof input.error === 'string') {
+      candidate = input.error
+    }
 
     if (candidate.trim()) {
       return candidate

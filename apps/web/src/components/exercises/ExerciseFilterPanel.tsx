@@ -64,11 +64,7 @@ export function ExerciseFilterPanel({
             value={selectedCategory ?? ''}
             onChange={(event) =>
               onCategoryChange(
-                event.target.value === ''
-                  ? null
-                  : event.target.value === 'All'
-                    ? 'All'
-                    : event.target.value,
+                event.target.value === '' ? null : event.target.value,
               )
             }
             className="w-full rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700"

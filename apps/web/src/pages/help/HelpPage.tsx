@@ -11,6 +11,87 @@ import { PageLayout } from '../../layouts/PageLayout'
 import { getBuildMetadata } from '../../utils/buildInfo'
 import { helpSections } from '../../utils/helpUtils'
 
+type QuickStartItem = { title: string; description: string }
+
+const TRAINER_QUICK_START: QuickStartItem[] = [
+  {
+    title: 'Build plans',
+    description:
+      'Create workout templates with tabs, notes, and structured sections.',
+  },
+  {
+    title: 'Assign work',
+    description: 'Share plans with clients or colleagues through assignments.',
+  },
+  {
+    title: 'Review progress',
+    description:
+      'Open assignments to check details, edit content, and export them for sharing.',
+  },
+  {
+    title: 'Check the timetable',
+    description: 'View upcoming sessions and filter by instructor or class.',
+  },
+]
+
+const CLIENT_QUICK_START: QuickStartItem[] = [
+  {
+    title: 'View assignments',
+    description:
+      'Open the work assigned to you and stay on top of what is due next.',
+  },
+  {
+    title: 'Browse exercises',
+    description: 'Search by name or type and save your favourites for later.',
+  },
+  {
+    title: 'Use favourites',
+    description:
+      'Keep your most-used exercises easy to find with your saved favourites.',
+  },
+  {
+    title: 'Check the timetable',
+    description: 'Look up upcoming sessions and plan around them.',
+  },
+]
+
+const GUEST_QUICK_START: QuickStartItem[] = [
+  {
+    title: 'Browse exercises',
+    description: 'Search by name or type and save your favourites for later.',
+  },
+  {
+    title: 'Use favourites',
+    description:
+      'Keep your most-used exercises easy to find with your saved favourites.',
+  },
+  {
+    title: 'Explore plans',
+    description:
+      'See how plans and assignments are organised before signing in more fully.',
+  },
+  {
+    title: 'Ask for access',
+    description:
+      'If you need more features, contact an admin or trainer to request the right role.',
+  },
+]
+
+/** The quick-start tips for the user's highest role. Admins get none. */
+function getQuickStartItems(
+  isAdmin: boolean,
+  isTrainer: boolean,
+  isClient: boolean,
+): QuickStartItem[] {
+  if (isAdmin) {
+    return []
+  }
+  if (isTrainer) {
+    return TRAINER_QUICK_START
+  }
+  return isClient ? CLIENT_QUICK_START : GUEST_QUICK_START
+}
+
 export function HelpPage() {
   const { hasAccess, user, isAuthenticated } = useAuth()
   const buildMetadata = getBuildMetadata()
@@ -64,96 +145,7 @@ export function HelpPage() {
     }
   }, [isAuthenticated, user?.id])
 
-  const quickStartItems = isAdmin
-    ? [
-        // {
-        //   title: 'Manage users',
-        //   description:
-        //     'Review accounts, roles, and access so the right people can reach the right tools.',
-        // },
-        // {
-        //   title: 'Administer plans',
-        //   description:
-        //     'Create or update shared plans and keep the content organised for the wider team.',
-        // },
-        // {
-        //   title: 'Review assignments',
-        //   description:
-        //     'Check progress, edit assignments, and export the latest versions when needed.',
-        // },
-        // {
-        //   title: 'Inspect records',
-        //   description:
-        //     'Use the database view to review the stored data behind the experience.',
-        // },
-      ]
-    : isTrainer
-      ? [
-          {
-            title: 'Build plans',
-            description:
-              'Create workout templates with tabs, notes, and structured sections.',
-          },
-          {
-            title: 'Assign work',
-            description:
-              'Share plans with clients or colleagues through assignments.',
-          },
-          {
-            title: 'Review progress',
-            description:
-              'Open assignments to check details, edit content, and export them for sharing.',
-          },
-          {
-            title: 'Check the timetable',
-            description:
-              'View upcoming sessions and filter by instructor or class.',
-          },
-        ]
-      : isClient
-        ? [
-            {
-              title: 'View assignments',
-              description:
-                'Open the work assigned to you and stay on top of what is due next.',
-            },
-            {
-              title: 'Browse exercises',
-              description:
-                'Search by name or type and save your favourites for later.',
-            },
-            {
-              title: 'Use favourites',
-              description:
-                'Keep your most-used exercises easy to find with your saved favourites.',
-            },
-            {
-              title: 'Check the timetable',
-              description: 'Look up upcoming sessions and plan around them.',
-            },
-          ]
-        : [
-            {
-              title: 'Browse exercises',
-              description:
-                'Search by name or type and save your favourites for later.',
-            },
-            {
-              title: 'Use favourites',
-              description:
-                'Keep your most-used exercises easy to find with your saved favourites.',
-            },
-            {
-              title: 'Explore plans',
-              description:
-                'See how plans and assignments are organised before signing in more fully.',
-            },
-            {
-              title: 'Ask for access',
-              description:
-                'If you need more features, contact an admin or trainer to request the right role.',
-            },
-          ]
+  const quickStartItems = getQuickStartItems(isAdmin, isTrainer, isClient)
 
   return (
     <PageLayout>

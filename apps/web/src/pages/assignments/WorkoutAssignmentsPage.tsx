@@ -8,6 +8,7 @@ import { formatDateTimeForDisplay } from '../../dateTimeFormatter'
 import { mapWorkoutAssignmentRows } from '../../features/assignments/domain/assignmentView'
 import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
+import { getListNotice } from '../../utils/listNotice'
 
 export function WorkoutAssignmentsPage() {
   const navigate = useNavigate()
@@ -61,6 +62,15 @@ export function WorkoutAssignmentsPage() {
     [assignments, filterText],
   )
 
+  const listNotice = getListNotice({
+    isLoading: loading,
+    totalCount: assignments.length,
+    shownCount: filteredAssignments.length,
+    loadingText: 'Loading assignments…',
+    emptyText: 'No assignments yet. Create one using the button above.',
+    noMatchesText: 'No assignments match your search.',
+  })
+
   return (
     <PageLayout>
       <PageCardLayout
@@ -85,17 +95,15 @@ export function WorkoutAssignmentsPage() {
           </div>
         </div>
 
-        {loading ? (
-          <p className="mt-4 text-sm text-slate-600">Loading assignments…</p>
-        ) : assignments.length === 0 ? (
+        {listNotice?.kind === 'loading' && (
+          <p className="mt-4 text-sm text-slate-600">{listNotice.text}</p>
+        )}
+        {listNotice?.kind === 'empty' && (
           <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
-            No assignments yet. Create one using the button above.
+            {listNotice.text}
           </div>
-        ) : filteredAssignments.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
-            No assignments match your search.
-          </div>
-        ) : (
+        )}
+        {listNotice === null && (
           <div className="grid gap-4 md:grid-cols-2 mt-4">
             {filteredAssignments.map((assignment) => (
               <PageCard

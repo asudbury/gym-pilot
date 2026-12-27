@@ -7,6 +7,7 @@ import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 import type { WorkoutTemplateWithExercises } from '../../features/workoutTemplates/services/workoutTemplatesService'
 import { loadWorkoutTemplates } from '../../features/workoutTemplates/services/workoutTemplatesService'
+import { getListNotice } from '../../utils/listNotice'
 
 export function WorkoutTemplatesPage() {
   const navigate = useNavigate()
@@ -37,6 +38,15 @@ export function WorkoutTemplatesPage() {
       ),
     [templates, filterText],
   )
+
+  const listNotice = getListNotice({
+    isLoading: loading,
+    totalCount: templates.length,
+    shownCount: filteredTemplates.length,
+    loadingText: 'Loading templates…',
+    emptyText: 'No templates yet. Create one using the button above.',
+    noMatchesText: 'No templates match your search.',
+  })
 
   return (
     <PageLayout>
@@ -70,17 +80,15 @@ export function WorkoutTemplatesPage() {
           </div>
         </div>
 
-        {loading ? (
-          <p className="mt-4 text-sm text-slate-600">Loading templates…</p>
-        ) : templates.length === 0 ? (
+        {listNotice?.kind === 'loading' && (
+          <p className="mt-4 text-sm text-slate-600">{listNotice.text}</p>
+        )}
+        {listNotice?.kind === 'empty' && (
           <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
-            No templates yet. Create one using the button above.
+            {listNotice.text}
           </div>
-        ) : filteredTemplates.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
-            No templates match your search.
-          </div>
-        ) : (
+        )}
+        {listNotice === null && (
           <div className="grid gap-4 md:grid-cols-2 mt-4">
             {filteredTemplates.map((t) => (
               <PageCard

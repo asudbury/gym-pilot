@@ -153,6 +153,8 @@ export function AdminEditUserPage() {
   }
 
   const selectedProfile = profile
+  const showLoadError = !isLoading && statusType === 'error' && !profile
+  const showProfile = !isLoading && !showLoadError
 
   return (
     <AdminSectionShell
@@ -165,11 +167,13 @@ export function AdminEditUserPage() {
       className="max-w-3xl"
     >
       <div>
-        {isLoading ? (
+        {isLoading && (
           <p className="p-4 text-sm text-slate-600">Loading profile...</p>
-        ) : statusType === 'error' && !profile ? (
+        )}
+        {showLoadError && (
           <p className="p-4 text-sm text-rose-600">{String(statusMessage)}</p>
-        ) : selectedProfile ? (
+        )}
+        {showProfile && selectedProfile ? (
           <div className="space-y-4 m-0 bg-white p-0 sm:m-4 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-4">
             <label className="block text-sm font-medium text-slate-700">
               Email address
@@ -279,13 +283,14 @@ export function AdminEditUserPage() {
               ) : null}
             </div>
           </div>
-        ) : (
+        ) : null}
+        {showProfile && !selectedProfile ? (
           <StatusMessageNotification
             message="No profile found"
             tone="error"
             className="mt-2"
           />
-        )}
+        ) : null}
       </div>
     </AdminSectionShell>
   )

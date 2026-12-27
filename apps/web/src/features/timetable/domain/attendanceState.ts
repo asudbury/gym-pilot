@@ -79,15 +79,14 @@ export function resolveAttendanceSaveErrorMessage(
   error: unknown,
   fallback = 'Could not save session.',
 ): string {
+  // Errors and Supabase error objects both carry a string `message`.
   const message =
-    error instanceof Error
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    typeof error.message === 'string'
       ? error.message
-      : typeof error === 'object' &&
-          error !== null &&
-          'message' in error &&
-          typeof error.message === 'string'
-        ? error.message
-        : null
+      : null
 
   if (message?.includes('violates row-level security policy')) {
     return 'You do not have permission to record this session. Please contact support if you believe this is an error.'

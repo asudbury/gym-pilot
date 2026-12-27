@@ -34,21 +34,22 @@ export function FavouriteFolderGroup({
     <section
       aria-label={folderName}
       className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm"
-      draggable
-      onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = 'copy'
-        event.dataTransfer.setData(
-          'application/x-gym-pilot-links',
-          JSON.stringify({ folderName, items }),
-        )
-        event.dataTransfer.setData(
-          'text/plain',
-          JSON.stringify({ folderName, items }),
-        )
-      }}
     >
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        {/* The folder title is the drag handle for copying the folder's links. */}
         <Button
+          draggable
+          onDragStart={(event) => {
+            event.dataTransfer.effectAllowed = 'copy'
+            event.dataTransfer.setData(
+              'application/x-gym-pilot-links',
+              JSON.stringify({ folderName, items }),
+            )
+            event.dataTransfer.setData(
+              'text/plain',
+              JSON.stringify({ folderName, items }),
+            )
+          }}
           onClick={() => onToggle(folderName)}
           className="flex w-full items-center gap-2 text-left text-sm font-semibold tracking-wide text-slate-600 sm:w-auto"
         >

@@ -8,6 +8,7 @@ import {
   formatTimestamp,
   type LogEntryRow,
 } from './utils'
+import { getListNotice } from '../../../utils/listNotice'
 
 type AuditLogViewProps = {
   logFilterText: string
@@ -74,6 +75,13 @@ export function AuditLogView({
     return <div className="text-sm text-slate-600">Loading logs…</div>
   }
 
+  const listNotice = getListNotice({
+    totalCount: auditLogs.length,
+    shownCount: filteredAuditLogs.length,
+    emptyText: 'No audit log entries yet.',
+    noMatchesText: 'No audit log entries match this filter.',
+  })
+
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -97,13 +105,9 @@ export function AuditLogView({
         className="mb-3"
       />
       <div className="space-y-3">
-        {auditLogs.length === 0 ? (
+        {listNotice ? (
           <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
-            No audit log entries yet.
-          </div>
-        ) : filteredAuditLogs.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
-            No audit log entries match this filter.
+            {listNotice.text}
           </div>
         ) : (
           filteredAuditLogs.map((entry) => (

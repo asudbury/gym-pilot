@@ -17,6 +17,16 @@ import { StatusMessageNotification } from '../../components/ui/StatusMessageNoti
 import { appTokens } from '../../constants/tokens'
 import { recordWelcomeJourneyActivity } from '../../features/auth/domain/welcomeJourneyLogging'
 
+function getAcceptButtonLabel(
+  isAccepting: boolean,
+  hasAccepted: boolean,
+): string {
+  if (isAccepting) {
+    return 'Saving…'
+  }
+  return hasAccepted ? 'Accepted' : 'Accept and continue'
+}
+
 export function WelcomePage() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -226,11 +236,7 @@ export function WelcomePage() {
             onClick={handleAccept}
             disabled={isAccepting || hasAccepted}
           >
-            {isAccepting
-              ? 'Saving…'
-              : hasAccepted
-                ? 'Accepted'
-                : 'Accept and continue'}
+            {getAcceptButtonLabel(isAccepting, hasAccepted)}
           </Button>
           <Button tone="default" onClick={handleDecline}>
             Decline and log out

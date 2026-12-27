@@ -9,6 +9,12 @@ import { DecorativeIcon } from '../../components/ui/DecorativeIcon'
 import { appTokens } from '../../constants/tokens'
 import { PageLayout } from '../../layouts/PageLayout'
 
+const STATUS_TEXT_CLASS_NAMES = {
+  error: 'text-rose-600',
+  success: 'text-emerald-600',
+  info: 'text-slate-600',
+} as const
+
 export function AdminChangePasswordPage() {
   const navigate = useNavigate()
   const [newPassword, setNewPassword] = useState('')
@@ -116,13 +122,7 @@ export function AdminChangePasswordPage() {
 
         {statusMessage ? (
           <div
-            className={`mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm ${
-              statusType === 'error'
-                ? 'text-rose-600'
-                : statusType === 'success'
-                  ? 'text-emerald-600'
-                  : 'text-slate-600'
-            }`}
+            className={`mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm ${STATUS_TEXT_CLASS_NAMES[statusType]}`}
           >
             {statusMessage}
           </div>

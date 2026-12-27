@@ -165,6 +165,24 @@ export function resolveTimetableAttendanceAction(
   }
 }
 
+/**
+ * The gym name to show. Virgin clubs are stored by numeric club ID, so show
+ * the looked-up club name for those when there is one.
+ */
+function resolveDisplayGymName(
+  rawGymName: string,
+  isVirginBrand: boolean,
+  resolvedClubName: string,
+): string {
+  if (!rawGymName) {
+    return 'Gym not selected'
+  }
+  if (isVirginBrand && /^\d+$/.test(rawGymName)) {
+    return resolvedClubName || rawGymName
+  }
+  return rawGymName
+}
+
 export function resolveTimetableHeaderViewModel(input: {
   gymBrand?: string | null
   gymName?: string | null
@@ -176,11 +194,11 @@ export function resolveTimetableHeaderViewModel(input: {
   const isVirginBrand = rawGymBrand.toLowerCase() === 'virgin'
   const hasGymDetails = Boolean(rawGymBrand || rawGymName)
 
-  const displayGymName = rawGymName
-    ? isVirginBrand && /^\d+$/.test(rawGymName)
-      ? resolvedClubName || rawGymName
-      : rawGymName
-    : 'Gym not selected'
+  const displayGymName = resolveDisplayGymName(
+    rawGymName,
+    isVirginBrand,
+    resolvedClubName,
+  )
 
   const subtitle = hasGymDetails
     ? [rawGymBrand, displayGymName].filter(Boolean).join(' ').trim()
@@ -249,11 +267,12 @@ export function resolveTimetableViewModel(input: {
         }
 
         const name = session.instructorName?.trim()
-        return name
-          ? [name]
-          : session.instructorId == null
-            ? []
-            : [String(session.instructorId)]
+        if (name) {
+          return [name]
+        }
+        return session.instructorId == null
+          ? []
+          : [String(session.instructorId)]
       }),
     ),
   ).sort((left, right) => left.localeCompare(right))

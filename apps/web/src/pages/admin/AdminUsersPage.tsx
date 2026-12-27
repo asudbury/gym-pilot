@@ -15,6 +15,7 @@ import {
   mapAdminProfileRows,
   type AdminProfileRow,
 } from '../../features/admin/domain/adminUtils'
+import { getListNotice } from '../../utils/listNotice'
 import { useCopyToClipboard } from './useCopyToClipboard'
 
 export function AdminUsersPage() {
@@ -154,6 +155,13 @@ export function AdminUsersPage() {
     setLastCopiedUserId(user.id)
   }
 
+  const listNotice = getListNotice({
+    isLoading: isLoadingSupabaseUsers,
+    totalCount: profileUsers.length,
+    loadingText: 'Loading users…',
+    emptyText: 'No users yet. Add someone to get started.',
+  })
+
   return (
     <AdminSectionShell
       title="Manage users"
@@ -198,12 +206,8 @@ export function AdminUsersPage() {
           />
         ) : null}
 
-        {isLoadingSupabaseUsers ? (
-          <p className="mt-3 text-sm text-slate-600">Loading users…</p>
-        ) : profileUsers.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-600">
-            No users yet. Add someone to get started.
-          </p>
+        {listNotice ? (
+          <p className="mt-3 text-sm text-slate-600">{listNotice.text}</p>
         ) : (
           <div className="mt-3 space-y-2">
             {profileUsers.map((user) => (

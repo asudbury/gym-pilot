@@ -66,12 +66,11 @@ export function buildSessionBookingSessionPayload(
   },
 ) {
   const now = new Date().toISOString();
+  const nonClassType: SessionType = input.instructorName
+    ? "personal_training"
+    : "solo";
   const inferredType: SessionType =
-    input.classId || input.className
-      ? "class"
-      : input.instructorName
-        ? "personal_training"
-        : "solo";
+    input.classId || input.className ? "class" : nonClassType;
 
   return {
     user_id: input.userId,

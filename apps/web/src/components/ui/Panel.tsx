@@ -3,6 +3,12 @@ import type { HTMLAttributes, ReactNode } from 'react'
 type PanelVariant = 'default' | 'muted' | 'white'
 type PanelPadding = 'sm' | 'md' | 'lg'
 
+const PADDING_CLASS_NAMES: Record<PanelPadding, string> = {
+  sm: 'p-3',
+  md: 'p-4',
+  lg: 'p-5',
+}
+
 type PanelProps = HTMLAttributes<HTMLElement> & {
   children: ReactNode
   className?: string
@@ -18,8 +24,7 @@ export function Panel({
   ...props
 }: PanelProps) {
   const variantClassName = variant === 'muted' ? 'bg-slate-50' : 'bg-white'
-  const paddingClassName =
-    padding === 'sm' ? 'p-3' : padding === 'lg' ? 'p-5' : 'p-4'
+  const paddingClassName = PADDING_CLASS_NAMES[padding]
   const hasCustomBackgroundClass = /(^|\s)bg-[^\s]+/.test(className)
   const backgroundClassName = hasCustomBackgroundClass ? '' : variantClassName
 

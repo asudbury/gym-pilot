@@ -8,6 +8,7 @@ import {
   formatTimestamp,
   type ActivityLogEntryRow,
 } from './utils'
+import { getListNotice } from '../../../utils/listNotice'
 
 type ActivityLogViewProps = {
   logFilterText: string
@@ -77,6 +78,13 @@ export function ActivityLogView({
     return <div className="text-sm text-slate-600">Loading logs…</div>
   }
 
+  const listNotice = getListNotice({
+    totalCount: activityLogs.length,
+    shownCount: filteredActivityLogs.length,
+    emptyText: 'No activity log entries yet.',
+    noMatchesText: 'No activity log entries match this filter.',
+  })
+
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -100,15 +108,12 @@ export function ActivityLogView({
         className="mb-3"
       />
       <div className="space-y-3">
-        {activityLogs.length === 0 ? (
+        {listNotice?.kind === 'empty' && (
           <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
-            No activity log entries yet.
+            {listNotice.text}
           </div>
-        ) : filteredActivityLogs.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
-            No activity log entries match this filter.
-          </div>
-        ) : (
+        )}
+        {listNotice === null &&
           filteredActivityLogs.map((entry) => (
             <article
               key={entry.id}
@@ -126,8 +131,7 @@ export function ActivityLogView({
                 {formatDetails(entry.event_data)}
               </pre>
             </article>
-          ))
-        )}
+          ))}
       </div>
     </section>
   )

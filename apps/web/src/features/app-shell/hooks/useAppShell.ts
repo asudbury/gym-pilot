@@ -149,19 +149,15 @@ export function useAppShell() {
     isClient && user?.trainerId
       ? users.find((candidate) => candidate.id === user.trainerId)
       : undefined
+  // Clients see their trainer's app name; trainers see their own.
+  const trainerAppName =
+    assignedTrainer?.applicationName?.trim() || assignedTrainer?.name?.trim()
   const appName = isTrainer
     ? user?.applicationName?.trim() || 'Gym-Pilot'
-    : assignedTrainer &&
-        (assignedTrainer.applicationName?.trim() ||
-          assignedTrainer.name?.trim())
-      ? assignedTrainer.applicationName?.trim() || assignedTrainer.name?.trim()
-      : 'Gym-Pilot'
+    : trainerAppName || 'Gym-Pilot'
 
-  const userRoles = Array.isArray(user?.roles)
-    ? user.roles
-    : user?.role
-      ? [user.role]
-      : []
+  const fallbackRoles = user?.role ? [user.role] : []
+  const userRoles = Array.isArray(user?.roles) ? user.roles : fallbackRoles
 
   const desktopMenuItems = buildNavigationMenuItems({
     isAuthenticated: Boolean(user),

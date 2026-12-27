@@ -55,14 +55,13 @@ export function hasAccessToRole(
     return false
   }
 
+  const fallbackRoles = user.role ? [user.role] : []
   const userRoles =
     Array.isArray(user.roles) && user.roles.length > 0
       ? user.roles.filter((role): role is UserRole =>
           ['admin', 'trainer', 'client', 'guest'].includes(role),
         )
-      : user.role
-        ? [user.role]
-        : []
+      : fallbackRoles
 
   if (userRoles.includes('admin')) {
     return true

@@ -8,6 +8,7 @@ import {
   formatTimestamp,
   type LogEntryRow,
 } from './utils'
+import { getListNotice } from '../../../utils/listNotice'
 
 type ErrorLogViewProps = {
   logFilterText: string
@@ -74,6 +75,13 @@ export function ErrorLogView({
     return <div className="text-sm text-slate-600">Loading logs…</div>
   }
 
+  const listNotice = getListNotice({
+    totalCount: errorLogs.length,
+    shownCount: filteredErrorLogs.length,
+    emptyText: 'No error log entries yet.',
+    noMatchesText: 'No error log entries match this filter.',
+  })
+
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -97,13 +105,9 @@ export function ErrorLogView({
         className="mb-3"
       />
       <div className="space-y-3">
-        {errorLogs.length === 0 ? (
+        {listNotice ? (
           <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
-            No error log entries yet.
-          </div>
-        ) : filteredErrorLogs.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
-            No error log entries match this filter.
+            {listNotice.text}
           </div>
         ) : (
           filteredErrorLogs.map((entry) => (

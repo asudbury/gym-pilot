@@ -1,13 +1,34 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ActivityLogView, AuditLogView, ErrorLogView } from './logs'
-///import { StatusMessageNotification } from '../../components/ui/StatusMessageNotification';
 import { Button } from '../../components/ui/Button'
 import { appTokens } from '../../constants/tokens'
 import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 
 type LogViewMode = 'error' | 'audit' | 'activity' | 'combined'
+
+/** The heading text and table for each kind of log. "combined" shows the error log. */
+const LOG_VIEWS = {
+  error: {
+    title: 'Error log',
+    subtitle: 'Inspect error events',
+    description: 'Review the most recent error entries captured.',
+    LogView: ErrorLogView,
+  },
+  audit: {
+    title: 'Audit log',
+    subtitle: 'Inspect audit events',
+    description: 'Review the most recent audit entries captured.',
+    LogView: AuditLogView,
+  },
+  activity: {
+    title: 'Activity log',
+    subtitle: 'Inspect user activity events',
+    description: 'Review the most recent user activity entries captured.',
+    LogView: ActivityLogView,
+  },
+}
 
 type AdminLogsPageProps = {
   view?: LogViewMode
@@ -21,24 +42,8 @@ export function AdminLogsPage({
   const [logFilterText, setLogFilterText] = useState('')
   const [reloadCounter, setReloadCounter] = useState(0)
 
-  const title =
-    view === 'audit'
-      ? 'Audit log'
-      : view === 'activity'
-        ? 'Activity log'
-        : 'Error log'
-  const subtitle =
-    view === 'audit'
-      ? 'Inspect audit events'
-      : view === 'activity'
-        ? 'Inspect user activity events'
-        : 'Inspect error events'
-  const description =
-    view === 'audit'
-      ? 'Review the most recent audit entries captured.'
-      : view === 'activity'
-        ? 'Review the most recent user activity entries captured.'
-        : 'Review the most recent error entries captured.'
+  const { title, subtitle, description, LogView } =
+    LOG_VIEWS[view === 'combined' ? 'error' : view]
 
   return (
     <PageLayout>
@@ -109,26 +114,10 @@ export function AdminLogsPage({
             </div>
           </div>
 
-          {/* {error ? (
-            <StatusMessageNotification message={error} tone="error" />
-          ) : null} */}
-
-          {view === 'audit' ? (
-            <AuditLogView
-              logFilterText={logFilterText}
-              reloadCounter={reloadCounter}
-            />
-          ) : view === 'activity' ? (
-            <ActivityLogView
-              logFilterText={logFilterText}
-              reloadCounter={reloadCounter}
-            />
-          ) : (
-            <ErrorLogView
-              logFilterText={logFilterText}
-              reloadCounter={reloadCounter}
-            />
-          )}
+          <LogView
+            logFilterText={logFilterText}
+            reloadCounter={reloadCounter}
+          />
         </div>
       </PageCardLayout>
     </PageLayout>

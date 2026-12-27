@@ -17,6 +17,7 @@ import {
   type UserActivityRowViewModel,
 } from '../../features/admin/domain/userActivity'
 import { StoredTimestamp } from '../../components/admin/StoredTimestamp'
+import { getListNotice } from '../../utils/listNotice'
 
 export function AdminUserActivityPage() {
   const navigate = useNavigate()
@@ -149,6 +150,15 @@ export function AdminUserActivityPage() {
     return activityText.includes(normalizedFilter)
   })
 
+  const listNotice = getListNotice({
+    isLoading,
+    totalCount: activityRows.length,
+    shownCount: filteredActivityRows.length,
+    loadingText: 'Loading activity…',
+    emptyText: 'No activity logged yet.',
+    noMatchesText: 'No activity matches this filter.',
+  })
+
   return (
     <AdminSectionShell
       title={selectedTitle}
@@ -235,16 +245,8 @@ export function AdminUserActivityPage() {
                 </label>
               </div>
 
-              {isLoading ? (
-                <p className="mt-2 text-sm text-slate-500">Loading activity…</p>
-              ) : activityRows.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-500">
-                  No activity logged yet.
-                </p>
-              ) : filteredActivityRows.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-500">
-                  No activity matches this filter.
-                </p>
+              {listNotice ? (
+                <p className="mt-2 text-sm text-slate-500">{listNotice.text}</p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {filteredActivityRows.map((activity) => {

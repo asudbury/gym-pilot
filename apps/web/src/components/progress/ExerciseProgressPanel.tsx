@@ -33,6 +33,17 @@ function BestStat({
 }
 
 /** Shows the signed-in user's bests and progress chart for one exercise. */
+/** The message shown while there are no personal bests to list. */
+function describeEmptyProgress(status: string): string {
+  if (status === 'loading') {
+    return 'Loading your progress…'
+  }
+  if (status === 'error') {
+    return 'Your progress could not be loaded. Check your connection and try again.'
+  }
+  return 'Record a session with this exercise to see your personal bests here.'
+}
+
 export function ExerciseProgressPanel({
   userId,
   exerciseId,
@@ -92,11 +103,7 @@ export function ExerciseProgressPanel({
         </>
       ) : (
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          {status === 'loading'
-            ? 'Loading your progress…'
-            : status === 'error'
-              ? 'Your progress could not be loaded. Check your connection and try again.'
-              : 'Record a session with this exercise to see your personal bests here.'}
+          {describeEmptyProgress(status)}
         </p>
       )}
     </section>

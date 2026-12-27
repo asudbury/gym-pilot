@@ -156,13 +156,12 @@ export function AssignmentCreatePage() {
         void navigate('/workout-plans')
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : typeof err === 'string'
-            ? err
-            : 'Failed to create assignment.'
-
+      let message = ''
+      if (err instanceof Error) {
+        message = err.message
+      } else if (typeof err === 'string') {
+        message = err
+      }
       setError(message || 'Failed to create assignment.')
     } finally {
       setSubmitting(false)

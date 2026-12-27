@@ -82,13 +82,11 @@ export function normalizeHomeFilters(
     searchTerm:
       typeof filters?.searchTerm === 'string' ? filters.searchTerm : '',
     selectedCategory:
-      selectedCategory === null ||
-      selectedCategory === '' ||
-      selectedCategory === 'All'
-        ? null
-        : typeof selectedCategory === 'string'
-          ? selectedCategory
-          : null,
+      typeof selectedCategory === 'string' &&
+      selectedCategory !== '' &&
+      selectedCategory !== 'All'
+        ? selectedCategory
+        : null,
     showImages:
       typeof filters?.showImages === 'boolean' ? filters.showImages : true,
   }

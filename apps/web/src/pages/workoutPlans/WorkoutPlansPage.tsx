@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button'
 import { formatDateTimeForDisplay } from '../../dateTimeFormatter'
 import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
+import { getListNotice } from '../../utils/listNotice'
 
 export function WorkoutPlansPage() {
   const navigate = useNavigate()
@@ -53,6 +54,15 @@ export function WorkoutPlansPage() {
     [plans, filterText],
   )
 
+  const listNotice = getListNotice({
+    isLoading: loading,
+    totalCount: plans.length,
+    shownCount: filteredPlans.length,
+    loadingText: 'Loading plans…',
+    emptyText: 'No plans yet. Create one using the button above.',
+    noMatchesText: 'No plans match your search.',
+  })
+
   return (
     <PageLayout>
       <PageCardLayout
@@ -85,17 +95,15 @@ export function WorkoutPlansPage() {
           </div>
         </div>
 
-        {loading ? (
-          <p className="mt-4 text-sm text-slate-600">Loading plans…</p>
-        ) : plans.length === 0 ? (
+        {listNotice?.kind === 'loading' && (
+          <p className="mt-4 text-sm text-slate-600">{listNotice.text}</p>
+        )}
+        {listNotice?.kind === 'empty' && (
           <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
-            No plans yet. Create one using the button above.
+            {listNotice.text}
           </div>
-        ) : filteredPlans.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
-            No plans match your search.
-          </div>
-        ) : (
+        )}
+        {listNotice === null && (
           <div className="grid gap-4 md:grid-cols-2 mt-4">
             {filteredPlans.map((t) => (
               <PageCard
