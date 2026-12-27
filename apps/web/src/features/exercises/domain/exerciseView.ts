@@ -1,7 +1,7 @@
 import { exercises } from '@gym-pilot/shared'
 import { getExerciseSlug } from '../../../utils/exerciseRouteUtils'
 
-export type ExercisePageViewModel = {
+type ExercisePageViewModel = {
   exercise: (typeof exercises)[number] | undefined
   mediaGif: string
 }

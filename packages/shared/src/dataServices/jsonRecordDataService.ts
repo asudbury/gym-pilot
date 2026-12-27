@@ -13,7 +13,7 @@ export type SupabaseRecordResponse<T> = {
   value: T | null;
 };
 
-export type FavoriteLink = {
+type FavoriteLink = {
   id?: string;
   label: string;
   path: string;
@@ -59,7 +59,7 @@ const SUPABASE_TABLE_BY_KEY: Record<string, string> = {
   [ASSIGNMENTS_KEY]: TableNames.WorkoutAssignment,
 };
 
-export function normalizeFolderName(value?: string) {
+function normalizeFolderName(value?: string) {
   if (typeof value !== "string") {
     return "";
   }
@@ -67,11 +67,11 @@ export function normalizeFolderName(value?: string) {
   return value.trim();
 }
 
-export function isFavoritesKey(key: string) {
+function isFavoritesKey(key: string) {
   return key === "gym-pilot.favorites";
 }
 
-export function getSupabaseTableName(key: string) {
+function getSupabaseTableName(key: string) {
   if (isFavoritesKey(key)) {
     return TableNames.Favourite;
   }

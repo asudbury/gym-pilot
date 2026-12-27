@@ -100,50 +100,8 @@ export function buildSessionBookingSessionPayload(input: {
   };
 }
 
-export function buildSessionBookingAttendancePayload(input: {
-  userId: string;
-  sessionId?: string | number | null;
-  classId?: string | number | null;
-  className?: string | null;
-  instructorName?: string | null;
-  startedAt?: string | null;
-  attendanceType: "attended" | "taught";
-  notes?: string | null;
-  rating?: number | null;
-  durationMinutes?: number | null;
-  metadata?: unknown | null;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-  role?: "client" | "trainer" | null;
-  status?: "booked" | "cancelled" | "attended" | "no_show" | "declined" | null;
-}) {
-  return buildSessionBookingSessionPayload(input);
-}
-
 export function getSessionHistoryTableName() {
   return getSessionTableName();
-}
-
-export function getSessionHistorySelectColumns() {
-  return [
-    "id",
-    "user_id",
-    "session_id",
-    "class_id",
-    "class_name",
-    "trainer_name",
-    "session_type",
-    "start_at",
-    "attendance_type",
-    "notes",
-    "rating",
-    "metadata",
-    "created_at",
-    "updated_at",
-    "role",
-    "status",
-    "session:session_id",
-  ];
 }
 
 export function getSessionTableName() {
@@ -658,7 +616,7 @@ export async function listBookings(filters?: {
   return listSessions(filters);
 }
 
-export function buildSessionRecordPayload(input: {
+function buildSessionRecordPayload(input: {
   userId?: string | null;
   gymClubId?: number | null;
   sessionType: "class" | "personal_training" | "solo";

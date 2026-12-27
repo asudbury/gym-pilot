@@ -7,7 +7,7 @@ import {
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../auth/AuthContext'
-import { useDeviceType } from '../../../components/visibility/TierDeviceVisibility'
+import { useDeviceType } from '../../visibility/hooks/useDeviceType'
 import { HOME_FILTER_KEY } from '../../../constants/storageKeys'
 import { isVisibleForTierAndDevice } from '../../../features/visibility/domain/tierDeviceVisibility'
 import { getExercisePath } from '../../../utils/exerciseRouteUtils'

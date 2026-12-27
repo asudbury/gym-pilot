@@ -4,8 +4,8 @@ import {
   saveAuthSessionWithRepository,
 } from './authRepository'
 
-export const CURRENT_USER_ID_STORAGE_KEY = 'gym-pilot-current-user-id'
-export const LOGOUT_PENDING_STORAGE_KEY = 'gym-pilot-auth-logout-pending'
+const CURRENT_USER_ID_STORAGE_KEY = 'gym-pilot-current-user-id'
+const LOGOUT_PENDING_STORAGE_KEY = 'gym-pilot-auth-logout-pending'
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
@@ -23,12 +23,6 @@ export async function readStoredSession(): Promise<AuthUser | null> {
 
 export async function persistSession(user: AuthUser | null) {
   await saveAuthSessionWithRepository(user)
-}
-
-export function readCurrentUserId(
-  storage: StorageLike | null = getSessionStorage(),
-) {
-  return storage?.getItem(CURRENT_USER_ID_STORAGE_KEY) ?? null
 }
 
 export function persistCurrentUserId(

@@ -20,5 +20,3 @@ export const TableNames = {
   UserSession: "user_workout",
   UserSessionWorkoutItem: "gym_pilot_user_session_workout_item",
 } as const;
-
-export type TableName = (typeof TableNames)[keyof typeof TableNames];

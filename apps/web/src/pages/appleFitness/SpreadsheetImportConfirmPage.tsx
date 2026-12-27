@@ -223,5 +223,3 @@ export const SpreadsheetImportConfirmPage: React.FC = () => {
     </PageLayout>
   )
 }
-
-export default SpreadsheetImportConfirmPage

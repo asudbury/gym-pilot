@@ -85,5 +85,3 @@ export function BackLink({
     </Link>
   )
 }
-
-export default BackLink

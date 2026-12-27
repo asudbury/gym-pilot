@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { getToneClass, type ToneName } from '../toneClasses'
 
-export type BadgeTone = ToneName
+type BadgeTone = ToneName
 
 type InfoPillProps = {
   children: ReactNode

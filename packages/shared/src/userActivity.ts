@@ -80,7 +80,7 @@ function sanitizeActivityValue(key: string, value: unknown) {
  * @param friendlyName - Optional user display name to include in the payload.
  * @returns A sanitised payload ready for insertion into the user activity table.
  */
-export function buildSupabaseUserActivityEventData(
+function buildSupabaseUserActivityEventData(
   eventData: Record<string, unknown> = {},
   friendlyName?: string | null,
 ) {
@@ -125,35 +125,12 @@ export function buildSupabaseUserActivityEventData(
  * Returns true when user activity recording is enabled in app settings.
  * Reads the `user_activity_logging_enabled` setting; defaults to true.
  */
-export async function shouldRecordSupabaseUserActivity() {
+async function shouldRecordSupabaseUserActivity() {
   const enabledValue = await loadAppSetting(
     "user_activity_logging_enabled",
     true,
   );
   return enabledValue === true || enabledValue === "true";
-}
-
-/**
- * Returns true when a new login activity event should be recorded.
- * A new login is detected by comparing the previous and next last-login timestamps.
- * Returns false when the next timestamp is absent.
- *
- * @param previousLastLoggedInAt - The previous session's last-login timestamp.
- * @param nextLastLoggedInAt - The current session's last-login timestamp.
- */
-export function shouldRecordLoginActivity(
-  previousLastLoggedInAt: string | null | undefined,
-  nextLastLoggedInAt: string | null | undefined,
-) {
-  if (!nextLastLoggedInAt) {
-    return false;
-  }
-
-  if (!previousLastLoggedInAt) {
-    return true;
-  }
-
-  return previousLastLoggedInAt !== nextLastLoggedInAt;
 }
 
 /**

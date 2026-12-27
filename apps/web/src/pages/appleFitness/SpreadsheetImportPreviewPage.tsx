@@ -398,5 +398,3 @@ export const SpreadsheetImportPreviewPage: React.FC = () => {
     </PageLayout>
   )
 }
-
-export default SpreadsheetImportPreviewPage

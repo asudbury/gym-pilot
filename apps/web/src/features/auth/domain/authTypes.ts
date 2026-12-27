@@ -20,8 +20,6 @@ export type AuthUser = Pick<
   previousLastLoggedInAt?: string | null
 }
 
-export type AuthUserRole = UserRole
-
 export function isUserAccessBlocked(user: AuthUser | null | undefined) {
   if (!user) {
     return false

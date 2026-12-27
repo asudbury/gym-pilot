@@ -16,7 +16,7 @@ function normalizeSessionRowId(value: string | null | undefined) {
     : null;
 }
 
-export function getWorkoutItemsTableName() {
+function getWorkoutItemsTableName() {
   return "gym_pilot_user_session_workout_item";
 }
 

@@ -11,8 +11,6 @@ import type {
   PlanSessionState,
 } from '../../planBuilder/domain/workoutPlanState'
 
-export type { PlanSessionState, PlanSessionRow, PlanExerciseRow }
-
 /** Shape returned by `loadWorkoutPlan`. */
 export type LoadedWorkoutPlan = {
   planName: string

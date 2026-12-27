@@ -76,5 +76,3 @@ export const helpSections = [
     ],
   },
 ]
-
-export default helpSections

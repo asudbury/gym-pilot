@@ -3,12 +3,10 @@ import { TableNames } from "./dataServices/tableNames";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "./logging";
 import {
-  buildSupabaseProfileTermsAcceptancePayload as buildSupabaseProfileTermsAcceptancePayloadFromProfilePersistence,
-  invalidateSupabaseProfileCache as invalidateSupabaseProfileCacheFromProfilePersistence,
   loadSupabaseGymBrand as loadSupabaseGymBrandFromProfilePersistence,
   loadSupabaseGymName as loadSupabaseGymNameFromProfilePersistence,
   loadSupabaseProfileAccessState as loadSupabaseProfileAccessStateFromProfilePersistence,
-  loadSupabaseProfileApplicationName as loadSupabaseProfileApplicationNameFromProfilePersistence,
+  loadSupabaseApplicationName as loadSupabaseApplicationNameFromProfilePersistence,
   loadSupabaseProfileFlag as loadSupabaseProfileFlagFromProfilePersistence,
   loadSupabaseProfileLoginHistory as loadSupabaseProfileLoginHistoryFromProfilePersistence,
   loadSupabaseProfileName as loadSupabaseProfileNameFromProfilePersistence,
@@ -34,17 +32,6 @@ import { getSupabaseClient } from "./supabase";
 import { getAuthenticatedUserId } from "./supabaseAuth";
 import { normalizeUserRoles } from "./utils";
 
-// Shared persistence helpers are now provided by the data service modules.
-export {
-  getSupabaseTableName,
-  isFavoritesKey,
-  normalizeFavoriteStorageValue,
-  normalizeFolderName,
-  type FavoriteLink,
-  type FavoriteStorageValue,
-  type SupabaseRecordResponse,
-} from "./dataServices/jsonRecordDataService";
-
 function normalizeProfileRoles(roles: unknown): UserRole[] {
   return normalizeUserRoles(Array.isArray(roles) ? roles : undefined);
 }
@@ -55,7 +42,7 @@ function normalizeProfileRoles(roles: unknown): UserRole[] {
  *
  * @param rows - Raw rows from a Supabase role query.
  */
-export function normalizeSupabaseUserRoleRows(
+function normalizeSupabaseUserRoleRows(
   rows: Array<{ user_id?: unknown; role?: unknown }> | null | undefined,
 ): UserRole[] {
   const normalizedRoles = (Array.isArray(rows) ? rows : [])
@@ -70,24 +57,6 @@ export function normalizeSupabaseUserRoleRows(
     );
 
   return normalizeUserRoles(normalizedRoles);
-}
-
-/**
- * Builds the insert rows for the `gym_pilot_user_role` table from a roles value.
- * Normalises the roles value to a typed UserRole[] before mapping.
- *
- * @param userId - The user to assign roles to.
- * @param roles - The roles to assign. Accepts a single role, array, or null/undefined.
- */
-export function buildSupabaseUserRoleRows(
-  userId: string,
-  roles: Array<UserRole | string> | UserRole | null | undefined,
-): Array<{ user_id: string; role: UserRole }> {
-  const normalizedRoles = normalizeUserRoles(
-    Array.isArray(roles) ? roles : roles ? [roles] : [],
-  );
-
-  return normalizedRoles.map((role) => ({ user_id: userId, role }));
 }
 
 async function loadSupabaseUserRolesByUserIds(
@@ -196,12 +165,7 @@ function mapSupabaseProfile(
   };
 }
 
-export type {
-  SupabaseAccessTier,
-  SupabaseProfile,
-  SupabaseProfileSnapshot,
-  SupabaseProfileUpdatePayload,
-} from "./profilePersistence";
+export type { SupabaseProfile } from "./profilePersistence";
 
 export async function loadSupabaseProfileSnapshot(
   userId?: string,
@@ -224,7 +188,7 @@ export async function loadSupabaseProfileAccessState(userId?: string): Promise<{
 }
 
 export async function loadSupabaseApplicationName(): Promise<string | null> {
-  return loadSupabaseProfileApplicationNameFromProfilePersistence();
+  return loadSupabaseApplicationNameFromProfilePersistence();
 }
 
 export async function loadSupabaseGymBrand(): Promise<string | null> {
@@ -438,22 +402,6 @@ export async function loadSupabaseProfileTermsAcceptance(
   return loadSupabaseProfileTermsAcceptanceFromProfilePersistence(userId);
 }
 
-export function buildSupabaseProfileTermsAcceptancePayload(
-  userId: string,
-  accepted: boolean,
-  acceptedAt?: string | null,
-) {
-  return buildSupabaseProfileTermsAcceptancePayloadFromProfilePersistence(
-    userId,
-    accepted,
-    acceptedAt,
-  );
-}
-
-export async function invalidateSupabaseProfileCache(userId?: string) {
-  return invalidateSupabaseProfileCacheFromProfilePersistence(userId);
-}
-
 export async function saveSupabaseProfileName(
   friendlyName: string | null,
   userId?: string,
@@ -534,33 +482,22 @@ export {
   saveSupabaseJsonRecord,
 } from "./dataServices/jsonRecordDataService";
 
-export {
-  buildSupabaseUserActivityEventData,
-  recordSupabaseUserActivity,
-  shouldRecordLoginActivity,
-  shouldRecordSupabaseUserActivity,
-} from "./userActivity";
+export { recordSupabaseUserActivity } from "./userActivity";
 
 export {
-  getWorkoutItemsTableName,
   loadWorkoutItemsForSession,
   saveWorkoutItemsForSession,
 } from "./sessionWorkoutPersistence";
 
 export {
   bookSession,
-  buildSessionBookingAttendancePayload,
-  buildSessionBookingSessionPayload,
-  buildSessionRecordPayload,
   cancelBooking,
   createSession,
   getSessionBookingTableName,
-  getSessionHistorySelectColumns,
   getSessionHistoryTableName,
   getSessionTableName,
   listBookings,
   listSessions,
-  normalizeSessionTypeForPersistence,
   recordSession,
   saveTimetableAttendance,
 } from "./dataServices/sessionDataService";

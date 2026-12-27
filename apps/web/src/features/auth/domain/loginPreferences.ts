@@ -84,10 +84,3 @@ export function persistRememberedEmail(
 
   activeStorage.removeItem(REMEMBERED_EMAIL_STORAGE_KEY)
 }
-
-export function getLoginPreferenceStorageKeys() {
-  return {
-    rememberedEmail: REMEMBERED_EMAIL_STORAGE_KEY,
-    rememberEmailPreference: REMEMBER_EMAIL_PREFERENCE_STORAGE_KEY,
-  }
-}

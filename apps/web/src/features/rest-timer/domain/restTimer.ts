@@ -1,5 +1,5 @@
 export const REST_PRESETS = [60, 90, 120, 180]
-export const DEFAULT_REST_SECONDS = 90
+const DEFAULT_REST_SECONDS = 90
 
 export function getRemainingSeconds(endsAt: number, now: number): number {
   return Math.max(0, Math.ceil((endsAt - now) / 1000))

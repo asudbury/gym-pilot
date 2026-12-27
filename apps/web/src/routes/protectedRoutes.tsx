@@ -10,16 +10,19 @@ const LinkAppleWorkoutPage = lazy(async () => ({
   default: (await import('../pages/appleFitness/LinkAppleWorkoutPage'))
     .LinkAppleWorkoutPage,
 }))
-const SpreadsheetImportConfirmPage = lazy(
-  () => import('../pages/appleFitness/SpreadsheetImportConfirmPage'),
-)
+const SpreadsheetImportConfirmPage = lazy(async () => ({
+  default: (await import('../pages/appleFitness/SpreadsheetImportConfirmPage'))
+    .SpreadsheetImportConfirmPage,
+}))
 const SpreadsheetImportPage = lazy(async () => ({
   default: (await import('../pages/appleFitness/SpreadsheetImportPage'))
     .SpreadsheetImportPage,
 }))
-const SpreadsheetImportPreviewDetailPage = lazy(
-  () => import('../pages/appleFitness/SpreadsheetImportPreviewDetailPage'),
-)
+const SpreadsheetImportPreviewDetailPage = lazy(async () => ({
+  default: (
+    await import('../pages/appleFitness/SpreadsheetImportPreviewDetailPage')
+  ).SpreadsheetImportPreviewDetailPage,
+}))
 const SpreadsheetImportPreviewPage = lazy(async () => ({
   default: (await import('../pages/appleFitness/SpreadsheetImportPreviewPage'))
     .SpreadsheetImportPreviewPage,
@@ -32,7 +35,6 @@ const WorkoutAssignmentsPage = lazy(async () => ({
   default: (await import('../pages/assignments/WorkoutAssignmentsPage'))
     .WorkoutAssignmentsPage,
 }))
-const HelpPage = lazy(() => import('../pages/HelpPage'))
 const IconShowcasePage = lazy(async () => ({
   default: (await import('../pages/IconShowcasePage')).IconShowcasePage,
 }))
@@ -97,7 +99,6 @@ export function createProtectedRoutes() {
       <Route path="/workout-plans" element={<WorkoutPlansPage />} />
       <Route path="/workout-plans/create" element={<WorkoutPlanEditPage />} />
       <Route path="/workout-plans/:id/edit" element={<WorkoutPlanEditPage />} />
-      <Route path="/help" element={<HelpPage />} />
       <Route path="/apple-fitness" element={<AppleFitnessPage />} />
       <Route
         path="/apple-fitness/import-spreadsheet"

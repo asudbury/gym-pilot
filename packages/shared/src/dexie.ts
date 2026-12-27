@@ -6,7 +6,7 @@ type JsonRecord = {
   value: string;
 };
 
-export class GymPilotDatabase extends Dexie {
+class GymPilotDatabase extends Dexie {
   records!: Table<JsonRecord, string>;
 
   constructor(name = "gym-pilot-db") {
@@ -18,7 +18,7 @@ export class GymPilotDatabase extends Dexie {
   }
 }
 
-export const gymPilotDb = new GymPilotDatabase();
+const gymPilotDb = new GymPilotDatabase();
 
 const pendingWrites = new Map<string, Promise<void>>();
 

@@ -50,14 +50,3 @@ export function openAttendanceForm(
     selection: action.options.length > 1 ? 'attended' : action.kind,
   }
 }
-
-/**
- * Returns the attendance form state after a successful save, clearing the
- * pending session and resetting transient fields.
- */
-export function resetAttendanceFormAfterSave(): AttendanceFormState {
-  return {
-    ...createAttendanceFormState(),
-    message: 'Session saved.',
-  }
-}

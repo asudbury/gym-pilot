@@ -12,7 +12,7 @@ type FilterType =
 
 type DateRange = [Date, Date]
 
-export type TimelineChartPoint = {
+type TimelineChartPoint = {
   label: string
   count: number
 }

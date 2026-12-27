@@ -351,8 +351,6 @@ export async function loadSupabaseApplicationName(): Promise<string | null> {
   return snapshot.applicationName;
 }
 
-export const loadSupabaseProfileApplicationName = loadSupabaseApplicationName;
-
 export async function loadSupabaseProfileEmail(
   userId?: string,
 ): Promise<string | null> {

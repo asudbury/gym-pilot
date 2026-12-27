@@ -1,14 +1,13 @@
-import exercisesData from './data/exercises.json'
-import { exercisesSchema, type Exercise } from './exerciseSchema'
+import exercisesData from "./data/exercises.json";
+import { exercisesSchema, type Exercise } from "./exerciseSchema";
 
-const parsedExercises = exercisesSchema.parse(exercisesData)
-const exerciseLookupById = new Map(parsedExercises.map((exercise) => [exercise.id, exercise]))
+/** The exercise catalogue, validated against `exercisesSchema` at load time. */
+export const exercises: Exercise[] = exercisesSchema.parse(exercisesData);
 
-export { parsedExercises, exerciseLookupById }
-
-export const exercises: Exercise[] = parsedExercises
-export const exerciseData = parsedExercises
+export const exerciseLookupById = new Map(
+  exercises.map((exercise) => [exercise.id, exercise]),
+);
 
 export function findExerciseById(exerciseId: string) {
-  return exerciseLookupById.get(exerciseId)
+  return exerciseLookupById.get(exerciseId);
 }

@@ -7,7 +7,7 @@ type DashboardWidgetTone = Extract<
   'blue' | 'default' | 'emerald' | 'orange' | 'rose' | 'white'
 >
 
-export type DashboardLayoutDefinition = {
+type DashboardLayoutDefinition = {
   key: string
   label: string
   title: string
@@ -15,7 +15,7 @@ export type DashboardLayoutDefinition = {
   widgets: DashboardWidgetProps[] // Use the new DashboardWidgetProps type
 }
 
-export type DashboardWidgetProps = {
+type DashboardWidgetProps = {
   title: string
   description?: string
   to?: string
@@ -57,7 +57,7 @@ export function resolveDashboardViewModel(
   }
 }
 
-export function getDashboardLayoutDefinitions(
+function getDashboardLayoutDefinitions(
   userRoles: UserRole[],
 ): DashboardLayoutDefinition[] {
   const roles = new Set(userRoles)

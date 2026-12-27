@@ -12,36 +12,20 @@ export async function getAuditLogs(
   return getItems<AuditLog>(tableName, {
     userId,
     orderBy: {
-      column: 'created_at',
+      column: "created_at",
       options: { ascending: false },
     },
   });
 }
 
-/** Inserts a new audit log entry for `userId`. */
-export async function logAudit(
-    auditLog: Omit<AuditLog, "id" | "created_at" | "user_id">,
-    userId: string
-): Promise<{ data: unknown[] | null; error: PostgrestError | null }> {
-
-    const client = getSupabaseClient();
-    const fullAuditLog = {
-        ...auditLog,
-        user_id: userId,
-    };
-
-    return await client
-      .from(tableName)
-      .insert(fullAuditLog)
-      .select();
-}
-
 /** Deletes every row in the audit log table. Use with caution – intended for admin/dev use only. */
-export async function deleteAllAuditLogs(): Promise<{ data: unknown | null; error: PostgrestError | null }> {
-  
-    const client = getSupabaseClient();
-    return await client
-      .from(tableName)
-      .delete()
-      .neq("id", "00000000-0000-0000-0000-000000000000"); // Use a condition that is always true to delete all rows
+export async function deleteAllAuditLogs(): Promise<{
+  data: unknown | null;
+  error: PostgrestError | null;
+}> {
+  const client = getSupabaseClient();
+  return await client
+    .from(tableName)
+    .delete()
+    .neq("id", "00000000-0000-0000-0000-000000000000"); // Use a condition that is always true to delete all rows
 }

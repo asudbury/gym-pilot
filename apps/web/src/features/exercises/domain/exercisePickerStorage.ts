@@ -2,9 +2,7 @@ import type { Exercise } from '@gym-pilot/shared'
 import { getExerciseSlug } from '../../../utils/exerciseRouteUtils'
 import type { QuickLink } from '../../favourites/domain/quickLinks'
 
-export const EXERCISE_PICKER_RECENT_KEY = 'gym-pilot.exercise-picker.recent'
-export const EXERCISE_PICKER_FAVORITES_KEY =
-  'gym-pilot.exercise-picker.favorites'
+const EXERCISE_PICKER_RECENT_KEY = 'gym-pilot.exercise-picker.recent'
 
 export function normalizeExerciseIds(value: unknown): string[] {
   if (!Array.isArray(value)) {

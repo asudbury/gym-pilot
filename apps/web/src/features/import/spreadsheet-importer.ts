@@ -1,4 +1,4 @@
-export interface ParsedExercise {
+interface ParsedExercise {
   name: string
   reps: string
   sets: string
@@ -19,7 +19,7 @@ export interface ParsedSession {
 /** Splits a multi-exercise line like "(1) lat raises (2) bicep curls" into
  * individual exercise names. Returns a single-element array for plain names.
  */
-export function parseMultiExerciseNames(name: string): string[] {
+function parseMultiExerciseNames(name: string): string[] {
   const trimmed = name.trim()
   const matches = [...trimmed.matchAll(/\(\d+\)\s*([^()]+)/g)]
 

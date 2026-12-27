@@ -14,7 +14,7 @@ export type TimetableSession = {
   endTime?: string | null
 }
 
-export type TimetableDayGroup = {
+type TimetableDayGroup = {
   dateKey: string
   label: string
   sessions: TimetableSession[]
@@ -34,7 +34,7 @@ export type TimetableHeaderViewModel = {
   showIcon: boolean
 }
 
-export type TimetableAttendanceOption = {
+type TimetableAttendanceOption = {
   kind: 'attended' | 'taught'
   label: string
 }

@@ -13,12 +13,6 @@ export function DesktopOnly<T extends ElementType = 'div'>(
   return <ResponsiveVisibility {...props} visibleOn="desktop" />
 }
 
-export function TabletOnly<T extends ElementType = 'div'>(
-  props: DeviceVisibilityProps<T>,
-) {
-  return <ResponsiveVisibility {...props} visibleOn="tablet" />
-}
-
 export function MobileOnly<T extends ElementType = 'div'>(
   props: DeviceVisibilityProps<T>,
 ) {

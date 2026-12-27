@@ -11,7 +11,7 @@ const MAX_REPS_FOR_ESTIMATE = 12
 
 export type ProgressMetric = 'weight' | 'distance' | 'reps' | 'duration'
 
-export type ProgressEntry = {
+type ProgressEntry = {
   date: string
   weightKg: number | null
   reps: number | null

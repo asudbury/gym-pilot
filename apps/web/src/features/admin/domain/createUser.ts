@@ -1,18 +1,6 @@
 import type { UserRole } from '@gym-pilot/types'
 import type { SupabaseProfileUpdatePayload } from '@gym-pilot/shared'
 
-export type CreateUserProfilePayload = SupabaseProfileUpdatePayload & {
-  friendly_name: string
-}
-
-export type CreateUserFormValues = {
-  displayName: string
-  email: string
-  tempPassword: string
-  roles: UserRole[]
-  selectedTrainerId: string
-}
-
 export function getCreateUserRoleOptions(): UserRole[] {
   return ['admin', 'trainer', 'client']
 }

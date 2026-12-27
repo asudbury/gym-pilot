@@ -11,7 +11,7 @@
     "prepare": "husky install",
     "format": "prettier --write src",
     "lint": "eslint . && prettier --check \"src/**/*.{ts,tsx}\" && npm run typecheck",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -b",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },

@@ -42,24 +42,6 @@ export function Heading2({
   )
 }
 
-export function Heading3({
-  as,
-  children,
-  className = '',
-  ...props
-}: HeadingProps) {
-  const Component = as ?? 'h3'
-
-  return (
-    <Component
-      className={`text-lg sm:text-xl font-semibold leading-snug text-slate-900 transition-colors dark:text-slate-100 ${className}`.trim()}
-      {...props}
-    >
-      {children}
-    </Component>
-  )
-}
-
 export function Paragraph({
   as,
   children,

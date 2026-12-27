@@ -8,13 +8,6 @@ import {
   navigationItemIconClassName,
 } from './navigationItemStyles'
 
-type SavedSearch = {
-  id: string
-  label: string
-  searchTerm: string
-  selectedCategory: string | null
-}
-
 type FavouriteLinksMenuProps = {
   variant?: 'header' | 'menu'
   onMenuOpenChange?: (open: boolean) => void
@@ -152,5 +145,3 @@ export function FavouriteLinksMenu({
     </div>
   )
 }
-
-export type { SavedSearch }
