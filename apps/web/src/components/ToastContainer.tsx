@@ -12,17 +12,14 @@ export default function ToastContainer() {
       const detail = custom?.detail ?? { text: String(event) }
       const id = Date.now()
       setToasts((t) => [...t, { id, text: detail.text, tone: detail.tone }])
-      window.setTimeout(() => {
+      globalThis.setTimeout(() => {
         setToasts((t) => t.filter((x) => x.id !== id))
       }, 3000)
     }
 
-    window.addEventListener('gym-pilot-notification', handler as EventListener)
+    globalThis.addEventListener('gym-pilot-notification', handler)
     return () =>
-      window.removeEventListener(
-        'gym-pilot-notification',
-        handler as EventListener,
-      )
+      globalThis.removeEventListener('gym-pilot-notification', handler)
   }, [])
 
   if (!toasts.length) return null

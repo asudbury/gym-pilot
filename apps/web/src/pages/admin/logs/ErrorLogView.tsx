@@ -39,7 +39,7 @@ export function ErrorLogView({
         return
       }
 
-      setErrorLogs((data ?? []) as LogEntryRow[])
+      setErrorLogs(data ?? [])
       setLoading(false)
     })()
 

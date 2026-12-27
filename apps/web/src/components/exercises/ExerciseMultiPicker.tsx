@@ -43,7 +43,7 @@ export function ExerciseMultiPicker({
   const [recentExerciseIds, setRecentExerciseIds] = useState<string[]>(() =>
     typeof window === 'undefined'
       ? []
-      : readRecentExerciseIds(window.localStorage),
+      : readRecentExerciseIds(globalThis.localStorage),
   )
   const { favorites } = useFavouritesFeature()
 
@@ -76,7 +76,7 @@ export function ExerciseMultiPicker({
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      saveRecentExerciseIds(recentExerciseIds, window.localStorage)
+      saveRecentExerciseIds(recentExerciseIds, globalThis.localStorage)
     }
   }, [recentExerciseIds])
 

@@ -264,7 +264,7 @@ export function useAuthModule(users: User[]) {
       persistLogoutPending(false)
 
       if (redirectTo) {
-        window.location.assign(redirectTo)
+        globalThis.location.assign(redirectTo)
       }
     },
     [user],

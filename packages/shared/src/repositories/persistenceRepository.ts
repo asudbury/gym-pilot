@@ -95,7 +95,7 @@ export function createPersistenceRepository<TListResponse = unknown>(
             const remote = await loadRemote<T>(key);
 
             if (remote.found && remote.value !== null) {
-              return remote.value as T;
+              return remote.value;
             }
           } catch (error) {
             logPersistenceWarning("load-remote-after-local-miss", key, error);
@@ -110,7 +110,7 @@ export function createPersistenceRepository<TListResponse = unknown>(
             const remote = await loadRemote<T>(key);
 
             if (remote.found && remote.value !== null) {
-              return remote.value as T;
+              return remote.value;
             }
           } catch (remoteError) {
             logPersistenceWarning(

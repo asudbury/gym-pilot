@@ -12,7 +12,7 @@ import {
   saveSupabaseProfileName,
   signOutFromSupabase,
 } from '@gym-pilot/shared'
-import type { User, UserRole } from '@gym-pilot/types'
+import type { User } from '@gym-pilot/types'
 import type { AuthUser } from '../domain/authTypes'
 
 /**
@@ -67,14 +67,13 @@ export async function resolveSupabaseAuthUser(
       displayName
         .toLowerCase()
         .trim()
-        .replace(/[^a-z0-9]+/g, '-') || 'supabase-user'
+        .replaceAll(/[^a-z0-9]+/g, '-') || 'supabase-user'
     const resolvedRoles = normalizeUserRoles(
       matchingProfileUser?.roles,
       matchingProfileUser?.role,
     )
-    const resolvedRole = (matchingProfileUser?.role ??
-      resolvedRoles[0] ??
-      'client') as UserRole
+    const resolvedRole =
+      matchingProfileUser?.role ?? resolvedRoles[0] ?? 'client'
 
     if (accessState.isBlocked) {
       await signOutFromSupabase()

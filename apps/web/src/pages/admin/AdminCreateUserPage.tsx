@@ -45,7 +45,8 @@ function normalizeAdminEmail(email: string) {
   }
 
   return `${
-    trimmedEmail.replace(/\s+/g, '.').replace(/[^a-z0-9._-]/g, '') || 'user'
+    trimmedEmail.replaceAll(/\s+/g, '.').replaceAll(/[^a-z0-9._-]/g, '') ||
+    'user'
   }@gym-pilot.local`
 }
 
@@ -54,7 +55,7 @@ async function copyInviteLink(email: string) {
   try {
     const basePath =
       import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL
-    const inviteUrl = new URL(`${window.location.origin}${basePath}`)
+    const inviteUrl = new URL(`${globalThis.location.origin}${basePath}`)
     inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
     await navigator.clipboard.writeText(inviteUrl.toString())
   } catch {
@@ -112,7 +113,7 @@ export function AdminCreateUserPage() {
 
     if (
       newUserRoles.includes('admin') &&
-      !window.confirm('You are about to create an admin account. Continue?')
+      !globalThis.confirm('You are about to create an admin account. Continue?')
     ) {
       return
     }

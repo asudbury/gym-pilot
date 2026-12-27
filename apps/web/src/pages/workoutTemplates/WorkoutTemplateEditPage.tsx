@@ -158,9 +158,7 @@ export default function WorkoutTemplateEditPage() {
 
         {loading ? (
           <p className="mt-4">Loading…</p>
-        ) : !template ? (
-          <p className="mt-4">Template not found.</p>
-        ) : (
+        ) : template ? (
           <div className="mt-6">
             <label className="block text-sm font-medium text-slate-700">
               Template name
@@ -287,6 +285,8 @@ export default function WorkoutTemplateEditPage() {
               </div>
             </div>
           </div>
+        ) : (
+          <p className="mt-4">Template not found.</p>
         )}
         {null}
       </PageCard>

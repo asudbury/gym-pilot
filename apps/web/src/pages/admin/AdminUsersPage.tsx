@@ -147,7 +147,7 @@ export function AdminUsersPage() {
     const basePath =
       import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL
     const inviteUrl = new URL(
-      `${window.location.origin}${basePath}#${encodeURIComponent('/login')}`,
+      `${globalThis.location.origin}${basePath}#${encodeURIComponent('/login')}`,
     )
     inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
 

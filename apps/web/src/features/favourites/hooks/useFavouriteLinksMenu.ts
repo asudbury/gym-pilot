@@ -25,7 +25,7 @@ export function useFavouriteLinksMenu({
       return { searchTerm: '', selectedCategory: null, showImages: true }
     }
 
-    const savedFilters = window.sessionStorage.getItem(HOME_FILTER_KEY)
+    const savedFilters = globalThis.sessionStorage.getItem(HOME_FILTER_KEY)
 
     if (!savedFilters) {
       return { searchTerm: '', selectedCategory: null, showImages: true }
@@ -35,7 +35,7 @@ export function useFavouriteLinksMenu({
       const parsed = JSON.parse(savedFilters) as Partial<HomeFilters>
       return normalizeHomeFilters(parsed)
     } catch {
-      window.sessionStorage.removeItem(HOME_FILTER_KEY)
+      globalThis.sessionStorage.removeItem(HOME_FILTER_KEY)
       return { searchTerm: '', selectedCategory: null, showImages: true }
     }
   })
@@ -45,7 +45,7 @@ export function useFavouriteLinksMenu({
   const navigate = useNavigate()
 
   useEffect(() => {
-    window.sessionStorage.setItem(
+    globalThis.sessionStorage.setItem(
       HOME_FILTER_KEY,
       JSON.stringify(normalizeHomeFilters(homeFilters)),
     )
@@ -87,10 +87,13 @@ export function useFavouriteLinksMenu({
       setMenuOpen(true)
     }
 
-    window.addEventListener('gym-pilot-open-favourites-menu', handleOpenRequest)
+    globalThis.addEventListener(
+      'gym-pilot-open-favourites-menu',
+      handleOpenRequest,
+    )
 
     return () => {
-      window.removeEventListener(
+      globalThis.removeEventListener(
         'gym-pilot-open-favourites-menu',
         handleOpenRequest,
       )
@@ -109,10 +112,10 @@ export function useFavouriteLinksMenu({
       }
     }
 
-    window.addEventListener('keydown', handleShortcut)
+    globalThis.addEventListener('keydown', handleShortcut)
 
     return () => {
-      window.removeEventListener('keydown', handleShortcut)
+      globalThis.removeEventListener('keydown', handleShortcut)
     }
   }, [menuOpen])
 

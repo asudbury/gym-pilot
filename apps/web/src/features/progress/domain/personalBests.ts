@@ -38,7 +38,7 @@ function extractNumbers(value: string): number[] {
     (
       value
         // Read "62,5" as a decimal, but leave lists such as "60,70" alone
-        .replace(/(\d),(\d)(?!\d)/g, '$1.$2')
+        .replaceAll(/(\d),(\d)(?!\d)/g, '$1.$2')
         .match(/\d+(?:\.\d+)?/g) ?? []
     )
       .map(Number)

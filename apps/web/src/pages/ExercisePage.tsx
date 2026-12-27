@@ -43,7 +43,7 @@ export function ExercisePage() {
 
       await copyExerciseLinkToClipboard(exercise.id)
       setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
+      globalThis.setTimeout(() => setCopied(false), 1500)
     } catch {
       setCopied(false)
     }

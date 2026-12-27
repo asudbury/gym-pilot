@@ -39,7 +39,7 @@ export function ActivityLogView({
         return
       }
 
-      setActivityLogs((data ?? []) as ActivityLogEntryRow[])
+      setActivityLogs(data ?? [])
       setLoading(false)
     })()
 

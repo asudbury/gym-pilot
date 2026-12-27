@@ -14,7 +14,7 @@ function getSessionStorage(): StorageLike | null {
     return null
   }
 
-  return window.sessionStorage
+  return globalThis.sessionStorage
 }
 
 export async function readStoredSession(): Promise<AuthUser | null> {

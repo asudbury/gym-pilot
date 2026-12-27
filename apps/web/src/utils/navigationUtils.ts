@@ -86,7 +86,7 @@ export async function copyExerciseLinkToClipboard(
   const path = exercise ? getExercisePath(exercise) : `/exercise/${slug}`
   const baseUrl = new URL(
     import.meta.env.BASE_URL || '/',
-    window.location.origin,
+    globalThis.location.origin,
   )
   baseUrl.hash = path
   const shareUrl = baseUrl.toString()
@@ -109,5 +109,5 @@ export async function copyExerciseLinkToClipboard(
   document.body.appendChild(textArea)
   textArea.select()
   document.execCommand('copy')
-  document.body.removeChild(textArea)
+  textArea.remove()
 }

@@ -115,7 +115,7 @@ export function ExerciseList({
                     showExerciseImages={showExerciseImages}
                     isExerciseFavorite={isExerciseFavorite}
                     copiedId={copiedId ?? ''}
-                    onToggleFavoriteExercise={onToggleFavoriteExercise!}
+                    onToggleFavoriteExercise={onToggleFavoriteExercise}
                     onCopyUrl={onCopyUrl}
                     getExercisePath={getExercisePath}
                   />

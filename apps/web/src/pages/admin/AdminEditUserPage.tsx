@@ -83,7 +83,7 @@ export function AdminEditUserPage() {
 
       const roles = await loadSupabaseProfileRoles(userId)
       const next = mapProfileRow(
-        { ...(data ?? {}), user_id: userId, roles },
+        { ...data, user_id: userId, roles },
         emailLookup,
       )
 
@@ -153,7 +153,7 @@ export function AdminEditUserPage() {
         state: { statusMessage: `Profile for ${trimmedName} updated.` }, // This is a string, so it's fine.
       })
     } catch (err) {
-      logger.error('[AdminEditUser] Could not save profile', err as Error)
+      logger.error('[AdminEditUser] Could not save profile', err)
       setStatusMessage('Could not save the profile changes.')
       setStatusType('error')
     } finally {
@@ -240,7 +240,7 @@ export function AdminEditUserPage() {
                       ? ''
                       : import.meta.env.BASE_URL
                   const inviteUrl = new URL(
-                    `${window.location.origin}${basePath}#${encodeURIComponent('/login')}`,
+                    `${globalThis.location.origin}${basePath}#${encodeURIComponent('/login')}`,
                   )
                   inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
                   void copy(inviteUrl.toString())

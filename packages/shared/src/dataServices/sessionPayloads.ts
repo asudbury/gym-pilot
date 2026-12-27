@@ -33,7 +33,7 @@ function trimmedOrNull(value: string | null | undefined): string | null {
 }
 
 function idOrNull(value: string | number | null | undefined): string | null {
-  return value != null ? String(value) : null;
+  return value == null ? null : String(value);
 }
 
 export type AttendanceInput = {

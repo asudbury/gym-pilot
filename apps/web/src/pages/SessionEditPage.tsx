@@ -125,7 +125,7 @@ export function SessionEditPage() {
       const normalizedRating = getSessionEntryRating({
         ...entry,
         rating: rating ?? entry.rating,
-      } as UserSession)
+      })
 
       const nextEntry = {
         ...entry,
@@ -175,7 +175,7 @@ export function SessionEditPage() {
       >
         {entry ? (
           <div className="m-0 bg-white p-0 sm:m-4 sm:rounded-2xl sm:border sm:border-slate-200 sm:p-4">
-            {entry.session_type !== 'solo' ? (
+            {entry.session_type === 'solo' ? null : (
               <div className="mt-4 flex flex-col gap-2">
                 <span className="text-sm font-medium text-slate-700">Role</span>
                 <OptionSelector
@@ -187,7 +187,7 @@ export function SessionEditPage() {
                   }
                 />
               </div>
-            ) : null}
+            )}
 
             {entry.session_type === 'solo' ? (
               <label className="mt-4 flex flex-col gap-1 text-sm text-slate-700">

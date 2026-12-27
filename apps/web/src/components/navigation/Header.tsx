@@ -170,12 +170,12 @@ export function Header({
 
                 <FavouriteLinksMenu variant="header" />
 
-                {!showRestrictedBadge ? (
+                {showRestrictedBadge ? null : (
                   <NavigationMenuList
                     className="flex min-w-0 flex-wrap items-center justify-end gap-2"
                     items={desktopMenuItems.filter((item) => item.to !== '/')}
                   />
-                ) : null}
+                )}
 
                 <button
                   type="button"

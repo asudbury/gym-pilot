@@ -22,7 +22,7 @@ export function resolveAuthUserProfileNameUpdate(
     trimmedName
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9]+/g, '-') || 'user'
+      .replaceAll(/[^a-z0-9]+/g, '-') || 'user'
 
   return {
     user: {

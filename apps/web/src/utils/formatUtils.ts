@@ -1,7 +1,7 @@
 export const formatLabel = (value?: string | null) => {
   const input = value ?? ''
   return input
-    .replace(/_/g, ' ')
+    .replaceAll('_', ' ')
     .split(/\s+/)
     .filter(Boolean)
     .map((word, index) => {

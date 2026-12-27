@@ -35,8 +35,8 @@ export function buildUserSlug(name: string): string {
     name
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "") || "user"
+      .replaceAll(/[^a-z0-9]+/g, "-")
+      .replaceAll(/(^-|-$)/g, "") || "user"
   );
 }
 
@@ -83,10 +83,10 @@ export function UsersProvider({ children }: Readonly<{ children: ReactNode }>) {
     const handleAuthUpdated = () => void refreshUsers();
 
     void refreshUsers();
-    window.addEventListener(AUTH_UPDATED_EVENT, handleAuthUpdated);
+    globalThis.addEventListener(AUTH_UPDATED_EVENT, handleAuthUpdated);
 
     return () =>
-      window.removeEventListener(AUTH_UPDATED_EVENT, handleAuthUpdated);
+      globalThis.removeEventListener(AUTH_UPDATED_EVENT, handleAuthUpdated);
   }, [refreshUsers]);
 
   const value = useMemo(() => ({ users, refreshUsers }), [users, refreshUsers]);

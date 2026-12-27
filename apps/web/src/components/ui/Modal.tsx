@@ -58,7 +58,7 @@ export function Modal({
       }
 
       const firstElement = focusableElements[0]
-      const lastElement = focusableElements[focusableElements.length - 1]
+      const lastElement = focusableElements.at(-1) ?? firstElement
       const activeElement = document.activeElement
 
       if (event.shiftKey && activeElement === firstElement) {
@@ -73,7 +73,7 @@ export function Modal({
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', handleEscape)
     document.addEventListener('keydown', handleTabKey)
-    window.setTimeout(() => {
+    globalThis.setTimeout(() => {
       const firstFocusable =
         dialogElement?.querySelector<HTMLElement>(focusableSelector)
       if (firstFocusable) {

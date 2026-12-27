@@ -33,8 +33,8 @@ function getDeviceContext() {
     navigator.maxTouchPoints > 0,
   );
   const hasCoarsePointer =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(pointer: coarse)").matches;
+    typeof globalThis.matchMedia === "function" &&
+    globalThis.matchMedia("(pointer: coarse)").matches;
 
   const isMobileUserAgent = /android|iphone|ipod|ipad|mobile/i.test(userAgent);
   const isTabletUserAgent = /ipad|tablet/i.test(userAgent);
@@ -112,7 +112,7 @@ function buildSupabaseUserActivityEventData(
 
   const deviceContext = getDeviceContext();
   const hostname =
-    typeof window !== "undefined" ? window.location?.hostname : undefined;
+    typeof window === "undefined" ? undefined : globalThis.location?.hostname;
 
   return {
     ...sanitizedPayload,

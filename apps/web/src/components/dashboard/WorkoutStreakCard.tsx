@@ -39,11 +39,14 @@ export function WorkoutStreakCard({
     }
 
     void loadSessions()
-    window.addEventListener(PENDING_SESSIONS_UPDATED_EVENT, loadSessions)
+    globalThis.addEventListener(PENDING_SESSIONS_UPDATED_EVENT, loadSessions)
 
     return () => {
       isActive = false
-      window.removeEventListener(PENDING_SESSIONS_UPDATED_EVENT, loadSessions)
+      globalThis.removeEventListener(
+        PENDING_SESSIONS_UPDATED_EVENT,
+        loadSessions,
+      )
     }
   }, [userId])
 

@@ -120,10 +120,7 @@ export async function getItems<T>(
     query = query.order(options.orderBy.column, options.orderBy.options);
   }
 
-  return query as unknown as Promise<{
-    data: T[] | null;
-    error: PostgrestError | null;
-  }>;
+  return query;
 }
 
 /** Fetches a single row from `tableName` by optional `userId` and/or `id`.

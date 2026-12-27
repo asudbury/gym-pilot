@@ -40,7 +40,7 @@ export function buildAppSettingsMap(
       return;
     }
 
-    const normalizedKey = record.setting_key as AppSettingKey;
+    const normalizedKey = record.setting_key;
     const normalizedValue = record.setting_value ?? settings[normalizedKey];
 
     settings[normalizedKey] = normalizedValue;

@@ -13,7 +13,8 @@ export function useInstallHint() {
       return
     }
 
-    const dismissed = window.localStorage.getItem(INSTALL_HINT_KEY) === 'true'
+    const dismissed =
+      globalThis.localStorage.getItem(INSTALL_HINT_KEY) === 'true'
 
     if (isInstalled || !isApple || dismissed) {
       setShowInstallHint(false)
@@ -27,7 +28,7 @@ export function useInstallHint() {
     setShowInstallHint(value)
 
     if (typeof window !== 'undefined' && !value) {
-      window.localStorage.setItem(INSTALL_HINT_KEY, 'true')
+      globalThis.localStorage.setItem(INSTALL_HINT_KEY, 'true')
     }
   }
 

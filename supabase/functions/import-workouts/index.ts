@@ -105,7 +105,7 @@ export default {
           .select(
             "original_id, display_name, start_date, duration, energy, energy_unit",
           )
-          .eq("user_id", user!.id);
+          .eq("user_id", user.id);
 
       if (existingWorkoutsError) {
         console.log("Error fetching existing workouts:", existingWorkoutsError);
@@ -117,7 +117,7 @@ export default {
         if (workout.original_id) {
           existingByOriginalId.set(
             workout.original_id,
-            workout as ImportedWorkoutRecord,
+            workout,
           );
         }
       }

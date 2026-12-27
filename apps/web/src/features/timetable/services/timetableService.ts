@@ -115,7 +115,7 @@ function normalizeSessions(payload: unknown): TimetableSession[] {
   }
 
   if (isRecord(payload)) {
-    const candidate = payload as Record<string, unknown>
+    const candidate = payload
 
     for (const key of ['sessions', 'items', 'classTimes']) {
       const nested = candidate[key]

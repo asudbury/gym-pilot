@@ -55,14 +55,14 @@ export function LoginPage() {
   }, [email])
 
   useEffect(() => {
-    const expiredNotice = window.sessionStorage.getItem(
+    const expiredNotice = globalThis.sessionStorage.getItem(
       'gym-pilot-auth-expired',
     )
 
     if (expiredNotice) {
       setAuthMessageTone('error')
       setAuthMessage(expiredNotice)
-      window.sessionStorage.removeItem('gym-pilot-auth-expired')
+      globalThis.sessionStorage.removeItem('gym-pilot-auth-expired')
     }
   }, [])
 
@@ -77,12 +77,12 @@ export function LoginPage() {
       setCapsLockOn(Boolean(event.getModifierState?.('CapsLock')))
     }
 
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('keyup', handleKeyUp)
+    globalThis.addEventListener('keydown', handleKeyDown)
+    globalThis.addEventListener('keyup', handleKeyUp)
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('keyup', handleKeyUp)
+      globalThis.removeEventListener('keydown', handleKeyDown)
+      globalThis.removeEventListener('keyup', handleKeyUp)
     }
   }, [])
 

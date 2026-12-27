@@ -25,7 +25,7 @@ export function resolveHomeViewModel(filters: HomeFilters) {
   const hasCategoryFilter = normalizedCategory !== null || hasExplicitAll
 
   return {
-    exerciseList: exercises as HomeExercise[],
+    exerciseList: exercises,
     categories: [
       'All',
       ...Array.from(

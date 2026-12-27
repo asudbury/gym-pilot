@@ -68,8 +68,8 @@ export function RestTimer({ className = '' }: { className?: string }) {
     }
 
     tick()
-    const interval = window.setInterval(tick, 250)
-    return () => window.clearInterval(interval)
+    const interval = globalThis.setInterval(tick, 250)
+    return () => globalThis.clearInterval(interval)
   }, [endsAt])
 
   const isRunning = endsAt !== null

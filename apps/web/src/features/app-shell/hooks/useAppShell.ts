@@ -48,7 +48,7 @@ export function useAppShell() {
       return { searchTerm: '', selectedCategory: null, showImages: true }
     }
 
-    const savedFilters = window.sessionStorage.getItem(HOME_FILTER_KEY)
+    const savedFilters = globalThis.sessionStorage.getItem(HOME_FILTER_KEY)
 
     if (!savedFilters) {
       return { searchTerm: '', selectedCategory: null, showImages: true }
@@ -58,7 +58,7 @@ export function useAppShell() {
       const parsed = JSON.parse(savedFilters) as Partial<HomeFilters>
       return normalizeHomeFilters(parsed)
     } catch {
-      window.sessionStorage.removeItem(HOME_FILTER_KEY)
+      globalThis.sessionStorage.removeItem(HOME_FILTER_KEY)
       return { searchTerm: '', selectedCategory: null, showImages: true }
     }
   })
@@ -66,7 +66,7 @@ export function useAppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    window.sessionStorage.setItem(
+    globalThis.sessionStorage.setItem(
       HOME_FILTER_KEY,
       JSON.stringify(normalizeHomeFilters(homeFilters)),
     )
@@ -82,14 +82,14 @@ export function useAppShell() {
     logger.info('[App] Handling Supabase auth callback', { pathname, search })
 
     void client.auth
-      .exchangeCodeForSession(window.location.href)
+      .exchangeCodeForSession(globalThis.location.href)
       .then(({ error }) => {
         if (error) {
           logger.error('Supabase auth callback failed', error)
           return
         }
 
-        window.location.assign(getHashHomeUrl())
+        globalThis.location.assign(getHashHomeUrl())
       })
   }, [pathname, search])
 

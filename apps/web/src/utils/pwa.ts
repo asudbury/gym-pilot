@@ -1,15 +1,17 @@
 type NavigatorWithStandalone = Navigator & { standalone?: boolean }
 
-export function isAppleDevice(userAgent = window.navigator.userAgent): boolean {
+export function isAppleDevice(
+  userAgent = globalThis.navigator.userAgent,
+): boolean {
   return /iPhone|iPad|iPod/i.test(userAgent)
 }
 
 export function isInstalledAsApp(
-  navigatorRef: NavigatorWithStandalone = window.navigator as NavigatorWithStandalone,
+  navigatorRef: NavigatorWithStandalone = globalThis.navigator,
 ): boolean {
   return Boolean(
     navigatorRef.standalone ||
-    window.matchMedia('(display-mode: standalone)').matches,
+    globalThis.matchMedia('(display-mode: standalone)').matches,
   )
 }
 

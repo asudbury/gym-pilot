@@ -26,11 +26,7 @@ export async function loadAppSettings(): Promise<
     return getDefaultAppSettings();
   }
 
-  return buildAppSettingsMap(
-    (data ?? []) as Array<
-      Partial<{ setting_key: AppSettingKey; setting_value: AppSettingValue }>
-    >,
-  );
+  return buildAppSettingsMap(data ?? []);
 }
 
 export async function loadAppSetting(
@@ -41,9 +37,7 @@ export async function loadAppSetting(
   const defaultSettings = getDefaultAppSettings();
   const resolvedValue = settings[key] ?? defaultSettings[key];
 
-  return typeof resolvedValue === "undefined"
-    ? (fallback ?? null)
-    : resolvedValue;
+  return resolvedValue === undefined ? (fallback ?? null) : resolvedValue;
 }
 
 export async function saveAppSetting(

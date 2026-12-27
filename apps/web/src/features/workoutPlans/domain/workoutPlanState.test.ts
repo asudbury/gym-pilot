@@ -48,7 +48,7 @@ describe('buildPlanSessionsFromRows', () => {
       },
     ]
 
-    const result = buildPlanSessionsFromRows(sessions as any, exercises as any)
+    const result = buildPlanSessionsFromRows(sessions, exercises)
 
     expect(result).toHaveLength(2)
     expect(result[0].planItems).toHaveLength(1)
@@ -202,7 +202,7 @@ describe('buildPlanSessionsFromRows', () => {
       },
     ]
 
-    const result = buildPlanSessionsFromRows(sessions as any, exercises as any)
+    const result = buildPlanSessionsFromRows(sessions, exercises)
 
     expect(result[0].planItems.map((item) => item.id)).toEqual([
       'exercise-1',

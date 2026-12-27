@@ -66,11 +66,11 @@ export async function saveTimetableAttendance(
     let query = client.from(SESSION_TABLE).select("id").eq("user_id", userId);
 
     query =
-      input.sessionId != null
-        ? query.eq("session_id", String(input.sessionId))
-        : query
+      input.sessionId == null
+        ? query
             .eq("class_id", String(input.classId))
-            .eq("start_at", input.startedAt as string);
+            .eq("start_at", input.startedAt as string)
+        : query.eq("session_id", String(input.sessionId));
 
     const { data, error: selectError } = await query.limit(1);
 

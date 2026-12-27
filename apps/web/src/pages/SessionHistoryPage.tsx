@@ -69,14 +69,14 @@ export function SessionHistoryPage() {
       void loadEntries()
     }
 
-    window.addEventListener(
+    globalThis.addEventListener(
       'gym-pilot-session-history-updated',
       handleHistoryUpdated,
     )
 
     return () => {
       isActive = false
-      window.removeEventListener(
+      globalThis.removeEventListener(
         'gym-pilot-session-history-updated',
         handleHistoryUpdated,
       )

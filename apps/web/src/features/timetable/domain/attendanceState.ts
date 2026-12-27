@@ -68,7 +68,7 @@ export function resolveAttendanceInstructorName(
   session: TimetableSession,
 ): string | null {
   const instructor = session.instructorName ?? session.instructorId
-  return instructor != null ? String(instructor) : null
+  return instructor == null ? null : String(instructor)
 }
 
 /**

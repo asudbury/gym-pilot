@@ -91,7 +91,7 @@ export function resolveTimetableErrorMessage(input: {
   statusText?: string | null
   details?: string | null
 }): string {
-  const status = input.status != null ? String(input.status) : ''
+  const status = input.status == null ? '' : String(input.status)
   const statusText = input.statusText?.trim()
   const details = input.details?.trim()
 
@@ -174,11 +174,11 @@ export function resolveTimetableHeaderViewModel(input: {
   const isVirginBrand = rawGymBrand.toLowerCase() === 'virgin'
   const hasGymDetails = Boolean(rawGymBrand || rawGymName)
 
-  const displayGymName = !rawGymName
-    ? 'Gym not selected'
-    : isVirginBrand && /^\d+$/.test(rawGymName)
+  const displayGymName = rawGymName
+    ? isVirginBrand && /^\d+$/.test(rawGymName)
       ? resolvedClubName || rawGymName
       : rawGymName
+    : 'Gym not selected'
 
   const subtitle = hasGymDetails
     ? [rawGymBrand, displayGymName].filter(Boolean).join(' ').trim()
@@ -249,9 +249,9 @@ export function resolveTimetableViewModel(input: {
         const name = session.instructorName?.trim()
         return name
           ? [name]
-          : session.instructorId != null
-            ? [String(session.instructorId)]
-            : []
+          : session.instructorId == null
+            ? []
+            : [String(session.instructorId)]
       }),
     ),
   ).sort((left, right) => left.localeCompare(right))

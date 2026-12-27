@@ -28,11 +28,14 @@ export function useBroadcastMessage() {
       void refreshBroadcastMessage()
     }
 
-    window.addEventListener('gym-pilot-settings-updated', handleSettingsUpdated)
+    globalThis.addEventListener(
+      'gym-pilot-settings-updated',
+      handleSettingsUpdated,
+    )
 
     return () => {
       isActive = false
-      window.removeEventListener(
+      globalThis.removeEventListener(
         'gym-pilot-settings-updated',
         handleSettingsUpdated,
       )

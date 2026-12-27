@@ -54,7 +54,7 @@ export function LinkAppleWorkoutPage() {
         }
       } catch (error) {
         if (isActive) {
-          setErrorMessage(error as DisplayableError)
+          setErrorMessage(error)
         }
       }
     }
@@ -95,7 +95,7 @@ export function LinkAppleWorkoutPage() {
         }
       } catch (error) {
         if (isActive) {
-          setErrorMessage(error as DisplayableError)
+          setErrorMessage(error)
         }
       }
     }

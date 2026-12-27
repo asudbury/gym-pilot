@@ -27,7 +27,7 @@ export function usePendingSessions(userId: string | undefined) {
       const result = await syncPendingSessions(userId)
       setWasRejected(result.rejected)
       if (result.uploaded > 0) {
-        window.dispatchEvent(
+        globalThis.dispatchEvent(
           new CustomEvent('gym-pilot-session-history-updated'),
         )
       }
@@ -68,16 +68,19 @@ export function usePendingSessions(userId: string | undefined) {
     void refreshCount()
     void sync()
 
-    window.addEventListener(PENDING_SESSIONS_UPDATED_EVENT, refreshCount)
-    window.addEventListener('online', handleConnectionChange)
-    window.addEventListener('offline', handleConnectionChange)
+    globalThis.addEventListener(PENDING_SESSIONS_UPDATED_EVENT, refreshCount)
+    globalThis.addEventListener('online', handleConnectionChange)
+    globalThis.addEventListener('offline', handleConnectionChange)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       isActive = false
-      window.removeEventListener(PENDING_SESSIONS_UPDATED_EVENT, refreshCount)
-      window.removeEventListener('online', handleConnectionChange)
-      window.removeEventListener('offline', handleConnectionChange)
+      globalThis.removeEventListener(
+        PENDING_SESSIONS_UPDATED_EVENT,
+        refreshCount,
+      )
+      globalThis.removeEventListener('online', handleConnectionChange)
+      globalThis.removeEventListener('offline', handleConnectionChange)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [userId, sync])

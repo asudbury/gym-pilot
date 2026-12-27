@@ -43,7 +43,7 @@ export function mapProfileRow(
   emailLookup: Map<string, string | null>,
 ): AdminProfileRowLike {
   const friendlyNameValue = row.friendly_name
-  const emailValue = (row as Record<string, unknown>).email
+  const emailValue = row.email
 
   return {
     id: String(row.user_id ?? ''),

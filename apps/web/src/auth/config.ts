@@ -21,6 +21,6 @@ export function resolveAuthProtectionEnabled({
 export const AUTH_PROTECTION_ENABLED = resolveAuthProtectionEnabled({
   bypassRequested: import.meta.env?.VITE_AUTH_PROTECTION_ENABLED === 'false',
   hostname:
-    typeof window === 'undefined' ? undefined : window.location.hostname,
+    typeof window === 'undefined' ? undefined : globalThis.location.hostname,
   isDevelopment: import.meta.env.DEV,
 })

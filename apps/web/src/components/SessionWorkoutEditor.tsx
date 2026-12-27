@@ -9,7 +9,7 @@ import { ItemControls } from './ItemControls'
 import { Button } from './ui/Button'
 
 function createUuid() {
-  return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (char) =>
+  return '10000000-1000-4000-8000-100000000000'.replaceAll(/[018]/g, (char) =>
     (
       Number(char) ^
       ((crypto.getRandomValues(new Uint8Array(1))[0] & 15) >>
@@ -197,32 +197,28 @@ export function SessionWorkoutEditor({
               <div className="mt-3 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
                 <div className="flex flex-col gap-2 md:flex-row">
                   {item.category === 'exercise' ? (
-                    <>
-                      <ExerciseMultiPicker
-                        isOpen={showEditExercisePicker === item.id}
-                        onSelectExercises={(exercises) => {
-                          const newItems = exercises.map((exercise) => ({
-                            category: 'exercise' as const,
-                            exercise_name: formatLabel(exercise.name),
-                            exercise_id: exercise.id,
-                          }))
-                          const itemsWithoutOld = removeSessionWorkoutItem(
-                            items,
-                            index,
-                          )
-                          const finalItems = addSessionWorkoutItems(
-                            itemsWithoutOld,
-                            newItems,
-                          )
-                          onChange(finalItems)
-                          setExpandedItemId(
-                            finalItems[finalItems.length - 1]?.id ?? null,
-                          )
-                          setShowEditExercisePicker(null)
-                        }}
-                        onCancel={() => setShowEditExercisePicker(null)}
-                      />
-                    </>
+                    <ExerciseMultiPicker
+                      isOpen={showEditExercisePicker === item.id}
+                      onSelectExercises={(exercises) => {
+                        const newItems = exercises.map((exercise) => ({
+                          category: 'exercise' as const,
+                          exercise_name: formatLabel(exercise.name),
+                          exercise_id: exercise.id,
+                        }))
+                        const itemsWithoutOld = removeSessionWorkoutItem(
+                          items,
+                          index,
+                        )
+                        const finalItems = addSessionWorkoutItems(
+                          itemsWithoutOld,
+                          newItems,
+                        )
+                        onChange(finalItems)
+                        setExpandedItemId(finalItems.at(-1)?.id ?? null)
+                        setShowEditExercisePicker(null)
+                      }}
+                      onCancel={() => setShowEditExercisePicker(null)}
+                    />
                   ) : (
                     <input
                       value={item.exercise_name || ''}

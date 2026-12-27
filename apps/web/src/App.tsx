@@ -24,8 +24,8 @@ function App() {
   // Add PWA class to HTML element if in standalone mode
   useEffect(() => {
     const isPwa =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone: boolean }).standalone
+      globalThis.matchMedia('(display-mode: standalone)').matches ||
+      (globalThis.navigator as unknown as { standalone: boolean }).standalone
     if (isPwa) {
       document.documentElement.classList.add('pwa')
     } else {

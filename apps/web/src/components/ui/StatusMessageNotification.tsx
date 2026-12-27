@@ -43,7 +43,7 @@ export function StatusMessageNotification({
       typeof message === 'object' &&
       message !== null &&
       'message' in message &&
-      typeof (message as { message: unknown }).message === 'string'
+      typeof message.message === 'string'
     ) {
       return (message as { message: string }).message
     }

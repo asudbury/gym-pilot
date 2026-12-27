@@ -33,13 +33,7 @@ export async function getUserSessionWorkoutItemsForSession(
 }> {
   const client = getSupabaseClient();
 
-  return client
-    .from(tableName)
-    .select("*")
-    .eq("session_id", sessionId) as unknown as Promise<{
-    data: UserSessionWorkoutItem[] | null;
-    error: PostgrestError | null;
-  }>;
+  return client.from(tableName).select("*").eq("session_id", sessionId);
 }
 
 /** Retrieves a single workout item by `id` scoped to `userId`. */

@@ -76,19 +76,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
       void refreshSupabaseSession()
     }
 
-    window.addEventListener('gym-pilot-auth-updated', handleAuthStateChanged)
+    globalThis.addEventListener(
+      'gym-pilot-auth-updated',
+      handleAuthStateChanged,
+    )
     // Session checks are skipped while offline, so run one on reconnecting.
-    window.addEventListener('online', handleAuthStateChanged)
+    globalThis.addEventListener('online', handleAuthStateChanged)
 
     void hydrateSession()
     void refreshSupabaseSession()
 
     return () => {
-      window.removeEventListener(
+      globalThis.removeEventListener(
         'gym-pilot-auth-updated',
         handleAuthStateChanged,
       )
-      window.removeEventListener('online', handleAuthStateChanged)
+      globalThis.removeEventListener('online', handleAuthStateChanged)
     }
   }, [hydrateSession, refreshSupabaseSession])
 

@@ -64,8 +64,8 @@ function parseAdditionalItems(input?: string | null): string[] {
 function slugifyAdditionalItem(item: string, index: number): string {
   const normalized = item
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '')
 
   return normalized || `additional-item-${index + 1}`
 }
@@ -125,7 +125,7 @@ export function buildAssignmentCreatePayload(
   })
 
   if (additionalItems.length > 0) {
-    const additionalSession = sessions[sessions.length - 1]
+    const additionalSession = sessions.at(-1)
 
     if (additionalSession) {
       exercises.push(
@@ -249,5 +249,5 @@ export async function createAssignmentFromPlan(
     description: input.description ?? undefined,
     goal: input.goal ?? undefined,
     notes: input.notes ?? undefined,
-  } as Assignment
+  }
 }

@@ -65,7 +65,7 @@ export function TimetablePage() {
   const [selectedClubId, setSelectedClubId] = useState(() =>
     resolveInitialTimetableClubId(
       user?.gymName,
-      readStoredTimetableClubId(window.localStorage, TIMETABLE_CLUB_KEY),
+      readStoredTimetableClubId(globalThis.localStorage, TIMETABLE_CLUB_KEY),
     ),
   )
   const [isChangingClub, setIsChangingClub] = useState(false)
@@ -129,12 +129,12 @@ export function TimetablePage() {
   useEffect(() => {
     // Prefill handling from query params (e.g. ?prefill=class)
     try {
-      const params = new URLSearchParams(window.location.search)
+      const params = new URLSearchParams(globalThis.location.search)
       const prefill = params.get('prefill')
       if (prefill === 'class') {
         setActiveClassName('all')
         setHighlightClassFilter(true)
-        window.setTimeout(() => setHighlightClassFilter(false), 2500)
+        globalThis.setTimeout(() => setHighlightClassFilter(false), 2500)
         // focus the class select when available
         setTimeout(() => classSelectRef.current?.focus(), 300)
       }
@@ -148,7 +148,7 @@ export function TimetablePage() {
 
     setAttendanceState(
       readTimetableAttendanceState(
-        window.localStorage,
+        globalThis.localStorage,
         TIMETABLE_ATTENDANCE_KEY,
       ),
     )
@@ -160,7 +160,7 @@ export function TimetablePage() {
     }
 
     writeTimetableAttendanceState(
-      window.localStorage,
+      globalThis.localStorage,
       TIMETABLE_ATTENDANCE_KEY,
       attendanceState,
     )
@@ -299,7 +299,7 @@ export function TimetablePage() {
 
     if (!isLoggedIn) {
       writeStoredTimetableClubId(
-        window.localStorage,
+        globalThis.localStorage,
         TIMETABLE_CLUB_KEY,
         nextClubId,
       )

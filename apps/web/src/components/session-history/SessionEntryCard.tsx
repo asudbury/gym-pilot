@@ -111,7 +111,7 @@ export function SessionEntryCard({
 
         {deleteEntry && (
           <div className="flex flex-wrap gap-2">
-            {pendingDeleteEntryId !== entry.id ? (
+            {pendingDeleteEntryId === entry.id ? null : (
               <Button
                 type="button"
                 onClick={(e) => {
@@ -123,7 +123,7 @@ export function SessionEntryCard({
                 <DecorativeIcon icon="edit" className="h-4 w-4" />
                 <span>Edit</span>
               </Button>
-            ) : null}
+            )}
             {pendingDeleteEntryId === entry.id ? (
               <>
                 <Button

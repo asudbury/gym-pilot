@@ -52,9 +52,9 @@ export const AppleFitnessPage: React.FC = () => {
 
         // Validate parsed components
         if (
-          isNaN(year) ||
-          isNaN(month) ||
-          isNaN(day) ||
+          Number.isNaN(year) ||
+          Number.isNaN(month) ||
+          Number.isNaN(day) ||
           month < 0 ||
           month > 11 ||
           day < 1 ||
@@ -65,7 +65,7 @@ export const AppleFitnessPage: React.FC = () => {
 
         const date = new Date(year, month, day)
 
-        if (!isNaN(date.getTime())) {
+        if (!Number.isNaN(date.getTime())) {
           return date
         }
       }
@@ -160,7 +160,7 @@ export const AppleFitnessPage: React.FC = () => {
             break
           }
 
-          const payload = (importResult ?? {}) as ImportWorkoutsResponse
+          const payload = importResult ?? {}
 
           if (payload.error) {
             setError(`Import failed: ${payload.error}`)

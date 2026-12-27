@@ -1,4 +1,4 @@
-import type { User, UserRole } from '@gym-pilot/types'
+import type { User } from '@gym-pilot/types'
 import type { AuthUser } from './authTypes'
 
 export function toAuthUser(user: User | null | undefined): AuthUser | null {
@@ -10,8 +10,8 @@ export function toAuthUser(user: User | null | undefined): AuthUser | null {
     id: user.id,
     name: user.name,
     slug: user.slug,
-    role: (user.role ?? user.roles?.[0] ?? 'client') as UserRole,
-    roles: (user.roles ?? []) as UserRole[],
+    role: user.role ?? user.roles?.[0] ?? 'client',
+    roles: user.roles ?? [],
     trainerId: user.trainerId ?? null,
     applicationName: user.applicationName ?? null,
     gymBrand: user.gymBrand ?? null,

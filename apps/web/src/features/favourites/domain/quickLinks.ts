@@ -53,8 +53,8 @@ export function normalizeFavouriteStorageValue(
           Boolean(
             item &&
             typeof item === 'object' &&
-            typeof (item as QuickLink).path === 'string' &&
-            typeof (item as QuickLink).label === 'string',
+            typeof item.path === 'string' &&
+            typeof item.label === 'string',
           ),
         )
       : []

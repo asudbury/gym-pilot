@@ -1,4 +1,4 @@
-import type { User, UserRole } from '@gym-pilot/types'
+import type { User } from '@gym-pilot/types'
 import { GymClubSelector } from '../../components/GymClubSelector'
 import { appTokens } from '../../constants/tokens'
 import {
@@ -45,10 +45,7 @@ export function UserProfileForm({
                   checked={checked}
                   onChange={() => {
                     onUpdate({
-                      roles: toggleRoleSelection(
-                        draft.roles as UserRole[],
-                        role,
-                      ),
+                      roles: toggleRoleSelection(draft.roles, role),
                     })
                   }}
                 />
@@ -105,8 +102,7 @@ export function UserProfileForm({
           value={draft.accountTier}
           onChange={(event) =>
             onUpdate({
-              accountTier: event.target.value as
-                'free' | 'bronze' | 'silver' | 'gold',
+              accountTier: event.target.value,
             })
           }
           className="mt-1 w-full rounded-full border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"

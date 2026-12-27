@@ -2,10 +2,12 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
 declare global {
-  interface Window {
-    dataLayer?: unknown[]
-    gtag?: (...args: unknown[]) => void
-  }
+  // Globals set up by the Google Analytics tag. `var` is required to declare
+  // a property of globalThis.
+  // eslint-disable-next-line no-var
+  var dataLayer: unknown[] | undefined
+  // eslint-disable-next-line no-var
+  var gtag: ((...args: unknown[]) => void) | undefined
 }
 
 const ANALYTICS_ID = 'G-P2QV3LZH5Y'
@@ -15,7 +17,7 @@ export function GoogleAnalytics() {
   const location = useLocation()
 
   useEffect(() => {
-    if (!ANALYTICS_ENABLED || window.location.hostname === 'localhost') {
+    if (!ANALYTICS_ENABLED || globalThis.location.hostname === 'localhost') {
       return
     }
 
@@ -27,15 +29,15 @@ export function GoogleAnalytics() {
       document.head.appendChild(analyticsScript)
     }
 
-    window.dataLayer = window.dataLayer ?? []
-    window.gtag =
-      window.gtag ??
+    globalThis.dataLayer = globalThis.dataLayer ?? []
+    globalThis.gtag =
+      globalThis.gtag ??
       ((...args: unknown[]) => {
-        window.dataLayer?.push(args)
+        globalThis.dataLayer?.push(args)
       })
 
-    window.gtag('js', new Date())
-    window.gtag('config', ANALYTICS_ID, {
+    globalThis.gtag('js', new Date())
+    globalThis.gtag('config', ANALYTICS_ID, {
       page_path: location.hash || location.pathname + location.search,
     })
   }, [location])

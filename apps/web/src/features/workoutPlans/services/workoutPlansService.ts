@@ -5,11 +5,7 @@ import {
   buildPersistedPlanRows,
   buildPlanSessionsFromRows,
 } from '../domain/workoutPlanState'
-import type {
-  PlanExerciseRow,
-  PlanSessionRow,
-  PlanSessionState,
-} from '../domain/workoutPlanState'
+import type { PlanSessionState } from '../domain/workoutPlanState'
 
 /** Shape returned by `loadWorkoutPlan`. */
 export type LoadedWorkoutPlan = {
@@ -66,8 +62,8 @@ export async function loadWorkoutPlan(id: string): Promise<{
       data: {
         planName: planData.plan_name ?? '',
         sessions: buildPlanSessionsFromRows(
-          (sessionsData ?? []) as PlanSessionRow[],
-          (exercisesData ?? []) as PlanExerciseRow[],
+          sessionsData ?? [],
+          exercisesData ?? [],
         ),
       },
       error: null,

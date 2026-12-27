@@ -54,13 +54,13 @@ export function HelpPage() {
 
     void syncSessionTime()
 
-    const intervalId = window.setInterval(() => {
+    const intervalId = globalThis.setInterval(() => {
       void syncSessionTime()
     }, 60000)
 
     return () => {
       isActive = false
-      window.clearInterval(intervalId)
+      globalThis.clearInterval(intervalId)
     }
   }, [isAuthenticated, user?.id])
 

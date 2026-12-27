@@ -109,7 +109,7 @@ interface WorkbookInput {
 }
 
 function splitRows(content: string): string[][] {
-  const normalized = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+  const normalized = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n')
   const lines = normalized.split('\n').filter((line) => line.trim().length > 0)
 
   if (lines.length === 0) {

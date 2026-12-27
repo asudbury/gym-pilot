@@ -336,14 +336,14 @@ export function AdminUserProfilesPage() {
                                   ? ''
                                   : import.meta.env.BASE_URL
                               const inviteUrl = new URL(
-                                `${window.location.origin}${basePath}#${encodeURIComponent('/login')}`,
+                                `${globalThis.location.origin}${basePath}#${encodeURIComponent('/login')}`,
                               )
                               inviteUrl.hash = `#/login?email=${encodeURIComponent(email)}`
                               await navigator.clipboard.writeText(
                                 inviteUrl.toString(),
                               )
                               setCopiedUserId(selectedProfile.id)
-                              window.setTimeout(
+                              globalThis.setTimeout(
                                 () =>
                                   setCopiedUserId((current) =>
                                     current === selectedProfile.id

@@ -5,10 +5,11 @@ const loggerAppName = "gym-pilot";
 
 function buildErrorLogDetails(details?: Record<string, unknown> | unknown) {
   const currentUserContext =
-    typeof window !== "undefined"
-      ? (() => {
+    typeof window === "undefined"
+      ? null
+      : (() => {
           try {
-            const storedUser = window.sessionStorage?.getItem(
+            const storedUser = globalThis.sessionStorage?.getItem(
               "gym-pilot-auth-session",
             );
 
@@ -33,8 +34,7 @@ function buildErrorLogDetails(details?: Record<string, unknown> | unknown) {
           } catch {
             return null;
           }
-        })()
-      : null;
+        })();
 
   if (!currentUserContext && !details) {
     return undefined;

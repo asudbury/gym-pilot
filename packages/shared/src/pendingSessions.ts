@@ -37,7 +37,7 @@ function getPendingSessionKey(userId: string, sessionId: string) {
 
 function notifyPendingSessionsUpdated() {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(PENDING_SESSIONS_UPDATED_EVENT));
+    globalThis.dispatchEvent(new CustomEvent(PENDING_SESSIONS_UPDATED_EVENT));
   }
 }
 

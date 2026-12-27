@@ -39,7 +39,7 @@ export function AuditLogView({
         return
       }
 
-      setAuditLogs((data ?? []) as LogEntryRow[])
+      setAuditLogs(data ?? [])
       setLoading(false)
     })()
 

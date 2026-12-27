@@ -15,7 +15,7 @@ describe('useFavouriteLinksMenu', () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
-    window.sessionStorage.clear()
+    globalThis.sessionStorage.clear()
   })
 
   afterEach(() => {
@@ -50,7 +50,9 @@ describe('useFavouriteLinksMenu', () => {
       }))
     })
 
-    expect(window.sessionStorage.getItem(HOME_FILTER_KEY)).toContain('bench')
+    expect(globalThis.sessionStorage.getItem(HOME_FILTER_KEY)).toContain(
+      'bench',
+    )
 
     act(() => {
       latest?.setMenuOpen(true)

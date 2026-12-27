@@ -93,7 +93,8 @@ function normalizeAuthEmail(email: string) {
   }
 
   const safeBase =
-    trimmedEmail.replace(/\s+/g, ".").replace(/[^a-z0-9._-]/g, "") || "user";
+    trimmedEmail.replaceAll(/\s+/g, ".").replaceAll(/[^a-z0-9._-]/g, "") ||
+    "user";
   return `${safeBase}@gym-pilot.local`;
 }
 
@@ -180,7 +181,7 @@ export async function resetSupabasePassword(email: string) {
   }
 
   return client.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`,
+    redirectTo: `${globalThis.location.origin}/reset-password`,
   });
 }
 

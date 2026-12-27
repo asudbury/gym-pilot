@@ -13,7 +13,7 @@ function getStorage(storage?: StorageLike | null): StorageLike | null {
     return null
   }
 
-  return window.localStorage
+  return globalThis.localStorage
 }
 
 export function readStoredThemePreference(

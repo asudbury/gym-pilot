@@ -34,7 +34,7 @@ export function ExercisesPage() {
       return true
     }
 
-    return window.matchMedia('(min-width: 1024px)').matches
+    return globalThis.matchMedia('(min-width: 1024px)').matches
   })
   const deferredSearchTerm = useDeferredValue(draftSearchTerm)
   const trimmedSearchTerm = draftSearchTerm.trim()
@@ -56,7 +56,7 @@ export function ExercisesPage() {
       return
     }
 
-    const mediaQuery = window.matchMedia('(min-width: 1024px)')
+    const mediaQuery = globalThis.matchMedia('(min-width: 1024px)')
     const updateViewport = () => setIsLargeScreen(mediaQuery.matches)
 
     updateViewport()
@@ -77,11 +77,11 @@ export function ExercisesPage() {
       return
     }
 
-    const timeoutId = window.setTimeout(() => {
+    const timeoutId = globalThis.setTimeout(() => {
       onFiltersChange({ ...filters, searchTerm: draftSearchTerm })
     }, 80)
 
-    return () => window.clearTimeout(timeoutId)
+    return () => globalThis.clearTimeout(timeoutId)
   }, [draftSearchTerm, filters, onFiltersChange, trimmedSearchTerm])
 
   const { exerciseList, categories, totalExercises } = viewModel
@@ -92,7 +92,7 @@ export function ExercisesPage() {
     try {
       await copyExerciseLinkToClipboard(exerciseId)
       setCopiedId(exerciseId)
-      window.setTimeout(
+      globalThis.setTimeout(
         () =>
           setCopiedId((current) => (current === exerciseId ? null : current)),
         1500,
