@@ -1,25 +1,16 @@
+import {
+  resolveLocalStorage,
+  type StorageLike,
+} from '../../../utils/browserStorage'
+
 export type ThemePreference = 'light' | 'dark'
 
 const THEME_STORAGE_KEY = 'gym-pilot-theme-preference'
 
-type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
-
-function getStorage(storage?: StorageLike | null): StorageLike | null {
-  if (storage) {
-    return storage
-  }
-
-  if (typeof window === 'undefined') {
-    return null
-  }
-
-  return globalThis.localStorage
-}
-
 export function readStoredThemePreference(
   storage?: StorageLike | null,
 ): ThemePreference {
-  const activeStorage = getStorage(storage)
+  const activeStorage = resolveLocalStorage(storage)
 
   if (!activeStorage) {
     return 'light'
@@ -33,7 +24,7 @@ export function persistThemePreference(
   themePreference: ThemePreference,
   storage?: StorageLike | null,
 ) {
-  const activeStorage = getStorage(storage)
+  const activeStorage = resolveLocalStorage(storage)
 
   if (!activeStorage) {
     return

@@ -6,7 +6,7 @@ import {
   useState,
 } from 'react'
 
-export const UNDO_DELAY_MS = 6000
+const UNDO_DELAY_MS = 6000
 
 type Pending = { id: string; timer: ReturnType<typeof setTimeout> }
 

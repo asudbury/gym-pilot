@@ -5,7 +5,7 @@ import type {
 } from '@gym-pilot/shared'
 
 /** The fields a user can copy from last time into the current session. */
-export const PERFORMANCE_FIELDS = [
+const PERFORMANCE_FIELDS = [
   'sets',
   'reps',
   'weight',

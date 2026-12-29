@@ -167,6 +167,50 @@ export function shouldPersistAuditLogs(
 }
 
 /**
+ * Inserts one row into a log table, adding the current user's details.
+ *
+ * Does nothing when `shouldPersist` says the log is switched off in the app
+ * settings. Insert failures only reach the console: sending them to `logger`
+ * would try to persist them again.
+ */
+async function insertLogRow(
+  tableName: typeof TableNames.ErrorLog | typeof TableNames.AuditLog,
+  kind: "error" | "audit",
+  shouldPersist: typeof shouldPersistErrorLogs,
+  message: string,
+  details?: unknown,
+): Promise<void> {
+  // Imported on use because both modules import this one.
+  const { getSupabaseClient } = await import("./supabase");
+  const { loadAppSettings } = await import("./appSettingsService");
+  const settings = await loadAppSettings();
+
+  if (!shouldPersist(settings)) {
+    return;
+  }
+
+  const client = getSupabaseClient();
+
+  if (!client) {
+    return;
+  }
+
+  try {
+    const { error } = await client.from(tableName).insert({
+      message,
+      details: buildErrorLogDetails(details) ?? null,
+      created_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      console.warn(`[gym-pilot] Could not persist ${kind} log entry`, error);
+    }
+  } catch (error) {
+    console.warn(`[gym-pilot] Could not persist ${kind} log entry`, error);
+  }
+}
+
+/**
  * Persists an error log entry to the `gym_pilot_error_log` Supabase table.
  * Enriches the payload with the current user context when available.
  * No-ops when error logging is disabled in app settings or the client is unavailable.
@@ -178,33 +222,13 @@ export async function persistErrorLog(
   message: string,
   details?: unknown,
 ): Promise<void> {
-  const { getSupabaseClient } = await import("./supabase");
-  const { loadAppSettings } = await import("./appSettingsService");
-  const settings = await loadAppSettings();
-
-  if (!shouldPersistErrorLogs(settings)) {
-    return;
-  }
-
-  const client = getSupabaseClient();
-
-  if (!client) {
-    return;
-  }
-
-  try {
-    const { error } = await client.from(TableNames.ErrorLog).insert({
-      message,
-      details: buildErrorLogDetails(details) ?? null,
-      created_at: new Date().toISOString(),
-    });
-
-    if (error) {
-      console.warn("[gym-pilot] Could not persist error log entry", error);
-    }
-  } catch (error) {
-    console.warn("[gym-pilot] Could not persist error log entry", error);
-  }
+  await insertLogRow(
+    TableNames.ErrorLog,
+    "error",
+    shouldPersistErrorLogs,
+    message,
+    details,
+  );
 }
 
 /**
@@ -219,33 +243,13 @@ export async function persistAuditLog(
   message: string,
   details?: unknown,
 ): Promise<void> {
-  const { getSupabaseClient } = await import("./supabase");
-  const { loadAppSettings } = await import("./appSettingsService");
-  const settings = await loadAppSettings();
-
-  if (!shouldPersistAuditLogs(settings)) {
-    return;
-  }
-
-  const client = getSupabaseClient();
-
-  if (!client) {
-    return;
-  }
-
-  try {
-    const { error } = await client.from(TableNames.AuditLog).insert({
-      message,
-      details: buildErrorLogDetails(details) ?? null,
-      created_at: new Date().toISOString(),
-    });
-
-    if (error) {
-      console.warn("[gym-pilot] Could not persist audit log entry", error);
-    }
-  } catch (error) {
-    console.warn("[gym-pilot] Could not persist audit log entry", error);
-  }
+  await insertLogRow(
+    TableNames.AuditLog,
+    "audit",
+    shouldPersistAuditLogs,
+    message,
+    details,
+  );
 }
 
 export const currentLogLevel: LogLevel = "debug";
@@ -264,36 +268,29 @@ export async function createLogger(): Promise<ILoggingService> {
 
 const enabled = (level: LogLevel) => levels[level] >= levels[currentLogLevel];
 
+/** Records a log call in memory and prints it, unless its level is disabled. */
+function writeLog(
+  level: "debug" | "info" | "warn" | "error",
+  consoleMethod: "debug" | "info" | "warn" | "error" | "log",
+  args: unknown[],
+): void {
+  if (!enabled(level)) {
+    return;
+  }
+  addLog(createEntry(level, args));
+  console[consoleMethod](...formatConsolePretty(loggerAppName, level, args));
+}
+
 export class LoggingService implements ILoggingService {
-  debug: (...args: unknown[]) => void = (...args) => {
-    if (enabled("debug")) {
-      const entry = createEntry("debug", args);
-      addLog(entry);
-      console.debug(...formatConsolePretty(loggerAppName, "debug", args));
-    }
-  };
+  debug = (...args: unknown[]): void => writeLog("debug", "debug", args);
 
-  info: (...args: unknown[]) => void = (...args) => {
-    if (enabled("info")) {
-      const entry = createEntry("info", args);
-      addLog(entry);
-      console.info(...formatConsolePretty(loggerAppName, "info", args));
-    }
-  };
+  info = (...args: unknown[]): void => writeLog("info", "info", args);
 
-  warn: (...args: unknown[]) => void = (...args) => {
-    if (enabled("warn")) {
-      const entry = createEntry("warn", args);
-      addLog(entry);
-      console.warn(...formatConsolePretty(loggerAppName, "warn", args));
-    }
-  };
+  warn = (...args: unknown[]): void => writeLog("warn", "warn", args);
 
-  error: (...args: unknown[]) => void = (...args) => {
+  error = (...args: unknown[]): void => {
+    writeLog("error", "error", args);
     if (enabled("error")) {
-      const entry = createEntry("error", args);
-      addLog(entry);
-      console.error(...formatConsolePretty(loggerAppName, "error", args));
       void persistErrorLog(
         describeLogMessage(args[0]),
         args.length > 1 ? args[1] : undefined,
@@ -301,13 +298,7 @@ export class LoggingService implements ILoggingService {
     }
   };
 
-  log: (...args: unknown[]) => void = (...args) => {
-    if (enabled("info")) {
-      const entry = createEntry("info", args);
-      addLog(entry);
-      console.log(...formatConsolePretty(loggerAppName, "info", args));
-    }
-  };
+  log = (...args: unknown[]): void => writeLog("info", "log", args);
 }
 
 export const logger: ILoggingService = getLogger();

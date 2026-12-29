@@ -34,7 +34,7 @@ export type DecorativeIconName =
   | 'apple'
   | null
 
-export type DecorativeIconProps = {
+type DecorativeIconProps = {
   icon?: DecorativeIconName
   className?: string
   withContainer?: boolean

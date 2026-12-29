@@ -27,12 +27,6 @@ export {
 } from "./dataServices/sessionDataService";
 export { listSupabaseProfiles } from "./profileDirectory";
 export * from "./logging";
-export {
-  persistAuditLog,
-  persistErrorLog,
-  shouldPersistAuditLogs,
-  shouldPersistErrorLogs,
-} from "./logging";
 export * from "./pendingSessions";
 export * from "./usersContext";
 export { invalidateSupabaseProfileCache } from "./profileCache";

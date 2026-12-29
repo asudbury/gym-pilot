@@ -3,8 +3,6 @@ import { getDisplayRoles } from './adminUtils'
 import type { AdminProfileRow } from './adminUtils'
 import { textOrEmpty } from '../../../utils/formatUtils'
 
-export type AdminProfileRowLike = AdminProfileRow
-
 export type ProfileDraft = {
   name: string
   applicationName: string
@@ -36,7 +34,7 @@ export const EMPTY_PROFILE_DRAFT: ProfileDraft = {
 }
 
 export function createInitialProfileDraft(
-  profile: AdminProfileRowLike,
+  profile: AdminProfileRow,
 ): ProfileDraft {
   return {
     name: profile.name,
@@ -57,7 +55,7 @@ export function createInitialProfileDraft(
 export function mapProfileRow(
   row: Record<string, unknown>,
   emailLookup: Map<string, string | null>,
-): AdminProfileRowLike {
+): AdminProfileRow {
   const friendlyNameValue = row.friendly_name
   const emailValue = row.email
 
@@ -93,8 +91,22 @@ export function mapProfileRow(
   }
 }
 
+/**
+ * Maps profile rows for the user list. The list does not show the gym, so
+ * `gymName` is always null.
+ */
+export function mapAdminProfileRows(
+  rows: Array<Record<string, unknown>>,
+  emailLookup: Map<string, string | null>,
+): AdminProfileRow[] {
+  return rows.map((row) => ({
+    ...mapProfileRow(row, emailLookup),
+    gymName: null,
+  }))
+}
+
 export function resolveTrainerOptions(
-  profile: AdminProfileRowLike,
+  profile: AdminProfileRow,
   users: Array<{ id: string; name: string; roles: string[] }>,
 ) {
   const baseOptions = users.filter((user) => user.roles.includes('trainer'))

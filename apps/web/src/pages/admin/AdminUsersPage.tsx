@@ -11,10 +11,8 @@ import { AdminSectionShell } from '../../components/admin/AdminSectionShell'
 import { Button } from '../../components/ui/Button'
 import { Panel } from '../../components/ui/Panel'
 import { StatusMessageNotification } from '../../components/ui/StatusMessageNotification'
-import {
-  mapAdminProfileRows,
-  type AdminProfileRow,
-} from '../../features/admin/domain/adminUtils'
+import type { AdminProfileRow } from '../../features/admin/domain/adminUtils'
+import { mapAdminProfileRows } from '../../features/admin/domain/userProfiles'
 import { getListNotice } from '../../utils/listNotice'
 import { useCopyToClipboard } from './useCopyToClipboard'
 

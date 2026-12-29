@@ -78,7 +78,7 @@ export function createFavouritesRepository(): PersistenceRepository {
   return favouritesRepository
 }
 
-export async function loadFavouritesStorageWithRepository(): Promise<FavouritesStorageValue> {
+export async function loadFavouritesStorage(): Promise<FavouritesStorageValue> {
   const repository = createFavouritesRepository()
   const storedValue = await repository.load<unknown>(FAVORITES_KEY, {
     favorites: [],
@@ -87,9 +87,7 @@ export async function loadFavouritesStorageWithRepository(): Promise<FavouritesS
   return normalizeFavouritesState(storedValue)
 }
 
-export async function saveFavouritesStorageWithRepository(
-  value: FavouritesStorageValue,
-) {
+export async function saveFavouritesStorage(value: FavouritesStorageValue) {
   const repository = createFavouritesRepository()
   await repository.save(FAVORITES_KEY, value)
 }

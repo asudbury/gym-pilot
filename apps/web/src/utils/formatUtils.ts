@@ -30,3 +30,19 @@ export function textOrEmpty(value: unknown): string {
   }
   return ''
 }
+
+/** Capitalises the destination in a "Back to …" label; other labels are unchanged. */
+export function formatBackLabel(label: string): string {
+  const parts = label.split(' ')
+  const isBackTo =
+    parts.length >= 3 &&
+    parts[0].toLowerCase() === 'back' &&
+    parts[1].toLowerCase() === 'to'
+
+  if (!isBackTo) {
+    return label
+  }
+
+  parts[2] = parts[2].charAt(0).toUpperCase() + parts[2].slice(1)
+  return parts.join(' ')
+}

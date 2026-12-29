@@ -170,6 +170,14 @@ export function buildAssignmentCreatePayload(
   }
 }
 
+/** Builds an Error from a failed insert, using `fallback` when it has no message. */
+function toInsertError(
+  error: { message?: string } | null | undefined,
+  fallback: string,
+): Error {
+  return new Error(error?.message || (error ? String(error) : '') || fallback)
+}
+
 export async function createAssignmentFromPlan(
   input: AssignmentCreateInput,
   client: { from: (table: string) => any },
@@ -183,12 +191,7 @@ export async function createAssignmentFromPlan(
     .maybeSingle()
 
   if (assignmentError || !assignmentData?.id) {
-    const message =
-      assignmentError?.message ||
-      (assignmentError ? String(assignmentError) : null) ||
-      'Failed to create assignment'
-
-    throw new Error(message)
+    throw toInsertError(assignmentError, 'Failed to create assignment')
   }
 
   const sessionRows = payload.sessions.map((session) => ({
@@ -202,12 +205,7 @@ export async function createAssignmentFromPlan(
       .insert(sessionRows)
 
     if (sessionError) {
-      const message =
-        sessionError?.message ||
-        (sessionError ? String(sessionError) : null) ||
-        'Failed to create assignment sessions'
-
-      throw new Error(message)
+      throw toInsertError(sessionError, 'Failed to create assignment sessions')
     }
   }
 
@@ -222,12 +220,10 @@ export async function createAssignmentFromPlan(
       .insert(exerciseRows)
 
     if (exerciseError) {
-      const message =
-        exerciseError?.message ||
-        (exerciseError ? String(exerciseError) : null) ||
-        'Failed to create assignment exercises'
-
-      throw new Error(message)
+      throw toInsertError(
+        exerciseError,
+        'Failed to create assignment exercises',
+      )
     }
   }
 

@@ -1,4 +1,4 @@
-import { type UserSessionWorkoutItem } from '@gym-pilot/shared'
+import { createUUID, type UserSessionWorkoutItem } from '@gym-pilot/shared'
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { appTokens } from '../constants/tokens'
@@ -15,18 +15,8 @@ import { ExerciseMultiPicker } from './exercises/ExerciseMultiPicker'
 import { ItemControls } from './ItemControls'
 import { Button } from './ui/Button'
 
-function createUuid() {
-  return '10000000-1000-4000-8000-100000000000'.replaceAll(/[018]/g, (char) =>
-    (
-      Number(char) ^
-      ((crypto.getRandomValues(new Uint8Array(1))[0] & 15) >>
-        (Number(char) / 4))
-    ).toString(16),
-  )
-}
-
 export function createSessionWorkoutItemId() {
-  return createUuid()
+  return createUUID()
 }
 
 function addSessionWorkoutItems(

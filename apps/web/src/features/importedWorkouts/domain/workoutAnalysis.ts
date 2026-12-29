@@ -31,6 +31,7 @@ export type ImportedWorkoutAnalysisViewModel = {
   dailyChartData: TimelineChartPoint[]
   nameChartData: Array<{ name: string; count: number }>
 }
+
 export function buildImportedWorkoutAnalysisCsv(
   workoutAnalysis: ImportedWorkoutAnalysisViewModel,
 ): string {
@@ -68,18 +69,9 @@ export function buildImportedWorkoutAnalysisViewModel({
   customRange?: DateRange | null
   referenceDate?: Date
 }): ImportedWorkoutAnalysisViewModel {
-  const filteredWorkouts = getFilteredWorkouts({
-    workouts,
-    filter,
-    customRange,
-    referenceDate,
-  })
-  const currentDateRangeString = getCurrentDateRangeString({
-    workouts,
-    filter,
-    customRange,
-    referenceDate,
-  })
+  const range = resolveDateRange(filter, customRange, referenceDate)
+  const filteredWorkouts = filterWorkoutsByRange(workouts, range)
+  const currentDateRangeString = describeDateRange(workouts, filter, range)
 
   const totalWorkouts = filteredWorkouts.length
   const totalDuration = filteredWorkouts.reduce(
@@ -181,157 +173,101 @@ export function buildImportedWorkoutAnalysisViewModel({
   }
 }
 
-function getFilteredWorkouts({
-  workouts,
-  filter,
-  customRange,
-  referenceDate,
-}: {
-  workouts: ImportedWorkout[]
-  filter: FilterType
-  customRange?: DateRange | null
-  referenceDate: Date
-}): ImportedWorkout[] {
-  const now = new Date(referenceDate)
-  const startOfWeek = new Date(
-    now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)),
-  )
-  const endOfWeek = new Date(startOfWeek)
-  endOfWeek.setDate(startOfWeek.getDate() + 6)
-
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-  const startOfYear = new Date(now.getFullYear(), 0, 1)
-  const endOfYear = new Date(now.getFullYear(), 11, 31)
+/**
+ * Resolves a filter to its first and last moment, or null when the filter has
+ * no range of its own ("all", or "custom" before a range is picked).
+ *
+ * Every range is worked out from the Monday of the reference week, including
+ * the "last N days" ones.
+ */
+function resolveDateRange(
+  filter: FilterType,
+  customRange: DateRange | null | undefined,
+  referenceDate: Date,
+): DateRange | null {
+  const monday = new Date(referenceDate)
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
+  const year = monday.getFullYear()
+  const month = monday.getMonth()
 
   switch (filter) {
-    case 'last7days': {
-      const end = new Date(now)
-      const start = new Date(now)
-      start.setDate(end.getDate() - 7)
-      return workouts.filter((workout) => {
-        const date = new Date(workout.start_date)
-        return date >= start && date <= end
-      })
-    }
+    case 'last7days':
     case 'last31days': {
-      const end = new Date(now)
-      const start = new Date(now)
-      start.setDate(end.getDate() - 31)
-      return workouts.filter((workout) => {
-        const date = new Date(workout.start_date)
-        return date >= start && date <= end
-      })
+      const start = new Date(monday)
+      start.setDate(start.getDate() - (filter === 'last7days' ? 7 : 31))
+      return [start, monday]
     }
     case 'last3months': {
-      const end = new Date(now)
-      const start = new Date(now)
-      start.setMonth(end.getMonth() - 3)
-      return workouts.filter((workout) => {
-        const date = new Date(workout.start_date)
-        return date >= start && date <= end
-      })
+      const start = new Date(monday)
+      start.setMonth(start.getMonth() - 3)
+      return [start, monday]
     }
-    case 'thisWeek':
-      return workouts.filter((workout) => {
-        const date = new Date(workout.start_date)
-        return date >= startOfWeek && date <= endOfWeek
-      })
+    case 'thisWeek': {
+      const sunday = new Date(monday)
+      sunday.setDate(sunday.getDate() + 6)
+      return [monday, sunday]
+    }
     case 'thisMonth':
-      return workouts.filter((workout) => {
-        const date = new Date(workout.start_date)
-        return date >= startOfMonth && date <= endOfMonth
-      })
+      return [new Date(year, month, 1), new Date(year, month + 1, 0)]
     case 'thisYear':
-      return workouts.filter((workout) => {
-        const date = new Date(workout.start_date)
-        return date >= startOfYear && date <= endOfYear
-      })
+      return [new Date(year, 0, 1), new Date(year, 11, 31)]
     case 'custom':
-      if (customRange) {
-        const [start, end] = customRange
-        return workouts.filter((workout) => {
-          const date = new Date(workout.start_date)
-          return date >= start && date <= end
-        })
-      }
-      return workouts
-    case 'all':
+      return customRange ?? null
     default:
-      return workouts
+      return null
   }
 }
 
-function getCurrentDateRangeString({
-  workouts,
-  filter,
-  customRange,
-  referenceDate,
-}: {
-  workouts: ImportedWorkout[]
-  filter: FilterType
-  customRange?: DateRange | null
-  referenceDate: Date
-}): string {
+/** Keeps the workouts that start within the range; no range keeps them all. */
+function filterWorkoutsByRange(
+  workouts: ImportedWorkout[],
+  range: DateRange | null,
+): ImportedWorkout[] {
+  if (!range) {
+    return workouts
+  }
+
+  const [start, end] = range
+  return workouts.filter((workout) => {
+    const date = new Date(workout.start_date)
+    return date >= start && date <= end
+  })
+}
+
+/** Formats a range as, for example, "Jan 2, 2024 - Jan 9, 2024". */
+function formatDateRange([start, end]: DateRange): string {
   const options: Intl.DateTimeFormatOptions = {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
   }
-  const now = new Date(referenceDate)
-  const startOfWeek = new Date(
-    now.setDate(now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1)),
-  )
-  const endOfWeek = new Date(startOfWeek)
-  endOfWeek.setDate(startOfWeek.getDate() + 6)
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-  const startOfYear = new Date(now.getFullYear(), 0, 1)
-  const endOfYear = new Date(now.getFullYear(), 11, 31)
+  return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`
+}
 
-  switch (filter) {
-    case 'last7days': {
-      const end = new Date(now)
-      const start = new Date(now)
-      start.setDate(end.getDate() - 7)
-      return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`
-    }
-    case 'last31days': {
-      const end = new Date(now)
-      const start = new Date(now)
-      start.setDate(end.getDate() - 31)
-      return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`
-    }
-    case 'last3months': {
-      const end = new Date(now)
-      const start = new Date(now)
-      start.setMonth(end.getMonth() - 3)
-      return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`
-    }
-    case 'thisWeek':
-      return `${startOfWeek.toLocaleDateString('en-US', options)} - ${endOfWeek.toLocaleDateString('en-US', options)}`
-    case 'thisMonth':
-      return `${startOfMonth.toLocaleDateString('en-US', options)} - ${endOfMonth.toLocaleDateString('en-US', options)}`
-    case 'thisYear':
-      return `${startOfYear.toLocaleDateString('en-US', options)} - ${endOfYear.toLocaleDateString('en-US', options)}`
-    case 'custom':
-      if (customRange) {
-        const [start, end] = customRange
-        return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`
-      }
-      return 'Select Custom Range'
-    case 'all':
-    default:
-      if (workouts.length === 0) {
-        return 'All Time'
-      }
-      const allDates = workouts.map((workout) => new Date(workout.start_date))
-      const minDate = new Date(
-        Math.min(...allDates.map((date) => date.getTime())),
-      )
-      const maxDate = new Date(
-        Math.max(...allDates.map((date) => date.getTime())),
-      )
-      return `${minDate.toLocaleDateString('en-US', options)} - ${maxDate.toLocaleDateString('en-US', options)}`
+/**
+ * Describes the period on show. Without a range this is the span of all the
+ * workouts, or a prompt when a custom range has still to be picked.
+ */
+function describeDateRange(
+  workouts: ImportedWorkout[],
+  filter: FilterType,
+  range: DateRange | null,
+): string {
+  if (range) {
+    return formatDateRange(range)
   }
+  if (filter === 'custom') {
+    return 'Select Custom Range'
+  }
+  if (workouts.length === 0) {
+    return 'All Time'
+  }
+
+  const times = workouts.map((workout) =>
+    new Date(workout.start_date).getTime(),
+  )
+  return formatDateRange([
+    new Date(Math.min(...times)),
+    new Date(Math.max(...times)),
+  ])
 }

@@ -1,26 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { getToneClass } from '../../components/toneClasses'
+import { formatBackLabel } from '../../utils/formatUtils'
 import { DecorativeIcon } from './DecorativeIcon'
+
 type BackLinkProps = {
   to?: string
   label?: string
   className?: string
   variant?: 'button' | 'inline'
-}
-
-function formatBackLabel(label: string | undefined) {
-  if (!label) return label || ''
-  const parts = label.split(' ')
-  if (
-    parts.length >= 3 &&
-    parts[0].toLowerCase() === 'back' &&
-    parts[1].toLowerCase() === 'to'
-  ) {
-    parts[2] = parts[2].charAt(0).toUpperCase() + parts[2].slice(1)
-    return parts.join(' ')
-  }
-
-  return label
 }
 
 export function BackLink({

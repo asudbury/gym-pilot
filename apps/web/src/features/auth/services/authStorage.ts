@@ -1,3 +1,4 @@
+import type { StorageLike } from '../../../utils/browserStorage'
 import type { AuthUser } from '../domain/authTypes'
 import {
   loadAuthSessionWithRepository,
@@ -6,8 +7,6 @@ import {
 
 const CURRENT_USER_ID_STORAGE_KEY = 'gym-pilot-current-user-id'
 const LOGOUT_PENDING_STORAGE_KEY = 'gym-pilot-auth-logout-pending'
-
-type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 function getSessionStorage(): StorageLike | null {
   if (typeof window === 'undefined') {

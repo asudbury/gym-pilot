@@ -83,6 +83,112 @@ function useMobileMenuDismissal(
   }, [closeMenu, isOpen, menuContainerRef])
 }
 
+type AuthButtonProps = {
+  isSignedIn: boolean
+  signOutLabel: string
+  onClick: () => void
+}
+
+/** Signs the user out, or takes a signed-out visitor to the login page. */
+function AuthButton({
+  isSignedIn,
+  signOutLabel,
+  onClick,
+}: Readonly<AuthButtonProps>) {
+  return (
+    <button
+      type="button"
+      onClick={() => onClick()}
+      className={`${navigationItemBaseClassName} max-w-full`}
+    >
+      <span className={navigationItemIconClassName}>
+        <DecorativeIcon
+          icon={isSignedIn ? 'lock' : 'user'}
+          className="h-4 w-4"
+        />
+      </span>
+
+      <span className="truncate leading-none">
+        {isSignedIn ? signOutLabel : 'Login'}
+      </span>
+    </button>
+  )
+}
+
+type CompactMenuProps = {
+  variant: 'tablet' | 'mobile'
+  items: NavigationMenuListItem[]
+  panelClassName: string
+  isOpen: boolean
+  isSignedIn: boolean
+  menuContainerRef: RefObject<HTMLDivElement | null>
+  onAuthClick: () => void
+  onToggle: () => void
+}
+
+/** The home button and drop-down menu shown on tablets and phones. */
+function CompactMenu({
+  variant,
+  items,
+  panelClassName,
+  isOpen,
+  isSignedIn,
+  menuContainerRef,
+  onAuthClick,
+  onToggle,
+}: Readonly<CompactMenuProps>) {
+  const menuId = `${variant}-navigation-menu`
+
+  return (
+    <ResponsiveVisibility visibleOn={variant}>
+      <div className="relative min-w-0">
+        <HomeButton variant={variant} />
+
+        <Button
+          data-mobile-menu-toggle
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          aria-controls={menuId}
+          aria-haspopup="dialog"
+          className={getToneClass(
+            'default',
+            'inline-flex max-w-full items-center gap-2 px-4 py-2 text-sm font-medium',
+          )}
+        >
+          <DecorativeIcon icon="grid" className="h-4 w-4 shrink-0" />
+          <span>Menu</span>
+        </Button>
+
+        {isOpen ? (
+          <div
+            id={menuId}
+            ref={menuContainerRef}
+            aria-label="Navigation menu"
+            className={panelClassName}
+          >
+            <div className="flex min-w-0 flex-col gap-2">
+              <FavouriteLinksMenu />
+
+              <NavigationMenuList
+                className="flex min-w-0 flex-col gap-2"
+                items={items.filter((item) => item.to !== '/')}
+              />
+
+              <div className="mt-2 flex min-w-0 flex-col gap-2 border-t border-slate-200 pt-3">
+                <AuthButton
+                  isSignedIn={isSignedIn}
+                  signOutLabel="Logout"
+                  onClick={onAuthClick}
+                />
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </ResponsiveVisibility>
+  )
+}
+
 export function Header({
   appName,
   desktopMenuItems,
@@ -103,10 +209,6 @@ export function Header({
   const showRestrictedBadge = Boolean(mustChangePassword)
   const showUserBadge = Boolean(headerUser || headerUserEmail)
 
-  const handleAuthAction = () => {
-    onAuthClick()
-  }
-
   const closeMobileMenu = useCallback(
     (restoreFocus = false) => {
       if (!mobileMenuOpen) {
@@ -123,8 +225,6 @@ export function Header({
     },
     [mobileMenuOpen, onToggleMobileMenu],
   )
-
-  const menuLinkClassName = navigationItemBaseClassName
 
   useMobileMenuDismissal(mobileMenuOpen, menuContainerRef, closeMobileMenu)
 
@@ -171,22 +271,11 @@ export function Header({
                   />
                 )}
 
-                <button
-                  type="button"
-                  onClick={handleAuthAction}
-                  className={`${menuLinkClassName} max-w-full`}
-                >
-                  <span className={navigationItemIconClassName}>
-                    <DecorativeIcon
-                      icon={user ? 'lock' : 'user'}
-                      className="h-4 w-4"
-                    />
-                  </span>
-
-                  <span className="truncate leading-none">
-                    {user ? 'Log out' : 'Login'}
-                  </span>
-                </button>
+                <AuthButton
+                  isSignedIn={Boolean(user)}
+                  signOutLabel="Log out"
+                  onClick={onAuthClick}
+                />
               </div>
 
               {showRestrictedBadge ? (
@@ -198,123 +287,26 @@ export function Header({
             </div>
           </ResponsiveVisibility>
 
-          {/* Tablet navigation */}
-          <ResponsiveVisibility visibleOn="tablet">
-            <div className="relative min-w-0">
-              <HomeButton variant="tablet" />
-
-              <Button
-                data-mobile-menu-toggle
-                onClick={onToggleMobileMenu}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="tablet-navigation-menu"
-                aria-haspopup="dialog"
-                className={getToneClass(
-                  'default',
-                  'inline-flex max-w-full items-center gap-2 px-4 py-2 text-sm font-medium',
-                )}
-              >
-                <DecorativeIcon icon="grid" className="h-4 w-4 shrink-0" />
-                <span>Menu</span>
-              </Button>
-
-              {mobileMenuOpen ? (
-                <div
-                  id="tablet-navigation-menu"
-                  ref={menuContainerRef}
-                  aria-label="Navigation menu"
-                  className={mobileMenuPanelGlassClassName}
-                >
-                  <div className="flex min-w-0 flex-col gap-2">
-                    <FavouriteLinksMenu />
-
-                    <NavigationMenuList
-                      className="flex min-w-0 flex-col gap-2"
-                      items={tabletMenuItems.filter((item) => item.to !== '/')}
-                    />
-
-                    <div className="mt-2 flex min-w-0 flex-col gap-2 border-t border-slate-200 pt-3">
-                      <button
-                        type="button"
-                        onClick={handleAuthAction}
-                        className={`${menuLinkClassName} max-w-full`}
-                      >
-                        <span className={navigationItemIconClassName}>
-                          <DecorativeIcon
-                            icon={user ? 'lock' : 'user'}
-                            className="h-4 w-4"
-                          />
-                        </span>
-
-                        <span className="truncate leading-none">
-                          {user ? 'Logout' : 'Login'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </ResponsiveVisibility>
-
-          {/* Mobile navigation */}
-          <ResponsiveVisibility visibleOn="mobile">
-            <div className="relative min-w-0">
-              <HomeButton variant="mobile" />
-
-              <Button
-                data-mobile-menu-toggle
-                onClick={onToggleMobileMenu}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-navigation-menu"
-                aria-haspopup="dialog"
-                className={getToneClass(
-                  'default',
-                  'inline-flex max-w-full items-center gap-2 px-4 py-2 text-sm font-medium',
-                )}
-              >
-                <DecorativeIcon icon="grid" className="h-4 w-4 shrink-0" />
-                <span>Menu</span>
-              </Button>
-
-              {mobileMenuOpen ? (
-                <div
-                  id="mobile-navigation-menu"
-                  ref={menuContainerRef}
-                  aria-label="Navigation menu"
-                  className={mobileMenuPanelSolidClassName}
-                >
-                  <div className="flex min-w-0 flex-col gap-2">
-                    <FavouriteLinksMenu />
-
-                    <NavigationMenuList
-                      className="flex min-w-0 flex-col gap-2"
-                      items={mobileMenuItems.filter((item) => item.to !== '/')}
-                    />
-
-                    <div className="mt-2 flex min-w-0 flex-col gap-2 border-t border-slate-200 pt-3">
-                      <button
-                        type="button"
-                        onClick={handleAuthAction}
-                        className={`${menuLinkClassName} max-w-full`}
-                      >
-                        <span className={navigationItemIconClassName}>
-                          <DecorativeIcon
-                            icon={user ? 'lock' : 'user'}
-                            className="h-4 w-4"
-                          />
-                        </span>
-
-                        <span className="truncate leading-none">
-                          {user ? 'Logout' : 'Login'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </ResponsiveVisibility>
+          <CompactMenu
+            variant="tablet"
+            items={tabletMenuItems}
+            panelClassName={mobileMenuPanelGlassClassName}
+            isOpen={mobileMenuOpen}
+            isSignedIn={Boolean(user)}
+            menuContainerRef={menuContainerRef}
+            onAuthClick={onAuthClick}
+            onToggle={onToggleMobileMenu}
+          />
+          <CompactMenu
+            variant="mobile"
+            items={mobileMenuItems}
+            panelClassName={mobileMenuPanelSolidClassName}
+            isOpen={mobileMenuOpen}
+            isSignedIn={Boolean(user)}
+            menuContainerRef={menuContainerRef}
+            onAuthClick={onAuthClick}
+            onToggle={onToggleMobileMenu}
+          />
         </div>
       </div>
     </nav>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { getToneClass } from '../toneClasses'
 import { PageCard } from '../PageCard'
 import { PageLayout } from '../../layouts/PageLayout'
+import { formatBackLabel } from '../../utils/formatUtils'
 import { Heading1, Paragraph } from '../Typography'
 import { DecorativeIcon, type DecorativeIconName } from '../ui/DecorativeIcon'
 
@@ -24,19 +25,6 @@ export function AdminSectionShell({
   className,
   icon = 'shield',
 }: Readonly<AdminSectionShellProps>) {
-  function formatBackLabel(label: string) {
-    if (!label) return label
-    const parts = label.split(' ')
-    if (
-      parts.length >= 3 &&
-      parts[0].toLowerCase() === 'back' &&
-      parts[1].toLowerCase() === 'to'
-    ) {
-      parts[2] = parts[2].charAt(0).toUpperCase() + parts[2].slice(1)
-      return parts.join(' ')
-    }
-    return label
-  }
   return (
     <PageLayout className={className}>
       <PageCard>

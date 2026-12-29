@@ -7,7 +7,7 @@ import {
 import {
   loadFavouritesStorage,
   saveFavouritesStorage,
-} from '../services/favouritesStorage'
+} from '../services/favouritesRepository'
 
 export function useFavouritesFeature() {
   const [favorites, setFavorites] = useState<QuickLink[]>([])

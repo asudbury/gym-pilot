@@ -1,25 +1,16 @@
+import {
+  resolveLocalStorage,
+  type StorageLike,
+} from '../../../utils/browserStorage'
+
 const REMEMBERED_EMAIL_STORAGE_KEY = 'gym-pilot-remembered-email'
 const REMEMBER_EMAIL_PREFERENCE_STORAGE_KEY =
   'gym-pilot-remember-email-preference'
 
-type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-
-function getStorage(storage?: StorageLike | null): StorageLike | null {
-  if (storage) {
-    return storage
-  }
-
-  if (typeof window === 'undefined') {
-    return null
-  }
-
-  return globalThis.localStorage
-}
-
 export function readStoredRememberEmailPreference(
   storage?: StorageLike | null,
 ): boolean {
-  const activeStorage = getStorage(storage)
+  const activeStorage = resolveLocalStorage(storage)
 
   if (!activeStorage) {
     return true
@@ -34,7 +25,7 @@ export function readStoredRememberEmailPreference(
 export function readStoredRememberedEmail(
   storage?: StorageLike | null,
 ): string {
-  const activeStorage = getStorage(storage)
+  const activeStorage = resolveLocalStorage(storage)
 
   if (!activeStorage) {
     return ''
@@ -47,7 +38,7 @@ export function persistRememberEmailPreference(
   shouldRememberEmail: boolean,
   storage?: StorageLike | null,
 ) {
-  const activeStorage = getStorage(storage)
+  const activeStorage = resolveLocalStorage(storage)
 
   if (!activeStorage) {
     return
@@ -64,7 +55,7 @@ export function persistRememberedEmail(
   shouldRememberEmail: boolean,
   storage?: StorageLike | null,
 ) {
-  const activeStorage = getStorage(storage)
+  const activeStorage = resolveLocalStorage(storage)
 
   if (!activeStorage) {
     return
