@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import type { NavigationMenuListItem } from '../../utils/navigationUtils'
 import { getToneClass } from '../toneClasses'
@@ -46,7 +46,6 @@ function readUserText(user: unknown, field: 'name' | 'email'): string {
  */
 function useMobileMenuDismissal(
   isOpen: boolean,
-  menuContainerRef: RefObject<HTMLDivElement | null>,
   closeMenu: (restoreFocus?: boolean) => void,
 ) {
   useEffect(() => {
@@ -56,16 +55,13 @@ function useMobileMenuDismissal(
 
     const handleDocumentClick = (event: MouseEvent) => {
       const target = event.target
-      if (!(target instanceof Node)) {
-        return
+      // The tablet and mobile menus are both mounted, so match either of them.
+      const isMenuTarget =
+        target instanceof Element &&
+        target.closest('[data-mobile-menu-toggle], [data-mobile-menu-panel]')
+      if (!isMenuTarget) {
+        closeMenu(true)
       }
-      const isToggleTarget =
-        target instanceof HTMLElement &&
-        target.closest('[data-mobile-menu-toggle]')
-      if (isToggleTarget || menuContainerRef.current?.contains(target)) {
-        return
-      }
-      closeMenu(true)
     }
 
     const handleEscape = (event: KeyboardEvent) => {
@@ -80,7 +76,7 @@ function useMobileMenuDismissal(
       document.removeEventListener('click', handleDocumentClick, true)
       document.removeEventListener('keydown', handleEscape)
     }
-  }, [closeMenu, isOpen, menuContainerRef])
+  }, [closeMenu, isOpen])
 }
 
 type AuthButtonProps = {
@@ -121,7 +117,6 @@ type CompactMenuProps = {
   panelClassName: string
   isOpen: boolean
   isSignedIn: boolean
-  menuContainerRef: RefObject<HTMLDivElement | null>
   onAuthClick: () => void
   onToggle: () => void
 }
@@ -133,7 +128,6 @@ function CompactMenu({
   panelClassName,
   isOpen,
   isSignedIn,
-  menuContainerRef,
   onAuthClick,
   onToggle,
 }: Readonly<CompactMenuProps>) {
@@ -162,7 +156,7 @@ function CompactMenu({
         {isOpen ? (
           <div
             id={menuId}
-            ref={menuContainerRef}
+            data-mobile-menu-panel
             aria-label="Navigation menu"
             className={panelClassName}
           >
@@ -204,8 +198,6 @@ export function Header({
   onAuthClick,
   onToggleMobileMenu,
 }: Readonly<HeaderProps>) {
-  const menuContainerRef = useRef<HTMLDivElement | null>(null)
-
   const headerUser = readUserText(user, 'name')
   const headerUserEmail = readUserText(user, 'email')
 
@@ -230,7 +222,7 @@ export function Header({
     [mobileMenuOpen, onToggleMobileMenu],
   )
 
-  useMobileMenuDismissal(mobileMenuOpen, menuContainerRef, closeMobileMenu)
+  useMobileMenuDismissal(mobileMenuOpen, closeMobileMenu)
 
   return (
     <nav className="sticky top-0 z-30 h-16 w-full max-w-full border-b border-slate-200 bg-white text-slate-900 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
@@ -297,7 +289,6 @@ export function Header({
             panelClassName={mobileMenuPanelGlassClassName}
             isOpen={mobileMenuOpen}
             isSignedIn={Boolean(user)}
-            menuContainerRef={menuContainerRef}
             onAuthClick={onAuthClick}
             onToggle={onToggleMobileMenu}
           />
@@ -307,7 +298,6 @@ export function Header({
             panelClassName={mobileMenuPanelSolidClassName}
             isOpen={mobileMenuOpen}
             isSignedIn={Boolean(user)}
-            menuContainerRef={menuContainerRef}
             onAuthClick={onAuthClick}
             onToggle={onToggleMobileMenu}
           />

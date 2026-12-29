@@ -55,4 +55,42 @@ describe('Header', () => {
     expect(container.querySelector('.fixed')).not.toBeNull()
     expect(toggleButton?.getAttribute('aria-expanded')).toBe('true')
   })
+
+  it.each([
+    ['#tablet-navigation-menu', false],
+    ['#mobile-navigation-menu', false],
+    ['[data-mobile-menu-toggle] svg', false],
+    ['nav', true],
+  ])('on a click on %s, closing the menu is %s', (selector, closes) => {
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+    const onToggleMobileMenu = vi.fn()
+
+    act(() => {
+      root!.render(
+        <MemoryRouter>
+          <Header
+            appName="Gym"
+            desktopMenuItems={[]}
+            tabletMenuItems={[]}
+            mobileMenuItems={[]}
+            mobileMenuOpen={true}
+            user={null}
+            onAuthClick={() => undefined}
+            onToggleMobileMenu={onToggleMobileMenu}
+          />
+        </MemoryRouter>,
+      )
+    })
+
+    // Not bubbling skips the toggle's own handler, leaving only the dismissal.
+    act(() => {
+      container!
+        .querySelector(selector)!
+        .dispatchEvent(new MouseEvent('click', { bubbles: false }))
+    })
+
+    expect(onToggleMobileMenu).toHaveBeenCalledTimes(closes ? 1 : 0)
+  })
 })
