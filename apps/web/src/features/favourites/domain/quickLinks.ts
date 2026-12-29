@@ -21,6 +21,9 @@ export type HomeFilters = {
   showImages: boolean
 }
 
+/** Name of the group for links that are not in a folder. */
+export const NO_FOLDER_NAME = 'No folder'
+
 /** Trims a folder name. */
 export function normalizeFolderName(value: string) {
   return value.trim()
@@ -132,14 +135,14 @@ export function normalizeFavouritesState(
 }
 
 /**
- * Groups links by folder, in name order. Links without a folder go under "No
- * folder".
+ * Groups links by folder, in name order. Links without a folder come last,
+ * under `NO_FOLDER_NAME`.
  */
 export function groupFavoritesByFolder(items: QuickLink[]) {
   const groups = new Map<string, QuickLink[]>()
 
   items.forEach((item) => {
-    const folderName = normalizeFolderName(item.folder ?? '') || 'No folder'
+    const folderName = normalizeFolderName(item.folder ?? '') || NO_FOLDER_NAME
     const currentItems = groups.get(folderName) ?? []
 
     currentItems.push(item)
@@ -147,11 +150,11 @@ export function groupFavoritesByFolder(items: QuickLink[]) {
   })
 
   return Array.from(groups.entries()).sort(([leftName], [rightName]) => {
-    if (leftName === 'Unfiled') {
+    if (leftName === NO_FOLDER_NAME) {
       return 1
     }
 
-    if (rightName === 'Unfiled') {
+    if (rightName === NO_FOLDER_NAME) {
       return -1
     }
 

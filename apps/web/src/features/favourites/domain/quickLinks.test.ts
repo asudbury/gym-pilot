@@ -136,6 +136,19 @@ describe('groupFavoritesByFolder', () => {
     const groups = groupFavoritesByFolder(links)
     expect(groups[0][0]).toBe('No folder')
   })
+
+  it('puts "No folder" after every named folder', () => {
+    const groups = groupFavoritesByFolder([
+      { id: '1', label: 'A', path: '/a' },
+      { id: '2', label: 'B', path: '/b', folder: 'Upper' },
+      { id: '3', label: 'C', path: '/c', folder: 'Lower' },
+    ])
+    expect(groups.map(([name]) => name)).toEqual([
+      'Lower',
+      'Upper',
+      'No folder',
+    ])
+  })
 })
 
 describe('getQuickLinkForPath', () => {

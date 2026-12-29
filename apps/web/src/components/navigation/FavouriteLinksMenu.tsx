@@ -111,7 +111,7 @@ export function FavouriteLinksMenu({
                   className="rounded-xl border border-slate-200 bg-slate-50 p-2"
                 >
                   <div className="mb-2 px-1 text-xs font-semibold tracking-wide text-slate-500">
-                    {folderName === 'No folder' ? 'No folder' : folderName}
+                    {folderName}
                   </div>
                   <div className="ml-2 flex flex-col gap-2 border-l border-slate-200 pl-3">
                     {items.map((item) => (

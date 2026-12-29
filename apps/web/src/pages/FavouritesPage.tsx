@@ -6,6 +6,7 @@ import { CreateFolderForm } from '../components/CreateFolderForm'
 import { FavouriteFolderGroup } from '../components/FavouriteFolderGroup'
 import { type QuickLink } from '../features/favourites/domain/quickLinks'
 import {
+  NO_FOLDER_NAME,
   normalizeFolderName,
   sortQuickLinks,
 } from '../features/favourites/domain/quickLinks'
@@ -76,7 +77,7 @@ export function FavouritesPage() {
   const handleDeleteFolder = (folderName: string) => {
     const normalizedFolder = normalizeFolderName(folderName)
 
-    if (!normalizedFolder || normalizedFolder === 'Unfiled') {
+    if (!normalizedFolder || normalizedFolder === NO_FOLDER_NAME) {
       return
     }
 

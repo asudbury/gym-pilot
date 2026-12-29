@@ -1,6 +1,7 @@
 import { getToneClass } from './toneClasses'
 import { Button } from './ui/Button'
 import {
+  NO_FOLDER_NAME,
   normalizeFolderName,
   type QuickLink,
 } from '../features/favourites/domain/quickLinks'
@@ -60,7 +61,7 @@ export function FavouriteFolderGroup({
           <span>{folderName}</span>
         </Button>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          {folderName !== 'No folder' && (
+          {folderName !== NO_FOLDER_NAME && (
             <Button
               onClick={() => onDeleteFolder(folderName)}
               className="w-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-100 sm:w-auto"
@@ -107,12 +108,12 @@ export function FavouriteFolderGroup({
                   <span className="sr-only">Folder</span>
                   <select
                     value={
-                      normalizeFolderName(link.folder ?? '') || 'No folder'
+                      normalizeFolderName(link.folder ?? '') || NO_FOLDER_NAME
                     }
                     onChange={(event) => onMoveLink(link, event.target.value)}
                     className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
                   >
-                    <option value="">No folder</option>
+                    <option value="">{NO_FOLDER_NAME}</option>
                     {folderOptions.map((folderOption) => (
                       <option key={folderOption} value={folderOption}>
                         {folderOption}
