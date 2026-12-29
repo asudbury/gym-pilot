@@ -13,6 +13,7 @@ import { OptionSelector } from '../components/OptionSelector'
 import { RatingSelector } from '../components/RatingSelector'
 import { SessionWorkoutEditor } from '../components/SessionWorkoutEditor'
 import { Button } from '../components/ui/Button'
+import { StatusMessageNotification } from '../components/ui/StatusMessageNotification'
 import { DesktopOnly } from '../components/visibility/DeviceVisibility'
 import {
   formatDateTimeLocalInputValueFromValue,
@@ -27,14 +28,16 @@ import { useUnsavedChangesGuard } from '../hooks/useUnsavedChangesGuard'
 import { PageCardLayout } from '../layouts/PageCardLayout'
 import { PageLayout } from '../layouts/PageLayout'
 
-/** A session's saved exercises, or none when they cannot be loaded. */
+/**
+ * A session's saved exercises. Throws when they cannot be loaded, because
+ * saving the form without them would delete them.
+ */
 async function loadWorkoutItems(sessionId: string) {
-  try {
-    const { data } = await getUserSessionWorkoutItemsForSession(sessionId)
-    return data ?? []
-  } catch {
-    return []
+  const { data, error } = await getUserSessionWorkoutItemsForSession(sessionId)
+  if (error) {
+    throw new Error(`Could not load the exercises: ${error.message}`)
   }
+  return data ?? []
 }
 
 /** Form for editing a recorded session. */
@@ -304,7 +307,9 @@ export function SessionEditPage() {
               ) : null}
             </div>
           </div>
-        ) : null}
+        ) : (
+          <StatusMessageNotification message={errorMessage} tone="error" />
+        )}
       </PageCardLayout>
       {unsavedChangesPrompt}
     </PageLayout>

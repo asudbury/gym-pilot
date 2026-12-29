@@ -24,7 +24,7 @@ export async function getUserSessionWorkoutItems(userId: string): Promise<{
   });
 }
 
-/** Retrieves all workout items belonging to the given `sessionId`. */
+/** Retrieves all workout items belonging to the given `sessionId`, in order. */
 export async function getUserSessionWorkoutItemsForSession(
   sessionId: string,
 ): Promise<{
@@ -33,7 +33,12 @@ export async function getUserSessionWorkoutItemsForSession(
 }> {
   const client = getSupabaseClient();
 
-  return client.from(tableName).select("*").eq("session_id", sessionId);
+  return client
+    .from(tableName)
+    .select("*")
+    .eq("session_id", sessionId)
+    .order("sort_order", { ascending: true })
+    .order("item_index", { ascending: true });
 }
 
 /** Retrieves a single workout item by `id` scoped to `userId`. */

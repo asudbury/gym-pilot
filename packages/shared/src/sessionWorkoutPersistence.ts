@@ -40,8 +40,11 @@ export async function loadWorkoutItemsForSession(
 }
 
 /**
- * Replaces a session's workout items. The old rows are deleted before the new
- * ones are added, so a failed insert leaves the session with none.
+ * Replaces a session's workout items, keeping the order they are given in.
+ *
+ * The new rows are added before the old ones are removed, so a failure at any
+ * step never loses the saved items. If only the removal fails, the session
+ * holds both sets until the next successful save.
  */
 export async function saveWorkoutItemsForSession(
   sessionId: string,
@@ -66,71 +69,62 @@ export async function saveWorkoutItemsForSession(
     };
   }
 
-  // Delete existing items for the session
-  const { error: deleteError } = await client
+  const { data: existingRows, error: loadError } = await client
     .from(TableNames.UserSessionWorkoutItem)
-    .delete()
+    .select("id, item_index")
     .eq("session_id", sessionId)
     .eq("user_id", resolvedUserId);
 
-  if (deleteError) {
+  if (loadError) {
     logger.warn(
-      "[Supabase] Could not clear existing workout rows before save",
-      deleteError,
+      "[Supabase] Could not read existing workout rows before save",
+      loadError,
     );
-    return { success: false as const, error: deleteError };
+    return { success: false as const, error: loadError };
   }
 
-  if (workoutItems.length === 0) {
-    return { success: true as const };
-  }
+  const existingIds = new Set((existingRows ?? []).map((row) => row.id));
 
-  const normalizedItems = workoutItems.map((item, index) => ({
-    ...item, // Keep existing properties
-    id: item.id || createUUID(), // Generate UUID if ID is missing
-    sort_order: typeof item.sort_order === "number" ? item.sort_order : index,
-    originalIndex: index,
-  }));
-
-  const orderedItems = [...normalizedItems].sort((left, right) => {
-    const leftSortOrder =
-      typeof left.sort_order === "number"
-        ? left.sort_order
-        : left.originalIndex;
-    const rightSortOrder =
-      typeof right.sort_order === "number"
-        ? right.sort_order
-        : right.originalIndex;
-
-    if (leftSortOrder !== rightSortOrder) {
-      return leftSortOrder - rightSortOrder;
-    }
-
-    return left.originalIndex - right.originalIndex;
-  });
-
-  const payload = orderedItems.map((item, index) => {
-    // Destructure originalIndex to exclude it from the payload sent to the database
-    const { originalIndex, ...restOfItem } = item;
-    return {
-      ...restOfItem,
+  if (workoutItems.length > 0) {
+    // Old and new rows exist side by side for a moment. Ids and positions
+    // (`item_index`) must be unique, so the new rows avoid those in use.
+    const firstIndex =
+      Math.max(-1, ...(existingRows ?? []).map((row) => row.item_index)) + 1;
+    const now = new Date().toISOString();
+    const payload = workoutItems.map((item, index) => ({
+      ...item,
+      id: item.id && !existingIds.has(item.id) ? item.id : createUUID(),
       session_id: sessionId,
       user_id: resolvedUserId,
       session_row_id: isValidUuid(sessionId) ? sessionId : null,
       sort_order: index,
-      item_index: item.item_index ?? index,
-      created_at: item.created_at ?? new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-  });
+      item_index: firstIndex + index,
+      created_at: item.created_at ?? now,
+      updated_at: now,
+    }));
 
-  const { error: insertError } = await client
-    .from(TableNames.UserSessionWorkoutItem)
-    .insert(payload as unknown as UserSessionWorkoutItem[]);
+    const { error: insertError } = await client
+      .from(TableNames.UserSessionWorkoutItem)
+      .insert(payload as unknown as UserSessionWorkoutItem[]);
 
-  if (insertError) {
-    logger.warn("[Supabase] Could not save workout rows", insertError);
-    return { success: false as const, error: insertError };
+    if (insertError) {
+      logger.warn("[Supabase] Could not save workout rows", insertError);
+      return { success: false as const, error: insertError };
+    }
+  }
+
+  if (existingIds.size > 0) {
+    const { error: deleteError } = await client
+      .from(TableNames.UserSessionWorkoutItem)
+      .delete()
+      .eq("session_id", sessionId)
+      .eq("user_id", resolvedUserId)
+      .in("id", [...existingIds]);
+
+    if (deleteError) {
+      logger.warn("[Supabase] Could not remove old workout rows", deleteError);
+      return { success: false as const, error: deleteError };
+    }
   }
 
   return { success: true as const };
