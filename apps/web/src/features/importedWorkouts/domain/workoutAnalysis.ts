@@ -179,46 +179,59 @@ export function buildImportedWorkoutAnalysisViewModel({
   }
 }
 
+/** Midnight at the start of a day; out-of-range months and days roll over. */
+function startOfDay(year: number, month: number, day: number): Date {
+  return new Date(year, month, day)
+}
+
+/** The last millisecond of a day; out-of-range months and days roll over. */
+function endOfDay(year: number, month: number, day: number): Date {
+  return new Date(year, month, day, 23, 59, 59, 999)
+}
+
 /**
  * Resolves a filter to its first and last moment, or null when the filter has
  * no range of its own ("all", or "custom" before a range is picked).
  *
- * Every range is worked out from the Monday of the reference week, including
- * the "last N days" ones.
+ * Ranges cover whole days in the user's time zone. The "last N" ones end today,
+ * and today counts as one of the N days. Weeks start on Monday.
  */
 function resolveDateRange(
   filter: FilterType,
   customRange: DateRange | null | undefined,
   referenceDate: Date,
 ): DateRange | null {
-  const monday = new Date(referenceDate)
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
-  const year = monday.getFullYear()
-  const month = monday.getMonth()
+  const year = referenceDate.getFullYear()
+  const month = referenceDate.getMonth()
+  const day = referenceDate.getDate()
+  const today = endOfDay(year, month, day)
 
   switch (filter) {
     case 'last7days':
-    case 'last31days': {
-      const start = new Date(monday)
-      start.setDate(start.getDate() - (filter === 'last7days' ? 7 : 31))
-      return [start, monday]
-    }
-    case 'last3months': {
-      const start = new Date(monday)
-      start.setMonth(start.getMonth() - 3)
-      return [start, monday]
-    }
+      return [startOfDay(year, month, day - 6), today]
+    case 'last31days':
+      return [startOfDay(year, month, day - 30), today]
+    case 'last3months':
+      return [startOfDay(year, month - 3, day), today]
     case 'thisWeek': {
-      const sunday = new Date(monday)
-      sunday.setDate(sunday.getDate() + 6)
-      return [monday, sunday]
+      const monday = day - ((referenceDate.getDay() + 6) % 7)
+      return [
+        startOfDay(year, month, monday),
+        endOfDay(year, month, monday + 6),
+      ]
     }
     case 'thisMonth':
-      return [new Date(year, month, 1), new Date(year, month + 1, 0)]
+      return [startOfDay(year, month, 1), endOfDay(year, month + 1, 0)]
     case 'thisYear':
-      return [new Date(year, 0, 1), new Date(year, 11, 31)]
-    case 'custom':
-      return customRange ?? null
+      return [startOfDay(year, 0, 1), endOfDay(year, 11, 31)]
+    case 'custom': {
+      if (!customRange) {
+        return null
+      }
+      // The calendar gives midnight, which would leave out the last day.
+      const [start, end] = customRange
+      return [start, endOfDay(end.getFullYear(), end.getMonth(), end.getDate())]
+    }
     default:
       return null
   }
