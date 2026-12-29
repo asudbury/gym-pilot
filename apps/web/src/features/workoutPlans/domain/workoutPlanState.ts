@@ -1,5 +1,6 @@
 import type { Tables } from '@gym-pilot/shared/src/dataServices/databaseTypes'
 import type { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
+import { createUUID } from '@gym-pilot/shared/src/utils'
 
 export type PlanSessionRow = Tables<typeof TableNames.WorkoutPlanSession>
 export type PlanExerciseRow = Tables<typeof TableNames.WorkoutPlanExercise> & {
@@ -26,22 +27,10 @@ export type PersistedPlanExerciseRow = {
   position: number
 }
 
-function createPersistedId(): string {
-  if (typeof globalThis.crypto?.randomUUID === 'function') {
-    return globalThis.crypto.randomUUID()
-  }
-
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replaceAll(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    const v = c === 'x' ? r : (r & 0x3) | 0x8
-    return v.toString(16)
-  })
-}
-
 export function buildPersistedPlanRows(
   sessions: PlanSessionState[],
   planId: string,
-  createId: () => string = createPersistedId,
+  createId: () => string = createUUID,
 ): {
   persistedSessions: PersistedPlanSessionRow[]
   persistedExercises: PersistedPlanExerciseRow[]

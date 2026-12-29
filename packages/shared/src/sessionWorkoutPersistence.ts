@@ -1,24 +1,9 @@
+import { TableNames } from "./dataServices/tableNames";
 import { type UserSessionWorkoutItem } from "./dataServices/types";
 import { logger } from "./logging";
 import { getSupabaseClient } from "./supabase";
 import { getAuthenticatedUserId } from "./supabaseAuth";
-import { createUUID } from "./utils";
-
-function normalizeSessionRowId(value: string | null | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-    value,
-  )
-    ? value
-    : null;
-}
-
-function getWorkoutItemsTableName() {
-  return "gym_pilot_user_session_workout_item";
-}
+import { createUUID, isValidUuid } from "./utils";
 
 export async function loadWorkoutItemsForSession(
   sessionId: string,
@@ -35,7 +20,7 @@ export async function loadWorkoutItemsForSession(
   }
 
   const { data, error } = await client
-    .from(getWorkoutItemsTableName())
+    .from(TableNames.UserSessionWorkoutItem)
     .select("*")
     .eq("session_id", sessionId)
     .eq("user_id", resolvedUserId)
@@ -75,7 +60,7 @@ export async function saveWorkoutItemsForSession(
 
   // Delete existing items for the session
   const { error: deleteError } = await client
-    .from(getWorkoutItemsTableName())
+    .from(TableNames.UserSessionWorkoutItem)
     .delete()
     .eq("session_id", sessionId)
     .eq("user_id", resolvedUserId);
@@ -123,7 +108,7 @@ export async function saveWorkoutItemsForSession(
       ...restOfItem,
       session_id: sessionId,
       user_id: resolvedUserId,
-      session_row_id: normalizeSessionRowId(sessionId),
+      session_row_id: isValidUuid(sessionId) ? sessionId : null,
       sort_order: index,
       item_index: item.item_index ?? index,
       created_at: item.created_at ?? new Date().toISOString(),
@@ -132,7 +117,7 @@ export async function saveWorkoutItemsForSession(
   });
 
   const { error: insertError } = await client
-    .from(getWorkoutItemsTableName())
+    .from(TableNames.UserSessionWorkoutItem)
     .insert(payload as unknown as UserSessionWorkoutItem[]);
 
   if (insertError) {
