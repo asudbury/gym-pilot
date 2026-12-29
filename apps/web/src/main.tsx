@@ -9,6 +9,9 @@ import { AuthProvider } from './auth/AuthContext.tsx'
 import { getSupabaseClient, logger } from '@gym-pilot/shared'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
 
+/**
+ * Restores the saved Supabase session at start-up. Failures are only logged.
+ */
 async function initializeSupabaseAuth() {
   const client = getSupabaseClient()
 

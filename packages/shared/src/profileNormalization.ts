@@ -66,6 +66,7 @@ export function groupRolesByUserId(rows: unknown): Map<string, UserRole[]> {
   );
 }
 
+/** The profile of a user who has not saved anything yet. */
 export function createEmptyProfileSnapshot(): SupabaseProfileSnapshot {
   return {
     friendlyName: null,
@@ -87,6 +88,7 @@ export function createEmptyProfileSnapshot(): SupabaseProfileSnapshot {
   };
 }
 
+/** The value if it is text, otherwise null. */
 function stringOrNull(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }

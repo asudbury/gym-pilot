@@ -19,6 +19,10 @@ type AppleFitnessWorkoutCardProps = {
   selectedDate?: CalendarValue
 }
 
+/**
+ * An imported Apple Fitness workout, with buttons to link it to a session,
+ * unlink it, or mark it as having no link.
+ */
 export const AppleFitnessWorkoutCard = ({
   workout,
   className,

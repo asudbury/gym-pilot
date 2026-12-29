@@ -1,3 +1,4 @@
+/** How the user took part in each session, by session key. */
 export type TimetableAttendanceState = Record<string, 'attended' | 'taught'>
 
 /**

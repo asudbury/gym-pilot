@@ -4,6 +4,7 @@ type YouTubeExerciseSearchButtonProps = {
   exerciseName: string
 }
 
+/** Opens a YouTube search for the exercise. */
 export function YouTubeExerciseSearchButton({
   exerciseName,
 }: Readonly<YouTubeExerciseSearchButtonProps>) {

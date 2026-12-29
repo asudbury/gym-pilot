@@ -1,14 +1,17 @@
 import { reorder } from '../../../utils/arrayUtils'
 import type { PlanExerciseRow, PlanSessionState } from './workoutPlanState'
 
+/** Which way to move an item. */
 export type ReorderDirection = 'up' | 'down'
 
+/** The sessions after a move, and which one is selected. */
 export type SessionReorderState<TSession extends { id: string }> = {
   sessions: TSession[]
   activeSessionIndex: number
   movedSessionId: string | null
 }
 
+/** Removes a session and adjusts which one is selected. */
 export function resolveRemovedSessionState<TSession>(
   sessions: TSession[],
   activeSessionIndex: number,
@@ -26,6 +29,7 @@ export function resolveRemovedSessionState<TSession>(
   return { sessions: nextSessions, activeSessionIndex }
 }
 
+/** Moves a session one place, keeping the same one selected. */
 export function resolveReorderedSessionState<TSession extends { id: string }>(
   sessions: TSession[],
   activeSessionIndex: number,

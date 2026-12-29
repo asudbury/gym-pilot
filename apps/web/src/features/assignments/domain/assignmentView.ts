@@ -1,5 +1,6 @@
 import { textOrEmpty } from '../../../utils/formatUtils'
 
+/** An assignment as shown in the assignment list. */
 export type WorkoutAssignmentViewModel = {
   id: string
   assignmentName: string
@@ -10,6 +11,7 @@ export type WorkoutAssignmentViewModel = {
   updatedAt?: string | null
 }
 
+/** Maps assignment rows for the assignment list. */
 export function mapWorkoutAssignmentRows(
   rows: Array<Partial<Record<string, unknown>>>,
 ): WorkoutAssignmentViewModel[] {

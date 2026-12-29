@@ -18,6 +18,7 @@ import {
 import { parseEmailFromSearchParams } from '../features/auth/domain/loginParamsUtils'
 import { recordWelcomeJourneyActivity } from '../features/auth/domain/welcomeJourneyLogging'
 
+/** Sign-in page. Also handles the return from an auth email link. */
 export function LoginPage() {
   const location = useLocation()
   const navigate = useNavigate()

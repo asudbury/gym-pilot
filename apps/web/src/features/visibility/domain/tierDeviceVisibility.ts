@@ -1,5 +1,10 @@
+/** Device sizes the app adapts to. */
 export type DeviceType = 'mobile' | 'tablet' | 'desktop'
 
+/**
+ * Which account tiers and devices can see something. Rules left out allow
+ * everyone.
+ */
 export type TierVisibilityRules = {
   minTier?: string
   allowedTiers?: string[]
@@ -13,6 +18,7 @@ const tierRank: Record<string, number> = {
   gold: 3,
 }
 
+/** The device type for a width in pixels, by default the window's. */
 export function getDeviceType(width?: number): DeviceType {
   const resolvedWidth = width ?? window.innerWidth
 
@@ -27,6 +33,7 @@ export function getDeviceType(width?: number): DeviceType {
   return 'desktop'
 }
 
+/** Whether the rules allow this account tier and device. */
 export function isVisibleForTierAndDevice(
   tier: string | null | undefined,
   device: DeviceType,

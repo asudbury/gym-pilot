@@ -8,6 +8,7 @@ type PageCardProps<T extends ElementType = 'div'> = {
   padding?: 'default' | 'compact' | 'spacious' | 'centered'
 } & Omit<ComponentPropsWithoutRef<T>, 'as' | 'children' | 'className'>
 
+/** The standard card surface. `as` sets the element or component to render. */
 export function PageCard<T extends ElementType = 'div'>({
   as,
   children,

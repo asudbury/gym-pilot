@@ -34,6 +34,10 @@ interface PublicRoutesProps {
   user: AuthUser | null
 }
 
+/**
+ * The main routes, including the protected and admin ones. Signed-in users get
+ * the dashboard as their home page.
+ */
 export function createPublicRoutes({ user }: PublicRoutesProps) {
   return (
     <>

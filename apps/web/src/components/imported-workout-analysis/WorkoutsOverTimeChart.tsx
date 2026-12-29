@@ -33,6 +33,7 @@ interface WorkoutsOverTimeChartProps {
   filter: FilterType
 }
 
+/** Line chart of workouts per day or per week. */
 export function WorkoutsOverTimeChart({
   dailyChartData,
   weeklyChartData,

@@ -28,6 +28,7 @@ import {
   saveWorkoutTemplate,
 } from '../../features/workoutTemplates/services/workoutTemplatesService'
 
+/** Form for editing a workout template. */
 export default function WorkoutTemplateEditPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()

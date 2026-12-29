@@ -22,6 +22,11 @@ const hiddenBreakpointClasses: Record<Breakpoint, string> = {
   desktop: 'block lg:hidden',
 }
 
+/**
+ * Shows or hides its children by screen size. This is done in CSS, so hidden
+ * children are still mounted. Renders nothing without `visibleOn` or
+ * `hiddenOn`.
+ */
 export function ResponsiveVisibility<T extends ElementType = 'div'>({
   as,
   children,

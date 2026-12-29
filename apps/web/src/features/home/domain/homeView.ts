@@ -15,10 +15,12 @@ type HomeViewModel = {
   shouldShowResults: boolean
 }
 
+/** Treats a blank category as no category. */
 export function normalizeCategory(category: string | null | undefined) {
   return category === null || category === '' ? null : category
 }
 
+/** The categories, exercises and filter state for the exercise list. */
 export function resolveHomeViewModel(filters: HomeFilters) {
   const normalizedCategory = normalizeCategory(filters.selectedCategory)
   const hasExplicitAll = filters.selectedCategory === 'All'
@@ -40,6 +42,10 @@ export function resolveHomeViewModel(filters: HomeFilters) {
   } satisfies HomeViewModel
 }
 
+/**
+ * Keeps the exercises in the category that match the search. Searches shorter
+ * than `MIN_SEARCH_CHARS` are ignored.
+ */
 export function filterExercises(
   exerciseList: HomeViewModel['exerciseList'],
   _filters: HomeFilters,

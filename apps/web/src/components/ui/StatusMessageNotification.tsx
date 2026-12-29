@@ -16,6 +16,9 @@ interface StatusMessageNotificationProps {
   onDismiss?: () => void
 }
 
+/**
+ * Shows a status or error message. Renders nothing when there is no message.
+ */
 export function StatusMessageNotification({
   message,
   tone = 'default',

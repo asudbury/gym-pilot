@@ -1,3 +1,4 @@
+/** The full URL of the home page under hash routing. */
 export function getHashHomeUrl(
   locationHref = typeof window === 'undefined'
     ? 'http://localhost/'
@@ -13,6 +14,7 @@ export function getHashHomeUrl(
   return targetUrl.toString()
 }
 
+/** Where to go after signing in: the page asked for, or home. */
 export function resolvePostLoginRedirectPath(from?: string | null) {
   const normalizedFrom = from?.trim()
 

@@ -34,6 +34,7 @@ type AdminLogsPageProps = {
   view?: LogViewMode
 }
 
+/** The error, audit and activity logs. */
 export function AdminLogsPage({
   view = 'error',
 }: Readonly<AdminLogsPageProps>) {

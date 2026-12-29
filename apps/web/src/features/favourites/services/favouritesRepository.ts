@@ -16,12 +16,17 @@ import {
 
 const LOCAL_ONLY_KEYS = new Set(['gym-pilot-auth-session'])
 
+/** Whether a key is also saved to Supabase. */
 function shouldUseRemoteForKey(key: string) {
   return !LOCAL_ONLY_KEYS.has(key)
 }
 
 let favouritesRepository: PersistenceRepository | undefined
 
+/**
+ * Returns the shared favourites repository, creating it on first use. It
+ * ignores every key but `FAVORITES_KEY`.
+ */
 export function createFavouritesRepository(): PersistenceRepository {
   if (favouritesRepository) {
     return favouritesRepository
@@ -78,6 +83,7 @@ export function createFavouritesRepository(): PersistenceRepository {
   return favouritesRepository
 }
 
+/** Loads the user's favourites. */
 export async function loadFavouritesStorage(): Promise<FavouritesStorageValue> {
   const repository = createFavouritesRepository()
   const storedValue = await repository.load<unknown>(FAVORITES_KEY, {
@@ -87,6 +93,7 @@ export async function loadFavouritesStorage(): Promise<FavouritesStorageValue> {
   return normalizeFavouritesState(storedValue)
 }
 
+/** Saves the user's favourites. */
 export async function saveFavouritesStorage(value: FavouritesStorageValue) {
   const repository = createFavouritesRepository()
   await repository.save(FAVORITES_KEY, value)

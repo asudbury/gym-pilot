@@ -6,6 +6,10 @@ type RecordButtonsProps = {
   recordText?: string
 }
 
+/**
+ * Buttons that start recording a class, PT or solo session. The solo button
+ * always shows.
+ */
 function RecordButtons({
   showClassSessionAction = true,
   showPTSessionAction = true,

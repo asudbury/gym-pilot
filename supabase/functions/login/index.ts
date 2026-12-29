@@ -4,6 +4,9 @@ import { sendSlackMessageInBackground } from "../_shared/slackUtils.ts";
 // Manually defined type, as the import from "@supabase/functions-js/edge-runtime.d.ts" was causing issues.
 type Fetch = (req: Request) => Promise<Response> | Response;
 
+/**
+ * Signs in with an email and password. Throws when Supabase is not configured.
+ */
 async function signInWithPassword(email: string, password: string) {
   const client = getSupabaseClient();
   // getSupabaseClient() will throw if not configured, so client is guaranteed to be available here.

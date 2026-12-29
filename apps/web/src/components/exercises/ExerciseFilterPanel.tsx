@@ -18,6 +18,7 @@ type ExerciseFilterPanelProps = {
   usePlainInput?: boolean
 }
 
+/** Search box and filters for the exercise list. */
 export function ExerciseFilterPanel({
   draftSearchTerm,
   selectedCategory,

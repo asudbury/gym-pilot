@@ -15,6 +15,7 @@ const STATUS_TEXT_CLASS_NAMES = {
   info: 'text-slate-600',
 } as const
 
+/** Lets the signed-in user change their password. */
 export function AdminChangePasswordPage() {
   const navigate = useNavigate()
   const [newPassword, setNewPassword] = useState('')

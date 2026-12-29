@@ -8,6 +8,7 @@ type CallToActionProps = {
   icon?: ReactNode
 }
 
+/** A block with an optional icon, title, description and action. */
 export function CallToAction({
   title,
   description,

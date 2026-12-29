@@ -11,6 +11,7 @@ import { PageCardLayout } from '../layouts/PageCardLayout'
 import { PageLayout } from '../layouts/PageLayout'
 import { SkeletonCards } from '../components/ui/SkeletonCards'
 
+/** The user's best result for each exercise. */
 export function PersonalBestsPage() {
   const { user } = useAuth()
   const { status, progress } = useExerciseProgress(user?.id)

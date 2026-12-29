@@ -6,6 +6,7 @@ type ExercisePageViewModel = {
   mediaGif: string
 }
 
+/** Finds the exercise for the exercise page by slug or id. */
 export function resolveExercisePageViewModel(
   slug: string | undefined,
   exerciseList: Array<(typeof exercises)[number]> = exercises,

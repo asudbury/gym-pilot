@@ -5,6 +5,7 @@ type PageActionRowProps = {
   className?: string
 }
 
+/** Lays out a page's action buttons in a row. */
 export function PageActionRow({
   children,
   className = '',
@@ -18,6 +19,7 @@ export function PageActionRow({
   )
 }
 
+/** Groups related buttons within a `PageActionRow`. */
 export function PageActionGroup({
   children,
   className = '',

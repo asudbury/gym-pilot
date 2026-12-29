@@ -13,6 +13,9 @@ export function sortSessionEntries(entries: UserSession[]): UserSession[] {
   )
 }
 
+/**
+ * The session's rating from 1 to 5, or null when it is missing or out of range.
+ */
 export function getSessionEntryRating(entry: UserSession): number | null {
   if (
     typeof entry.rating === 'number' &&
@@ -33,6 +36,7 @@ export function getSessionEntryRating(entry: UserSession): number | null {
   return null
 }
 
+/** The title to show for a session. */
 export function getSessionEntryTitle(entry: UserSession) {
   if (entry.class_name?.trim()) {
     if (entry.session_type === 'class') {

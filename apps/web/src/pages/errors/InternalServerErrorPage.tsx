@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { PageLayout } from '../../layouts/PageLayout'
 
+/** Shown when something goes wrong. */
 export function InternalServerErrorPage() {
   return (
     <PageLayout>

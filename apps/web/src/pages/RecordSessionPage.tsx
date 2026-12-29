@@ -47,6 +47,7 @@ const SESSION_TITLES: Record<SessionType, string> = {
   personal_training: 'PT session',
 }
 
+/** Form for recording a session. */
 export function RecordSessionPage() {
   const { user } = useAuth()
   const { users } = useUsers()

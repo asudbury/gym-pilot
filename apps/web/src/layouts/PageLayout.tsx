@@ -7,6 +7,7 @@ type PageLayoutProps = {
   className?: string
 }
 
+/** The outer layout shared by every page. */
 export function PageLayout({
   children,
   className = '',

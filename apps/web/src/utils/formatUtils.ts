@@ -1,3 +1,7 @@
+/**
+ * Capitalises each word and turns underscores into spaces. A leading "BB" or
+ * "DB" (barbell, dumbbell) stays in upper case.
+ */
 export const formatLabel = (value?: string | null) => {
   const input = value ?? ''
   return input

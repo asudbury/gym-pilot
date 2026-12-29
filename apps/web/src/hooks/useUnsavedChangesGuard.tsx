@@ -41,6 +41,7 @@ function BlockedNavigationDialog({
   )
 }
 
+/** Asks before leaving a page with unsaved changes. */
 function UnsavedChangesPrompt({ when, bypassRef, message }: PromptProps) {
   // Closing the tab or reloading: the browser shows its own warning.
   useEffect(() => {

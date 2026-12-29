@@ -18,6 +18,7 @@ interface WorkoutsByNameChartProps {
   nameChartData: ChartData[]
 }
 
+/** Bar chart of how often each workout was done. */
 export function WorkoutsByNameChart({
   nameChartData,
 }: Readonly<WorkoutsByNameChartProps>) {

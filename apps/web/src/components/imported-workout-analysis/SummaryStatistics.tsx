@@ -7,6 +7,9 @@ interface SummaryStatisticsProps {
   avgDuration: number
 }
 
+/**
+ * Totals and averages for the workouts on show. `totalDuration` is in seconds.
+ */
 export function SummaryStatistics({
   totalWorkouts,
   totalDuration,

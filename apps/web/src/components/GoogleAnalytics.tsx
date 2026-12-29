@@ -13,6 +13,10 @@ declare global {
 const ANALYTICS_ID = 'G-P2QV3LZH5Y'
 const ANALYTICS_ENABLED = import.meta.env?.VITE_ENABLE_ANALYTICS === 'true'
 
+/**
+ * Reports each page view to Google Analytics. Does nothing on localhost or
+ * unless `VITE_ENABLE_ANALYTICS` is "true". Renders nothing.
+ */
 export function GoogleAnalytics() {
   const location = useLocation()
 

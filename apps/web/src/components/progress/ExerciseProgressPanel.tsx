@@ -10,6 +10,7 @@ import { Heading2 } from '../Typography'
 
 const ProgressChart = lazy(() => import('./ProgressChart'))
 
+/** One personal best with its label. */
 function BestStat({
   label,
   value,
@@ -44,6 +45,7 @@ function describeEmptyProgress(status: string): string {
   return 'Record a session with this exercise to see your personal bests here.'
 }
 
+/** The user's bests and progress chart for one exercise. */
 export function ExerciseProgressPanel({
   userId,
   exerciseId,

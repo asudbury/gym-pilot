@@ -14,6 +14,7 @@ import {
 import { PageLayout } from '../layouts/PageLayout'
 import { copyExerciseLinkToClipboard } from '../utils/navigationUtils'
 
+/** The exercise catalogue with search and category filters. */
 export function ExercisesPage() {
   const {
     homeFilters: filters,

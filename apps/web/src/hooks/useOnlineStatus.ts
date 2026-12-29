@@ -1,6 +1,10 @@
 import { isOffline } from '@gym-pilot/shared'
 import { useSyncExternalStore } from 'react'
 
+/**
+ * Calls `onChange` when the connection drops or returns. Returns the
+ * unsubscribe function.
+ */
 function subscribe(onChange: () => void) {
   globalThis.addEventListener('online', onChange)
   globalThis.addEventListener('offline', onChange)

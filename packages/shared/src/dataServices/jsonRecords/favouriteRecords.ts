@@ -17,10 +17,12 @@ export type FavoriteStorageValue = {
   folders: string[];
 };
 
+/** The trimmed folder name, or '' when there is none. */
 function normalizeFolderName(value?: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** Whether a stored item is a usable link. */
 function isFavoriteLink(item: unknown): item is FavoriteLink {
   return Boolean(
     item &&
@@ -30,6 +32,7 @@ function isFavoriteLink(item: unknown): item is FavoriteLink {
   );
 }
 
+/** Keeps the usable links and trims their folder names. */
 function normalizeFavoriteLinks(items: unknown[]): FavoriteLink[] {
   return items.filter(isFavoriteLink).map((item) => ({
     ...item,

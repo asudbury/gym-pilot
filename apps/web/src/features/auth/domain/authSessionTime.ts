@@ -1,3 +1,7 @@
+/**
+ * Formats the time left in a session, such as "1h 05m". Both times are in
+ * seconds since the epoch.
+ */
 export function formatSessionTimeRemaining(
   expiresAt: number | null | undefined,
   now = Math.floor(Date.now() / 1000),

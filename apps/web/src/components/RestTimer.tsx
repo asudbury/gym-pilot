@@ -9,6 +9,7 @@ import {
 } from '../features/rest-timer/domain/restTimer'
 import { Button } from './ui/Button'
 
+/** The last rest length used, or the default when none can be read. */
 function readSavedSeconds() {
   try {
     return resolveSavedRestSeconds(localStorage.getItem(REST_TIMER_SECONDS_KEY))
@@ -17,6 +18,7 @@ function readSavedSeconds() {
   }
 }
 
+/** Remembers the rest length for next time. */
 function saveSeconds(seconds: number) {
   try {
     localStorage.setItem(REST_TIMER_SECONDS_KEY, String(seconds))
@@ -25,6 +27,7 @@ function saveSeconds(seconds: number) {
   }
 }
 
+/** Plays three short beeps; does nothing without an audio context. */
 function playBeep(audio: AudioContext | null) {
   if (!audio) {
     return

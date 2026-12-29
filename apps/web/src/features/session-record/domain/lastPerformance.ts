@@ -15,8 +15,10 @@ const PERFORMANCE_FIELDS = [
 
 type PerformanceField = (typeof PERFORMANCE_FIELDS)[number]
 
+/** The recorded numbers of an exercise, without the blank ones. */
 export type PerformanceValues = Partial<Record<PerformanceField, string>>
 
+/** The numbers from the last time an exercise was done. */
 export type LastPerformance = {
   /** When it was done: the session's start, else when the row was saved. */
   date: string
@@ -33,6 +35,7 @@ export function getExerciseKey(item: ExerciseRef): string {
   return item.exercise_id || item.exercise_name?.trim().toLowerCase() || ''
 }
 
+/** The numbers filled in on a workout item. */
 function readValues(item: WorkoutHistoryItem): PerformanceValues {
   const values: PerformanceValues = {}
   for (const field of PERFORMANCE_FIELDS) {

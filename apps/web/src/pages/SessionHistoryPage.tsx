@@ -36,6 +36,7 @@ import { PageLayout } from '../layouts/PageLayout'
 
 const HISTORY_UPDATED_EVENT = 'gym-pilot-session-history-updated'
 
+/** Explains why the sessions did not load, allowing for being offline. */
 function describeLoadError(error: { message: string }): string {
   return isOffline() || isNetworkError(error)
     ? "Your sessions can't be loaded without a connection."
@@ -117,6 +118,7 @@ function useExerciseNames(userId: string | null) {
   return names
 }
 
+/** The user's recorded sessions, with search and filters. */
 export function SessionHistoryPage() {
   const { user } = useAuth()
   const userId = user?.id ?? null

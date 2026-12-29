@@ -13,6 +13,7 @@ import { resolveFavouritesPageViewModel } from '../features/favourites/domain/fa
 import { DecorativeIcon } from '../components/ui/DecorativeIcon'
 import { useFavouritesFeature } from '../features/favourites/hooks/useFavouritesFeature'
 
+/** The user's favourite links, grouped into folders. */
 export function FavouritesPage() {
   const navigate = useNavigate()
   const {

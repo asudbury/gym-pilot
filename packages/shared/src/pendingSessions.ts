@@ -20,6 +20,7 @@ export type PendingSession = {
   queuedAt: string;
 };
 
+/** The outcome of uploading the waiting sessions. */
 export type PendingSessionSyncResult = {
   uploaded: number;
   remaining: number;
@@ -27,14 +28,17 @@ export type PendingSessionSyncResult = {
   rejected: boolean;
 };
 
+/** Start of the storage key of every session a user has waiting. */
 function getPendingSessionPrefix(userId: string) {
   return `pending-session:${userId}:`;
 }
 
+/** Storage key of one waiting session. */
 function getPendingSessionKey(userId: string, sessionId: string) {
   return `${getPendingSessionPrefix(userId)}${sessionId}`;
 }
 
+/** Tells the page that the waiting sessions have changed. */
 function notifyPendingSessionsUpdated() {
   if (typeof window !== "undefined") {
     globalThis.dispatchEvent(new CustomEvent(PENDING_SESSIONS_UPDATED_EVENT));
@@ -69,6 +73,7 @@ async function uploadSession(
   }
 }
 
+/** Stores a session on this device to upload later. */
 async function queueSession(
   session: UserSession,
   workoutItems: Partial<UserSessionWorkoutItem>[],
@@ -124,6 +129,10 @@ export async function listPendingSessions(
     .sort((left, right) => left.queuedAt.localeCompare(right.queuedAt));
 }
 
+/**
+ * Uploads the waiting sessions one by one. Stops if the connection drops, but
+ * carries on past a rejected session.
+ */
 async function runSync(userId: string): Promise<PendingSessionSyncResult> {
   const pendingSessions = await listPendingSessions(userId);
   let uploaded = 0;

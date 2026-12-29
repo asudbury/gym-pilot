@@ -1,3 +1,4 @@
+/** Colour schemes for buttons and similar controls. */
 export type ToneName =
   | 'default'
   | 'white'
@@ -35,6 +36,7 @@ const toneClasses: Record<ToneName, string> = {
     'cursor-pointer rounded-lg border border-rose-600 bg-rose-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:border-rose-700 hover:bg-rose-700 hover:font-semibold',
 }
 
+/** The classes for a tone, followed by any extra ones. */
 export function getToneClass(tone: ToneName, className?: string) {
   return [toneClasses[tone], className].filter(Boolean).join(' ')
 }

@@ -11,6 +11,7 @@ import { type NavigateFunction } from 'react-router-dom'
 import { persistRememberedEmail } from './loginPreferences'
 import { recordWelcomeJourneyActivity } from './welcomeJourneyLogging'
 
+/** What `handlePostSignInLogic` needs from the login page. */
 export interface PostSignInOptions {
   user: User | null
   email: string
@@ -20,6 +21,12 @@ export interface PostSignInOptions {
   setAuthMessageTone: React.Dispatch<React.SetStateAction<'default' | 'error'>>
 }
 
+/**
+ * Finishes a sign-in: refreshes the profile, remembers the email, shows the
+ * admin's login message, then opens the page asked for. Users who must change
+ * their password or accept the terms go there first. Signs the user out again
+ * if their access is blocked.
+ */
 export const handlePostSignInLogic = async ({
   user,
   email,

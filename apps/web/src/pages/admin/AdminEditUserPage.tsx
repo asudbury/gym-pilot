@@ -23,6 +23,7 @@ import { StoredTimestamp } from '../../components/admin/StoredTimestamp'
 import { UserProfileForm } from './UserProfileForm'
 import { useCopyToClipboard } from './useCopyToClipboard'
 
+/** Form for editing a user. */
 export function AdminEditUserPage() {
   const navigate = useNavigate()
   const { userId } = useParams<{ userId: string }>()

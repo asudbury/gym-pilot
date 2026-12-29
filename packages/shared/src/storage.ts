@@ -21,6 +21,7 @@ export interface IPersistenceStore {
 
 const LOCAL_ONLY_KEYS = new Set(["gym-pilot-auth-session"]);
 
+/** Whether a key is also saved to Supabase. */
 function shouldUseSupabaseForKey(key: string) {
   return !LOCAL_ONLY_KEYS.has(key);
 }

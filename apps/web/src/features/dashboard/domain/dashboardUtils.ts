@@ -1,3 +1,7 @@
+/**
+ * Formats a time relative to today, such as "Yesterday, 9:30", for the last
+ * week and as a date before that. Null when missing or invalid.
+ */
 export function formatDashboardTimestamp(value?: string | null) {
   if (!value) {
     return null

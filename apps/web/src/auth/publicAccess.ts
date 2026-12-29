@@ -1,5 +1,6 @@
 const PUBLIC_PATH_PREFIXES = ['/exercise/', '/help', '/timetable']
 
+/** Whether a path can be opened without signing in. */
 export function isPublicRoute(pathname: string) {
   if (!pathname) {
     return false

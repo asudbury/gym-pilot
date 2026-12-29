@@ -9,6 +9,7 @@ const NOT_ATTENDED_STATUSES = new Set([
   'no_show',
 ])
 
+/** How many weeks in a row the user has trained. */
 export type WorkoutStreak = {
   currentWeeks: number
   bestWeeks: number

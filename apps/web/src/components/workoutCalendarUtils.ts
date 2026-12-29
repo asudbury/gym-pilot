@@ -1,7 +1,13 @@
+/**
+ * Whether an imported workout is linked to a session, still to be linked, or
+ * marked as not needing a link.
+ */
 export type WorkoutLinkState = 'linked' | 'unassigned' | 'no-link'
 
+/** Session id saved on a workout that the user marked as having no session. */
 export const NO_LINK_SESSION_ID = '00000000-0000-0000-0000-000000000000'
 
+/** Works out a workout's link state from its session id. */
 export function resolveWorkoutLinkState(
   sessionId: string | null | undefined,
 ): WorkoutLinkState {
@@ -25,6 +31,7 @@ export function toLocalDateKey(date: Date): string {
   ].join('-')
 }
 
+/** What the calendar shows for one day. */
 export type DailyWorkoutSummary = {
   count: number
   /** The most attention-needing state on the day: no-link, then unassigned. */

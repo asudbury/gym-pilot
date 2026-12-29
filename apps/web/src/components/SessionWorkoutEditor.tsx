@@ -15,10 +15,12 @@ import { ExerciseMultiPicker } from './exercises/ExerciseMultiPicker'
 import { ItemControls } from './ItemControls'
 import { Button } from './ui/Button'
 
+/** Returns a new id for a workout item. */
 export function createSessionWorkoutItemId() {
   return createUUID()
 }
 
+/** Adds items to the end of the list, giving an id to any without one. */
 function addSessionWorkoutItems(
   items: Partial<UserSessionWorkoutItem>[],
   newItems: Partial<UserSessionWorkoutItem>[],
@@ -30,6 +32,7 @@ function addSessionWorkoutItems(
   return [...items, ...newWorkoutItems]
 }
 
+/** Returns the items without the one at `index`. */
 function removeSessionWorkoutItem(
   items: Partial<UserSessionWorkoutItem>[],
   index: number,
@@ -37,6 +40,7 @@ function removeSessionWorkoutItem(
   return items.filter((_, i) => i !== index)
 }
 
+/** Moves the item at `index` one place up or down. */
 function reorderSessionWorkoutItem(
   items: Partial<UserSessionWorkoutItem>[],
   index: number,
@@ -49,6 +53,7 @@ function reorderSessionWorkoutItem(
   return newItems
 }
 
+/** Applies `updates` to the item with the given id. */
 function updateSessionWorkoutItem(
   items: Partial<UserSessionWorkoutItem>[],
   itemId: string,
@@ -67,6 +72,10 @@ type SessionWorkoutEditorProps = {
   lastPerformance?: Map<string, LastPerformance>
 }
 
+/**
+ * The item to show expanded: the active one if it is still in the list,
+ * otherwise the first.
+ */
 export function resolveExpandedWorkoutItemId(
   items: Partial<UserSessionWorkoutItem>[],
   activeItemId: string | null,
@@ -82,6 +91,7 @@ export function resolveExpandedWorkoutItemId(
   return items[0]?.id ?? null
 }
 
+/** Editor for the exercises in a session: add, edit, reorder and remove. */
 export function SessionWorkoutEditor({
   items,
   onChange,

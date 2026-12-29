@@ -15,6 +15,7 @@ export type SessionDraft = {
   workoutItems: Partial<UserSessionWorkoutItem>[]
 }
 
+/** The form values in a draft, without when it was saved. */
 export type SessionDraftFields = Omit<SessionDraft, 'savedAt'>
 
 /** One draft per user and session type, so a PT draft never fills a solo one. */
@@ -37,6 +38,7 @@ export function hasDraftContent(fields: SessionDraftFields): boolean {
   )
 }
 
+/** Whether a stored value has the shape of a draft. */
 function isSessionDraft(value: unknown): value is SessionDraft {
   if (!value || typeof value !== 'object') {
     return false
@@ -53,6 +55,7 @@ function isSessionDraft(value: unknown): value is SessionDraft {
   )
 }
 
+/** Reads a saved draft, or null when there is none or it is damaged. */
 export function readSessionDraft(
   storage: Pick<Storage, 'getItem'>,
   key: string,
@@ -92,6 +95,7 @@ export function writeSessionDraft(
   }
 }
 
+/** Removes a saved draft. */
 export function clearSessionDraft(
   storage: Pick<Storage, 'removeItem'>,
   key: string,

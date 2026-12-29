@@ -18,6 +18,7 @@ type UserProfileFormProps = {
   onUpdate: (patch: Partial<ProfileDraft>) => void
 }
 
+/** The fields for editing a user's profile. */
 export function UserProfileForm({
   profile,
   draft,

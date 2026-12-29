@@ -2,6 +2,7 @@ import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import { createUUID } from '@gym-pilot/shared/src/utils'
 import type { Assignment, Plan } from '@gym-pilot/types'
 
+/** The database rows that make up a new assignment. */
 export type AssignmentCreatePayload = {
   assignment: {
     id: string
@@ -42,6 +43,7 @@ export type AssignmentCreatePayload = {
   }>
 }
 
+/** What the user chose when assigning a plan. */
 export type AssignmentCreateInput = {
   plan: Plan
   assignmentName: string
@@ -54,6 +56,7 @@ export type AssignmentCreateInput = {
   additionalItemsText?: string | null
 }
 
+/** Splits the extra items text into one item per non-empty line. */
 function parseAdditionalItems(input?: string | null): string[] {
   return (input ?? '')
     .split(/\r?\n/)
@@ -61,6 +64,10 @@ function parseAdditionalItems(input?: string | null): string[] {
     .filter(Boolean)
 }
 
+/**
+ * Makes an exercise id for an extra item from its text, or its position when
+ * the text has no letters or digits.
+ */
 function slugifyAdditionalItem(item: string, index: number): string {
   const normalized = item
     .toLowerCase()
@@ -71,6 +78,10 @@ function slugifyAdditionalItem(item: string, index: number): string {
   return normalized || `additional-item-${index + 1}`
 }
 
+/**
+ * Copies a plan into assignment rows with new ids. Extra items go into a
+ * session of their own at the end.
+ */
 export function buildAssignmentCreatePayload(
   input: AssignmentCreateInput,
 ): AssignmentCreatePayload {
@@ -178,6 +189,10 @@ function toInsertError(
   return new Error(error?.message || (error ? String(error) : '') || fallback)
 }
 
+/**
+ * Saves an assignment, then its sessions, then its exercises. Throws at the
+ * first failed insert; rows already saved are left in place.
+ */
 export async function createAssignmentFromPlan(
   input: AssignmentCreateInput,
   client: { from: (table: string) => any },

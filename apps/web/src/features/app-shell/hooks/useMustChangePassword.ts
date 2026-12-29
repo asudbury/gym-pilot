@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { loadSupabaseProfileFlag } from '@gym-pilot/shared'
 import { useAuth } from '../../../auth/AuthContext'
 
+/** Whether the signed-in user must change their password. */
 export function useMustChangePassword() {
   const { user } = useAuth()
   const [mustChangePassword, setMustChangePassword] = useState(false)

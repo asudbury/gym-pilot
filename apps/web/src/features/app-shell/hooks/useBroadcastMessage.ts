@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { loadAppSetting, logger } from '@gym-pilot/shared'
 
+/**
+ * The message the admin is showing to everyone, or '' when there is none or it
+ * cannot be loaded.
+ */
 export function useBroadcastMessage() {
   const [broadcastMessage, setBroadcastMessage] = useState('')
 

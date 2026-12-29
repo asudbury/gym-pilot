@@ -1,6 +1,7 @@
 import webPackageJson from '../../package.json'
 import { formatDateTimeForDisplay } from '../dateTimeFormatter'
 
+/** Version and build details of the running app. */
 export type BuildMetadata = {
   appVersion: string
   buildDate: string
@@ -10,10 +11,12 @@ export type BuildMetadata = {
   branch: string
 }
 
+/** The trimmed value, or undefined when it is blank. */
 function readEnvValue(value: string | undefined) {
   return value?.trim() || undefined
 }
 
+/** Formats the build date and time, which are in UTC, for display. */
 function formatFriendlyTimestamp(buildDate: string, buildTime: string): string {
   if (buildDate === 'Unknown' || buildTime === 'Unknown') {
     return 'Unknown'
@@ -25,6 +28,10 @@ function formatFriendlyTimestamp(buildDate: string, buildTime: string): string {
   return formatDateTimeForDisplay(dateValue, { includeYear: true })
 }
 
+/**
+ * Reads the build details from the environment. Missing ones are "Unknown", and
+ * the version falls back to package.json.
+ */
 export function getBuildMetadata(
   env: Record<string, string | undefined> = import.meta.env,
 ): BuildMetadata {

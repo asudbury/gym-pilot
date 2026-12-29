@@ -4,6 +4,7 @@ import { Button } from '../components/ui/Button'
 import { DecorativeIcon } from '../components/ui/DecorativeIcon'
 import { PageLayout } from '../layouts/PageLayout'
 
+/** The landing page for visitors who are not signed in. */
 export function HomePage() {
   return (
     <PageLayout className="gap-6">

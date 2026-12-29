@@ -10,6 +10,7 @@ import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 import { getListNotice } from '../../utils/listNotice'
 
+/** The list of workout plans. */
 export function WorkoutPlansPage() {
   const navigate = useNavigate()
   const [plans, setPlans] = useState<any[]>([])

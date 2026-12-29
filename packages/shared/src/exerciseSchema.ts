@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+/** Shape of an exercise in the catalogue. */
 export const exerciseSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
@@ -22,6 +23,8 @@ export const exerciseSchema = z.object({
   attribution: z.string().min(1),
 });
 
+/** Shape of the whole catalogue. */
 export const exercisesSchema = z.array(exerciseSchema);
 
+/** An exercise in the catalogue. */
 export type Exercise = z.infer<typeof exerciseSchema>;

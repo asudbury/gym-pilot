@@ -42,6 +42,7 @@ export function buildUserSlug(name: string): string {
 
 type Profile = Awaited<ReturnType<typeof listSupabaseProfiles>>[number];
 
+/** Converts a profile row to a user. The name falls back to the user id. */
 export function profileToUser(profile: Profile): User {
   const roles = normalizeUserRoles(profile.roles);
   const name = profile.friendly_name?.trim() || profile.user_id;
@@ -59,6 +60,7 @@ export function profileToUser(profile: Profile): User {
   };
 }
 
+/** Provides the list of users to the app. */
 export function UsersProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [users, setUsers] = useState<User[]>([]);
   // Only the newest request may set the list, so a slow response for a
@@ -96,6 +98,7 @@ export function UsersProvider({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
+/** Returns the users. Throws outside a `UsersProvider`. */
 export function useUsers() {
   const context = useContext(UsersContext);
 

@@ -8,6 +8,7 @@ import { TableNames } from "./dataServices/tableNames";
 import { logger } from "./logging";
 import { getSupabaseClient } from "./supabase";
 
+/** Loads the app settings, or the defaults when they cannot be loaded. */
 export async function loadAppSettings(): Promise<
   Record<string, AppSettingValue>
 > {
@@ -29,6 +30,10 @@ export async function loadAppSettings(): Promise<
   return buildAppSettingsMap(data ?? []);
 }
 
+/**
+ * Loads one setting. A missing one gets its default; `fallback` is only for
+ * keys without a default.
+ */
 export async function loadAppSetting(
   key: AppSettingKey,
   fallback?: AppSettingValue,
@@ -42,6 +47,7 @@ export async function loadAppSetting(
   return fallback ?? null;
 }
 
+/** Saves one setting to the `app_setting` table. */
 export async function saveAppSetting(
   key: AppSettingKey,
   value: AppSettingValue,
@@ -64,6 +70,7 @@ export async function saveAppSetting(
   }
 }
 
+/** Saves several settings at once. */
 export async function saveAppSettings(
   settings: Record<string, AppSettingValue>,
 ) {

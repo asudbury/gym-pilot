@@ -15,6 +15,7 @@ import {
 } from '../../features/assignments/domain/assignmentUserOptions'
 import { PageLayout } from '../../layouts/PageLayout'
 
+/** Form for assigning a plan to a user. */
 export function AssignmentCreatePage() {
   const navigate = useNavigate()
   const [plans, setPlans] = useState<Plan[]>([])

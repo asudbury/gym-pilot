@@ -24,6 +24,7 @@ type AdminUserManagementRequest =
       action: 'list-auth-users'
     }
 
+/** Reads an environment variable. Throws when it is not set. */
 function getRequiredEnv(name: string) {
   const value = Deno.env.get(name)?.trim()
 
@@ -34,6 +35,9 @@ function getRequiredEnv(name: string) {
   return value
 }
 
+/**
+ * A client that acts as the caller, or null without an Authorization header.
+ */
 function createRequestClient(req: Request) {
   const authHeader = req.headers.get('Authorization')
 
@@ -58,6 +62,7 @@ function createRequestClient(req: Request) {
   )
 }
 
+/** A service role client, which bypasses row level security. */
 function createAdminClient() {
   return createClient(
     getRequiredEnv('SUPABASE_URL'),
@@ -71,6 +76,7 @@ function createAdminClient() {
   )
 }
 
+/** Builds a JSON response with the CORS headers. */
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -81,6 +87,7 @@ function jsonResponse(body: unknown, status = 200) {
   })
 }
 
+/** Picks the account fields that are safe to return. */
 function mapAuthUser(user: {
   id: string
   email?: string | null
@@ -97,6 +104,10 @@ function mapAuthUser(user: {
   }
 }
 
+/**
+ * Checks that the caller is an admin. Returns their user id, or the error
+ * response to send.
+ */
 async function requireAdminUser(req: Request) {
   const requestClient = createRequestClient(req)
 
@@ -134,6 +145,7 @@ async function requireAdminUser(req: Request) {
   return { error: null, userId: user.id }
 }
 
+/** Creates an account with its email already confirmed. */
 async function handleCreateAuthUser(
   adminClient: ReturnType<typeof createAdminClient>,
   payload: Extract<AdminUserManagementRequest, { action: 'create-auth-user' }>,
@@ -156,6 +168,7 @@ async function handleCreateAuthUser(
   })
 }
 
+/** Returns one account. */
 async function handleGetAuthUser(
   adminClient: ReturnType<typeof createAdminClient>,
   payload: Extract<AdminUserManagementRequest, { action: 'get-auth-user' }>,
@@ -171,6 +184,7 @@ async function handleGetAuthUser(
   })
 }
 
+/** Returns every account. */
 async function handleListAuthUsers(
   adminClient: ReturnType<typeof createAdminClient>,
 ) {

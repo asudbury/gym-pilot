@@ -16,6 +16,7 @@ type AdminSectionShellProps = {
   icon?: DecorativeIconName
 }
 
+/** Page frame for the admin pages: icon, title, back link and content. */
 export function AdminSectionShell({
   title,
   subtitle,

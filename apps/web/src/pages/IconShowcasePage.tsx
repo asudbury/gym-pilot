@@ -41,6 +41,7 @@ const iconNames: DecorativeIconName[] = [
   'users',
 ]
 
+/** Shows every icon with its name, for development. */
 export function IconShowcasePage() {
   return (
     <PageLayout>

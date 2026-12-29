@@ -17,6 +17,7 @@ import { PageLayout } from '../layouts/PageLayout'
 import { formatLabel } from '../utils/formatUtils'
 import { copyExerciseLinkToClipboard } from '../utils/navigationUtils'
 
+/** One exercise's instructions and the user's progress in it. */
 export function ExercisePage() {
   const {
     handleToggleFavoriteExercise: onToggleFavoriteExercise,

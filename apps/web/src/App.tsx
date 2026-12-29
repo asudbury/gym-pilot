@@ -10,6 +10,7 @@ import { createAuthRoutes } from './routes/authRoutes'
 import { createPublicRoutes } from './routes/publicRoutes'
 import { getInstallHint } from './utils/pwa'
 
+/** Scrolls back to the top whenever the route changes. */
 function ScrollToTop() {
   const { pathname } = useLocation()
 
@@ -20,6 +21,7 @@ function ScrollToTop() {
   return null
 }
 
+/** The app shell: header, notices, routes and bottom navigation. */
 function App() {
   // Add PWA class to HTML element if in standalone mode
   useEffect(() => {

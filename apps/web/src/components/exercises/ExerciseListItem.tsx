@@ -14,6 +14,7 @@ type ExerciseActionButtonsProps = {
   onCopyUrl: (exerciseId: string) => Promise<void>
 }
 
+/** Buttons for favouriting an exercise and copying its link. */
 function ExerciseActionButtons({
   exerciseId,
   isFavorite,
@@ -66,6 +67,7 @@ interface ExerciseListItemProps {
   getExercisePath: (exercise: { id: string; name: string }) => string
 }
 
+/** One exercise in the exercise list. */
 export function ExerciseListItem({
   exercise,
   position,

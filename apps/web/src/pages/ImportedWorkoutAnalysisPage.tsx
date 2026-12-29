@@ -26,6 +26,7 @@ type FilterType =
   | 'last3months'
 type DateRange = [Date, Date]
 
+/** Statistics and charts for the user's imported workouts. */
 export function ImportedWorkoutAnalysisPage() {
   const { workouts, loading } = useImportedWorkouts()
   const [filter, setFilter] = useState<FilterType>(() => {

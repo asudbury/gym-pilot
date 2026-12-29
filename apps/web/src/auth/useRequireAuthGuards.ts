@@ -6,6 +6,10 @@ import {
 } from '@gym-pilot/shared'
 import { useAuth } from './AuthContext'
 
+/**
+ * Loads whether the user has accepted the terms and must change their password.
+ * Both are null until checked, and false if the check fails.
+ */
 export function useRequireAuthGuards() {
   const { user } = useAuth()
   const location = useLocation()

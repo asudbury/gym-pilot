@@ -15,6 +15,10 @@ type GymClubSelectorProps = {
   disabled?: boolean
 }
 
+/**
+ * Drop-down of Virgin Active clubs. `value` may be a club id or a club name.
+ * Starts with the built-in club list and replaces it once the full list loads.
+ */
 export function GymClubSelector({
   id,
   value,

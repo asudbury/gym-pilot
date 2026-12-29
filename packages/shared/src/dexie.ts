@@ -22,6 +22,7 @@ const gymPilotDb = new GymPilotDatabase();
 
 const pendingWrites = new Map<string, Promise<void>>();
 
+/** Opens the IndexedDB database if it is closed. */
 async function ensureDbOpen() {
   if (!gymPilotDb.isOpen()) {
     await gymPilotDb.open();
@@ -40,6 +41,10 @@ gymPilotDb.on("close", () => {
   logger.warn("Dexie database closed");
 });
 
+/**
+ * Saves a value as JSON in IndexedDB. Writes to the same key run one at a time,
+ * in order. Throws when the value cannot be serialised.
+ */
 export async function saveJsonRecord<T>(key: string, value: T) {
   let json: string;
 
@@ -67,6 +72,9 @@ export async function saveJsonRecord<T>(key: string, value: T) {
   await nextWrite;
 }
 
+/**
+ * Loads a value from IndexedDB, or the fallback when it is missing or corrupt.
+ */
 export async function loadJsonRecord<T>(key: string, fallback: T): Promise<T> {
   await ensureDbOpen();
 
@@ -86,10 +94,15 @@ export async function loadJsonRecord<T>(key: string, fallback: T): Promise<T> {
   }
 }
 
+/** Removes a value from IndexedDB. */
 export async function removeJsonRecord(key: string) {
   await gymPilotDb.records.delete(key);
 }
 
+/**
+ * Every record in IndexedDB. Values that are not valid JSON are returned as
+ * text.
+ */
 export async function listJsonRecords() {
   const records = await gymPilotDb.records.toArray();
 

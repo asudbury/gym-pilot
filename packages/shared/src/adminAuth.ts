@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "./supabase";
 
+/** A Supabase auth account. */
 export type SupabaseAuthUser = {
   id: string;
   email: string | null;
@@ -26,6 +27,10 @@ type AdminListAuthUsersResult = {
   users: SupabaseAuthUser[];
 };
 
+/**
+ * Calls the `admin-user-management` Edge Function, which checks that the caller
+ * is an admin. Throws on failure.
+ */
 async function invokeAdminUserManagement<TResult>(
   action: string,
   payload?: Record<string, unknown>,
@@ -48,6 +53,7 @@ async function invokeAdminUserManagement<TResult>(
   return data as TResult;
 }
 
+/** Creates an auth account. Admins only. */
 export async function createSupabaseAdminAuthUser(
   payload: AdminCreateAuthUserPayload,
 ): Promise<SupabaseAuthUser> {
@@ -59,6 +65,7 @@ export async function createSupabaseAdminAuthUser(
   return response.user;
 }
 
+/** Loads an auth account. Admins only. */
 export async function getSupabaseAuthUserById(userId: string) {
   const response = await invokeAdminUserManagement<AdminGetAuthUserResult>(
     "get-auth-user",
@@ -68,6 +75,7 @@ export async function getSupabaseAuthUserById(userId: string) {
   return response.user;
 }
 
+/** Lists every auth account. Admins only. */
 export async function listSupabaseAuthUsers(): Promise<SupabaseAuthUser[]> {
   const response =
     await invokeAdminUserManagement<AdminListAuthUsersResult>(

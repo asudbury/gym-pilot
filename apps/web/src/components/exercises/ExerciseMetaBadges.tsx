@@ -10,6 +10,7 @@ type InfoPillProps = {
   className?: string
 }
 
+/** A small coloured pill holding one detail. */
 function InfoPill({
   children,
   tone = 'default',
@@ -30,6 +31,7 @@ type ExerciseMetaBadgesProps = {
   pillClassName?: string
 }
 
+/** Pills for an exercise's details, such as body part and equipment. */
 export function ExerciseMetaBadges({
   values,
   tones,

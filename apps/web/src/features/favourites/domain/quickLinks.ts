@@ -1,5 +1,6 @@
 import { formatLabel } from '../../../utils/formatUtils'
 
+/** A saved link to a page in the app. */
 export type QuickLink = {
   id: string
   label: string
@@ -7,21 +8,28 @@ export type QuickLink = {
   folder?: string
 }
 
+/** Favourites as they are stored. */
 export type FavouritesStorageValue = {
   favorites: QuickLink[]
   folders: string[]
 }
 
+/** The exercise list's search and filter settings. */
 export type HomeFilters = {
   searchTerm: string
   selectedCategory: string | null
   showImages: boolean
 }
 
+/** Trims a folder name. */
 export function normalizeFolderName(value: string) {
   return value.trim()
 }
 
+/**
+ * Reads stored favourites, dropping malformed links and folders. Also accepts
+ * the older format, a plain list of links.
+ */
 export function normalizeFavouriteStorageValue(
   value: unknown,
 ): FavouritesStorageValue {
@@ -73,6 +81,7 @@ export function normalizeFavouriteStorageValue(
   return { favorites: [], folders: [] }
 }
 
+/** Fills in missing or invalid filters. The "All" category becomes null. */
 export function normalizeHomeFilters(
   filters: Partial<HomeFilters> | null | undefined,
 ): HomeFilters {
@@ -92,6 +101,7 @@ export function normalizeHomeFilters(
   }
 }
 
+/** Sorts links by label, ignoring case, then by path. */
 export function sortQuickLinks(items: QuickLink[]) {
   return [...items].sort((left, right) => {
     const leftLabel = left.label.toLowerCase()
@@ -109,6 +119,7 @@ export function sortQuickLinks(items: QuickLink[]) {
   })
 }
 
+/** Reads stored favourites and sorts the links. */
 export function normalizeFavouritesState(
   value: unknown,
 ): FavouritesStorageValue {
@@ -120,6 +131,10 @@ export function normalizeFavouritesState(
   }
 }
 
+/**
+ * Groups links by folder, in name order. Links without a folder go under "No
+ * folder".
+ */
 export function groupFavoritesByFolder(items: QuickLink[]) {
   const groups = new Map<string, QuickLink[]>()
 
@@ -144,6 +159,7 @@ export function groupFavoritesByFolder(items: QuickLink[]) {
   })
 }
 
+/** Builds the link to save when the user favourites a page. */
 export function getQuickLinkForPath(
   pathname: string,
   exerciseLookup: Map<string, { id: string; name: string }>,

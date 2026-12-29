@@ -10,6 +10,7 @@ type HomeButtonProps = {
   onToggleMobileMenu?: () => void
 }
 
+/** Link to the home page, styled for the given screen size. */
 export function HomeButton({
   variant,
   onToggleMobileMenu,

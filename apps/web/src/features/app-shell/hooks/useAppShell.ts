@@ -118,6 +118,10 @@ function buildBottomNavigationItems(
   return items
 }
 
+/**
+ * Everything the app shell needs: the user, menus, favourites, home filters and
+ * notices.
+ */
 export function useAppShell() {
   const { pathname, search } = useLocation()
   const navigate = useNavigate()

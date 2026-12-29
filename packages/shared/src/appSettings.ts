@@ -1,3 +1,4 @@
+/** The settings an admin can change for the whole app. */
 export type AppSettingKey =
   | "login_enabled"
   | "post_login_message"
@@ -8,15 +9,19 @@ export type AppSettingKey =
   | "user_activity_logging_enabled"
   | "activities_my_logging_enabled";
 
+/** A setting's value. */
 export type AppSettingValue = string | boolean | null;
 
+/** A row of the `app_setting` table. */
 export type AppSettingRecord = {
   setting_key: AppSettingKey;
   setting_value: AppSettingValue;
 };
 
+/** Every app setting. */
 export type AppSettings = Record<AppSettingKey, AppSettingValue>;
 
+/** The settings used until an admin changes them. */
 export function getDefaultAppSettings(): AppSettings {
   return {
     login_enabled: true,
@@ -30,6 +35,7 @@ export function getDefaultAppSettings(): AppSettings {
   };
 }
 
+/** Lays the saved settings over the defaults. */
 export function buildAppSettingsMap(
   records: Array<Partial<AppSettingRecord>> = [],
 ): Record<string, AppSettingValue> {
@@ -49,6 +55,7 @@ export function buildAppSettingsMap(
   return settings;
 }
 
+/** Reads a true/false setting, or the fallback when it is not one. */
 export function getAppSettingBoolean(
   settings: Record<string, AppSettingValue> | null | undefined,
   key: AppSettingKey,
@@ -63,6 +70,7 @@ export function getAppSettingBoolean(
   return fallback;
 }
 
+/** Reads a text setting, or the fallback when it is not text. */
 export function getAppSettingString(
   settings: Record<string, AppSettingValue> | null | undefined,
   key: AppSettingKey,

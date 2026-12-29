@@ -25,6 +25,7 @@ type StatusMessageState = {
   tone: 'success' | 'error'
 }
 
+/** Whether an error message is about credentials or an auth session. */
 function isSupabaseAuthCredentialError(message?: string) {
   if (!message) {
     return false
@@ -33,6 +34,10 @@ function isSupabaseAuthCredentialError(message?: string) {
   return /invalid login credentials|jwt|token|session/i.test(message)
 }
 
+/**
+ * Turns what was typed into an email address, making up a gym-pilot.local one
+ * when it is not an address.
+ */
 function normalizeAdminEmail(email: string) {
   const trimmedEmail = email.trim().toLowerCase()
 
@@ -63,6 +68,7 @@ async function copyInviteLink(email: string) {
   }
 }
 
+/** Form for creating a user. */
 export function AdminCreateUserPage() {
   const navigate = useNavigate()
   const { refreshUsers, users } = useUsers()

@@ -47,6 +47,7 @@ const DOT_TITLE_SUFFIX: Record<WorkoutLinkState, string> = {
   linked: '',
 }
 
+/** Midnight on the first day of the date's month. */
 function startOfMonth(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1)
 }

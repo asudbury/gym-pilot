@@ -1,8 +1,10 @@
 import type { UserSessionWorkoutItem } from "./dataServices/types";
 
+/** The kinds of item in a session. */
 export type SessionWorkoutCategory =
   "exercise" | "warm_up" | "stretch" | "cool_down" | "run" | "spin";
 
+/** Workout details stored on a session. */
 export type SessionWorkoutMetadata = {
   workoutItems: UserSessionWorkoutItem[];
   endedAt?: string | null;
@@ -11,6 +13,7 @@ export type SessionWorkoutMetadata = {
   selectedPlanName?: string | null;
 };
 
+/** Turns stored text into a category. */
 export function normalizeSessionWorkoutCategory(
   value: string | null | undefined,
 ): SessionWorkoutCategory {

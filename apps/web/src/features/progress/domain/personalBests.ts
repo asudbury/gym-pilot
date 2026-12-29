@@ -9,6 +9,7 @@ const KM_PER_MILE = 1.609344
 /** Estimated one-rep maxes get unreliable beyond this many reps. */
 const MAX_REPS_FOR_ESTIMATE = 12
 
+/** What an exercise's progress is measured by. */
 export type ProgressMetric = 'weight' | 'distance' | 'reps' | 'duration'
 
 type ProgressEntry = {
@@ -19,8 +20,10 @@ type ProgressEntry = {
   durationMinutes: number | null
 }
 
+/** A best result, when it was set and the reps it was done for. */
 export type PersonalBest = { value: number; date: string; reps: number | null }
 
+/** A user's results for one exercise. */
 export type ExerciseProgress = {
   key: string
   exerciseId: string | null
@@ -33,6 +36,7 @@ export type ExerciseProgress = {
   points: Array<{ date: string; value: number }>
 }
 
+/** The positive numbers in a piece of text. */
 function extractNumbers(value: string): number[] {
   return (
     (
@@ -72,6 +76,10 @@ export function parseReps(value: string | null | undefined): number | null {
   return numbers.length > 0 ? Math.min(...numbers) : null
 }
 
+/**
+ * Reads a distance in km. Miles and metres are converted; a bare number is
+ * taken as km.
+ */
 export function parseDistanceKm(
   value: string | null | undefined,
 ): number | null {
@@ -99,6 +107,7 @@ export function estimateOneRepMax(
   return reps === 1 ? weightKg : weightKg * (1 + reps / 30)
 }
 
+/** The entry's value for the metric. */
 function getMetricValue(entry: ProgressEntry, metric: ProgressMetric) {
   switch (metric) {
     case 'weight':
@@ -129,6 +138,7 @@ function findBest(
   return best
 }
 
+/** The local calendar day as YYYY-MM-DD. */
 function toLocalDayKey(date: string) {
   const parsed = new Date(date)
   const month = String(parsed.getMonth() + 1).padStart(2, '0')
@@ -136,6 +146,7 @@ function toLocalDayKey(date: string) {
   return `${parsed.getFullYear()}-${month}-${day}`
 }
 
+/** The best value on each day, for the progress chart. */
 function buildDailyPoints(entries: ProgressEntry[], metric: ProgressMetric) {
   const byDay = new Map<string, number>()
 
@@ -236,6 +247,7 @@ export function buildExerciseProgress(
   return progress.sort((left, right) => left.name.localeCompare(right.name))
 }
 
+/** Label for the best result of each metric. */
 export const metricLabels: Record<ProgressMetric, string> = {
   weight: 'Heaviest weight',
   distance: 'Longest distance',
@@ -243,6 +255,7 @@ export const metricLabels: Record<ProgressMetric, string> = {
   duration: 'Longest duration',
 }
 
+/** Formats a value with its unit, such as "62.5 kg". */
 export function formatMetricValue(value: number, metric: ProgressMetric) {
   const rounded = Number(value.toFixed(metric === 'distance' ? 2 : 1))
 

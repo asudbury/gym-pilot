@@ -35,6 +35,7 @@ export interface PersistenceRepository<TListResponse = unknown> {
   list<TResponse = TListResponse>(): Promise<TResponse>;
 }
 
+/** Logs a storage failure that the app can carry on from. */
 function logPersistenceWarning(
   operation: string,
   key: string,
@@ -47,6 +48,7 @@ function logPersistenceWarning(
   });
 }
 
+/** Whether two values are the same when written as JSON. */
 function areValuesEqual(a: unknown, b: unknown): boolean {
   if (a === b) {
     return true;

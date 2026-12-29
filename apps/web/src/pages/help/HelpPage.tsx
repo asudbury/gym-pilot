@@ -93,6 +93,7 @@ function getQuickStartItems(
   return isClient ? CLIENT_QUICK_START : GUEST_QUICK_START
 }
 
+/** Help topics. */
 export function HelpPage() {
   const { hasAccess, user, isAuthenticated } = useAuth()
   const buildMetadata = getBuildMetadata()

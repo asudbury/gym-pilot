@@ -15,6 +15,7 @@ type ActivityLogViewProps = {
   reloadCounter: number
 }
 
+/** The user activity log. */
 export function ActivityLogView({
   logFilterText,
   reloadCounter,

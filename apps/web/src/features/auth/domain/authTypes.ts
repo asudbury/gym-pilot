@@ -1,5 +1,6 @@
 import type { User, UserRole } from '@gym-pilot/types'
 
+/** The signed-in user. */
 export type AuthUser = Pick<
   User,
   | 'id'
@@ -20,6 +21,10 @@ export type AuthUser = Pick<
   previousLastLoggedInAt?: string | null
 }
 
+/**
+ * True when the account is frozen or its access has ended. An end date that
+ * cannot be read does not block access.
+ */
 export function isUserAccessBlocked(user: AuthUser | null | undefined) {
   if (!user) {
     return false
@@ -42,6 +47,10 @@ export function isUserAccessBlocked(user: AuthUser | null | undefined) {
   return parsedDate.getTime() <= Date.now()
 }
 
+/**
+ * Whether the user has one of the required roles. Admins have them all; blocked
+ * users have none.
+ */
 export function hasAccessToRole(
   user: AuthUser | null | undefined,
   requiredRole: UserRole | UserRole[],

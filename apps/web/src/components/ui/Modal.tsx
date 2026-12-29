@@ -25,6 +25,7 @@ const focusableSelector = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ')
 
+/** Dialog shown on top of the page. */
 export function Modal({
   isOpen,
   onClose,

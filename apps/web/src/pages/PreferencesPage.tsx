@@ -15,6 +15,7 @@ const STATUS_TEXT_CLASS_NAMES = {
   info: 'text-slate-600 dark:text-slate-100',
 } as const
 
+/** The user's profile and account preferences. */
 export function PreferencesPage() {
   const {
     user,

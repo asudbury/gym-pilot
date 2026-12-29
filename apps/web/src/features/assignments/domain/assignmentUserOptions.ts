@@ -1,8 +1,13 @@
+/** A user who can be given an assignment. */
 export type AssignmentUserOption = {
   id: string
   label: string
 }
 
+/**
+ * Builds the assignee options from profile rows, skipping blank and repeated
+ * user ids.
+ */
 export function buildAssignmentUserOptions(
   profileRows: Array<{
     user_id?: string | null

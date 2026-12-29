@@ -1,5 +1,6 @@
 import type { TierVisibilityRules } from '../../visibility/domain/tierDeviceVisibility'
 
+/** Which account tiers and devices can see each route. */
 export const routeVisibilityRules: Record<
   string,
   TierVisibilityRules | undefined

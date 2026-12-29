@@ -4,6 +4,7 @@ const { execFileSync, spawnSync } = require("node:child_process");
 const { existsSync } = require("node:fs");
 const path = require("node:path");
 
+/** Runs a command and returns its output. Throws if it fails. */
 function run(command, args, options = {}) {
   return execFileSync(command, args, {
     encoding: "utf8",

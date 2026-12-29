@@ -97,6 +97,7 @@ async function importWorkoutsInBatches(
   return { totalImportedCount, allChangedWorkouts }
 }
 
+/** The user's imported Apple Fitness workouts and their linked sessions. */
 export const AppleFitnessPage: React.FC = () => {
   const { user } = useAuth()
   const [workouts, setWorkouts] = useState<Workout[]>([])

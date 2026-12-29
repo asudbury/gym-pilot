@@ -13,6 +13,7 @@ type PageCardLayoutProps = {
   icon?: DecorativeIconName
 }
 
+/** Picks a page's icon from words in its title and subtitle. */
 function resolveLayoutIcon(title?: string, subtitle?: string) {
   const normalized = `${title ?? ''} ${subtitle ?? ''}`.toLowerCase()
 
@@ -55,6 +56,7 @@ function resolveLayoutIcon(title?: string, subtitle?: string) {
   return 'spark' as const
 }
 
+/** Page frame with an icon, title and description above the content. */
 export function PageCardLayout({
   title,
   subtitle,

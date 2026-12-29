@@ -2,8 +2,10 @@ import type { UserSession, WorkoutHistoryItem } from '@gym-pilot/shared'
 import { formatDateTimeLocalInputValueFromValue } from '../../../dateTimeFormatter'
 import { getSessionEntryTitle } from './sessionHistoryViewModel'
 
+/** A session type to show, or all of them. */
 export type SessionTypeFilter = 'all' | 'solo' | 'personal_training' | 'class'
 
+/** The session history's search and filter settings. */
 export type SessionFilters = {
   query: string
   type: SessionTypeFilter
@@ -12,6 +14,7 @@ export type SessionFilters = {
   to: string
 }
 
+/** Filters that show every session. */
 export const EMPTY_SESSION_FILTERS: SessionFilters = {
   query: '',
   type: 'all',
@@ -19,6 +22,7 @@ export const EMPTY_SESSION_FILTERS: SessionFilters = {
   to: '',
 }
 
+/** Choices for the session type filter. */
 export const SESSION_TYPE_OPTIONS: Array<{
   value: SessionTypeFilter
   label: string
@@ -29,6 +33,7 @@ export const SESSION_TYPE_OPTIONS: Array<{
   { value: 'class', label: 'Class' },
 ]
 
+/** Whether any filter is set. */
 export function hasActiveFilters(filters: SessionFilters): boolean {
   return Boolean(
     filters.query.trim() ||
@@ -52,6 +57,10 @@ export function groupExerciseNamesBySession(
   return names
 }
 
+/**
+ * The lower-case text of a session that a search looks in, including its
+ * exercise names.
+ */
 function getSearchText(
   entry: UserSession,
   exerciseNames: Map<string, string[]>,

@@ -14,6 +14,7 @@ type ExerciseListProps = {
   onCopyUrl: (exerciseId: string) => Promise<void>
 }
 
+/** The list of exercises matching the current filters. */
 export function ExerciseList({
   exercises,
   isLargeScreen,

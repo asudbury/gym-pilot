@@ -15,6 +15,7 @@ type UseFavouriteLinksMenuOptions = {
   onMenuOpenChange?: (open: boolean) => void
 }
 
+/** State and actions for the favourites menu. */
 export function useFavouriteLinksMenu({
   onMenuOpenChange,
 }: UseFavouriteLinksMenuOptions = {}) {

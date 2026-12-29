@@ -27,6 +27,7 @@ export function createUUID(): string {
     .join("-");
 }
 
+/** Whether the text is a UUID. */
 export function isValidUuid(value: string | null | undefined): boolean {
   if (!value) {
     return false;
@@ -61,6 +62,7 @@ export function normalizeUserRoles(
   return fallbackRole ? [fallbackRole] : ["client"];
 }
 
+/** Joins class names, skipping empty and false ones. */
 export function classNames(
   ...classes: Array<string | boolean | null | undefined>
 ): string {

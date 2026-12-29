@@ -3,6 +3,7 @@ import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { adminCards } from '../../features/admin/domain/adminUtils'
 import { AdminPageCards } from '../../components/admin/AdminPageCards'
 
+/** The admin home page. */
 export function AdminPage() {
   return (
     <PageLayout>

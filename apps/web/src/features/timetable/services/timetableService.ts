@@ -6,10 +6,15 @@ import { timetableCache } from '../domain/timetableCache'
 const TIMETABLE_ENDPOINT =
   'https://czasc5rowjxovhkdbd6p6jdtky0hnqas.lambda-url.eu-west-2.on.aws/'
 
+/** Whether a value is an object whose fields can be read. */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object'
 }
 
+/**
+ * Reads one session from the timetable response, or null when it is not an
+ * object.
+ */
 function parseSession(value: unknown): TimetableSession | null {
   if (!isRecord(value)) {
     return null
@@ -51,6 +56,7 @@ function parseSession(value: unknown): TimetableSession | null {
   }
 }
 
+/** Maps instructor ids in the response to names. */
 function buildInstructorLookup(payload: unknown): Record<string, string> {
   if (!isRecord(payload)) {
     return {}
@@ -80,6 +86,7 @@ function buildInstructorLookup(payload: unknown): Record<string, string> {
   }, {})
 }
 
+/** Maps class ids in the response to names. */
 function buildClassLookup(payload: unknown): Record<string, string> {
   if (!isRecord(payload)) {
     return {}
@@ -107,6 +114,7 @@ function buildClassLookup(payload: unknown): Record<string, string> {
   }, {})
 }
 
+/** Finds the list of sessions in the response, whichever field holds it. */
 function normalizeSessions(payload: unknown): TimetableSession[] {
   if (Array.isArray(payload)) {
     return payload
@@ -132,6 +140,10 @@ function normalizeSessions(payload: unknown): TimetableSession[] {
   return []
 }
 
+/**
+ * Loads a club's timetable and passes the result, or an error message, to the
+ * setters.
+ */
 export async function loadTimetable(
   clubId: string,
   rawGymBrand: string,

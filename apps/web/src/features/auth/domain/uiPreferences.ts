@@ -3,10 +3,12 @@ import {
   type StorageLike,
 } from '../../../utils/browserStorage'
 
+/** The colour themes a user can choose. */
 export type ThemePreference = 'light' | 'dark'
 
 const THEME_STORAGE_KEY = 'gym-pilot-theme-preference'
 
+/** The saved theme. Defaults to light. */
 export function readStoredThemePreference(
   storage?: StorageLike | null,
 ): ThemePreference {
@@ -20,6 +22,7 @@ export function readStoredThemePreference(
   return storedTheme === 'dark' ? 'dark' : 'light'
 }
 
+/** Saves the chosen theme. */
 export function persistThemePreference(
   themePreference: ThemePreference,
   storage?: StorageLike | null,

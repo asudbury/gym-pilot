@@ -4,6 +4,7 @@ import type { QuickLink } from '../../favourites/domain/quickLinks'
 
 const EXERCISE_PICKER_RECENT_KEY = 'gym-pilot.exercise-picker.recent'
 
+/** Keeps the unique, non-blank strings in a stored value. */
 export function normalizeExerciseIds(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return []
@@ -19,6 +20,7 @@ export function normalizeExerciseIds(value: unknown): string[] {
   )
 }
 
+/** The recently picked exercise ids. A corrupt saved value is removed. */
 export function readRecentExerciseIds(
   storage?: Pick<Storage, 'getItem' | 'removeItem'> | null,
 ): string[] {
@@ -35,6 +37,7 @@ export function readRecentExerciseIds(
   }
 }
 
+/** Saves the recently picked exercise ids. */
 export function saveRecentExerciseIds(
   recentIds: string[],
   storage?: Pick<Storage, 'setItem'> | null,
@@ -46,6 +49,7 @@ export function saveRecentExerciseIds(
   storage.setItem(EXERCISE_PICKER_RECENT_KEY, JSON.stringify(recentIds))
 }
 
+/** Puts the new ids first, drops repeats and keeps at most `limit`. */
 export function appendRecentExerciseIds(
   currentIds: string[],
   nextIds: string[],
@@ -71,6 +75,7 @@ export function appendRecentExerciseIds(
   return merged
 }
 
+/** The ids of the exercises whose pages are among the favourite links. */
 export function resolveFavoriteExerciseIds(
   exercises: Pick<Exercise, 'id' | 'name'>[],
   favorites: QuickLink[],

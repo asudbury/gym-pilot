@@ -1,10 +1,12 @@
 import type { UserRole } from '@gym-pilot/types'
 import type { SupabaseProfileUpdatePayload } from '@gym-pilot/shared'
 
+/** The roles that can be given to a new user. */
 export function getCreateUserRoleOptions(): UserRole[] {
   return ['admin', 'trainer', 'client']
 }
 
+/** Builds the profile fields for a new user. Only clients keep a trainer. */
 export function buildCreateUserProfilePayload(values: {
   userId?: string
   displayName: string

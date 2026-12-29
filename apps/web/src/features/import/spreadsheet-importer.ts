@@ -5,6 +5,7 @@ interface ParsedExercise {
   performance: string
 }
 
+/** One session read from a pasted spreadsheet. */
 export interface ParsedSession {
   date: string
   exercises: ParsedExercise[]
@@ -30,6 +31,7 @@ function parseMultiExerciseNames(name: string): string[] {
   return matches.map((match) => match[1].trim()).filter((n) => n.length > 0)
 }
 
+/** Reads the energy from text such as "318kcal". */
 function parseEnergy(value: string): { energy?: number; unit?: string } {
   if (!value) {
     return {}
@@ -128,11 +130,13 @@ function applyRow(
   })
 }
 
+/** Whether a line is a table's date or exercise heading. */
 function isHeadingRow(line: string): boolean {
   const upper = line.trim().toUpperCase()
   return upper.startsWith('DATE') || upper.startsWith('EXERCISE')
 }
 
+/** Reads the sessions from one table, which has a column per date. */
 function parseTable(table: string): ParsedSession[] {
   const lines = table.split(/\r?\n/).filter((line) => line.trim() !== '')
   if (lines.length < 2) return []
@@ -168,6 +172,10 @@ function parseTable(table: string): ParsedSession[] {
   )
 }
 
+/**
+ * Reads the sessions from pasted, tab-separated text. Each "DATE" row starts a
+ * new table.
+ */
 export const parseSpreadsheet = (input: string): ParsedSession[] => {
   const lines = input.split(/\r?\n/)
   const tables: string[] = []

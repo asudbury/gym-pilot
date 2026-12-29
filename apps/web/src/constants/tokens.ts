@@ -1,3 +1,4 @@
+/** Class names for the app's common surfaces, inputs and pills. */
 export const appTokens = {
   surface:
     'rounded-2xl border border-slate-200/80 bg-white/90 shadow-[0_8px_28px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-[background-color,border-color,box-shadow] dark:border-slate-700/80 dark:bg-slate-900/90 dark:shadow-[0_12px_30px_rgba(2,6,23,0.45)] sm:rounded-[28px]',

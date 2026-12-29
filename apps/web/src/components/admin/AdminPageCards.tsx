@@ -7,6 +7,7 @@ type AdminPageCardsProps = {
   cards: AdminActionCard[]
 }
 
+/** Cards linking to the admin pages. */
 export function AdminPageCards({ cards }: Readonly<AdminPageCardsProps>) {
   return (
     <div className="grid gap-4 md:grid-cols-2">

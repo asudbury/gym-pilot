@@ -6,6 +6,7 @@ type HeadingProps<T extends ElementType = 'h1'> = {
   className?: string
 } & Omit<ComponentPropsWithoutRef<T>, 'as' | 'children' | 'className'>
 
+/** Page title. `as` changes the element, not the look. */
 export function Heading1({
   as,
   children,
@@ -24,6 +25,7 @@ export function Heading1({
   )
 }
 
+/** Section title. `as` changes the element, not the look. */
 export function Heading2({
   as,
   children,
@@ -42,6 +44,7 @@ export function Heading2({
   )
 }
 
+/** Small, widely spaced label text. */
 export function Paragraph({
   as,
   children,
@@ -60,6 +63,7 @@ export function Paragraph({
   )
 }
 
+/** `Paragraph` in upper case. */
 export function UpperCaseParagraph({
   as,
   children,

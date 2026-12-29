@@ -2,6 +2,10 @@ import { useMemo, useDeferredValue, useState } from 'react'
 import { exercises } from '@gym-pilot/shared'
 import { MIN_SEARCH_CHARS } from '../constants/home'
 
+/**
+ * A search term and the exercises that match it. No matches until the term has
+ * `MIN_SEARCH_CHARS` characters.
+ */
 export function useExerciseSearch() {
   const [searchTerm, setSearchTerm] = useState('')
   const deferredSearchTerm = useDeferredValue(searchTerm)

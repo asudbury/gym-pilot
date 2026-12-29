@@ -13,6 +13,9 @@ type ExercisePreviewProps = {
   onClose: () => void
 }
 
+/**
+ * An exercise's details, shown inside a picker with a way back to the search.
+ */
 export function ExercisePreview({
   exercise,
   onClose,

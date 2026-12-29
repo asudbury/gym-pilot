@@ -20,10 +20,15 @@ type ExerciseSearchMultiPickerProps = {
   onCancel: () => void
 }
 
+/** Indexes exercises by id. */
 function getExerciseLookup(exerciseList: Exercise[]) {
   return new Map(exerciseList.map((exercise) => [exercise.id, exercise]))
 }
 
+/**
+ * Dialog for picking several exercises by search or from recent, favourite and
+ * quick-pick lists. Remembers recent picks in localStorage.
+ */
 export function ExerciseMultiPicker({
   isOpen,
   onSelectExercises,

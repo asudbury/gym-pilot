@@ -1,8 +1,10 @@
+/** The favourites held in React state. */
 export type FavouritesTransitionState = {
   favorites: Array<{ id: string; label: string; path: string; folder?: string }>
   folders: string[]
 }
 
+/** Turns a stored value into favourites state, dropping incomplete links. */
 export function resolveFavouritesHydrationState(
   storedValue: unknown,
 ): FavouritesTransitionState {
@@ -42,6 +44,7 @@ export function resolveFavouritesHydrationState(
   }
 }
 
+/** The part of the favourites state that is saved. */
 export function resolveFavouritesPersistenceState(
   state: FavouritesTransitionState,
 ) {

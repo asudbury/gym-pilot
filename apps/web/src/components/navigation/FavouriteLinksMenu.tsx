@@ -13,6 +13,7 @@ type FavouriteLinksMenuProps = {
   onMenuOpenChange?: (open: boolean) => void
 }
 
+/** Menu of the user's favourite links. */
 export function FavouriteLinksMenu({
   variant = 'menu',
   onMenuOpenChange,

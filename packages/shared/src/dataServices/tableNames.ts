@@ -1,3 +1,4 @@
+/** The Supabase tables. Use these instead of writing table names out. */
 export const TableNames = {
   AppSetting: "app_setting",
   AppState: "app_state",

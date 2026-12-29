@@ -1,5 +1,6 @@
 import { logger } from '@gym-pilot/shared'
 
+/** A Virgin Active club. */
 export type VirginActiveClub = {
   clubId: number
   name: string
@@ -43,6 +44,7 @@ const fallbackClubs: VirginActiveClub[] = [
   { clubId: 408, name: 'Wimbledon Worple Road' },
 ]
 
+/** Reads clubs from a response, dropping those without an id or a name. */
 function normalizeClubs(payload: unknown): VirginActiveClub[] {
   if (Array.isArray(payload)) {
     return payload
@@ -73,10 +75,16 @@ function normalizeClubs(payload: unknown): VirginActiveClub[] {
   return []
 }
 
+/** The built-in club list. */
 export function getFallbackVirginActiveClubs(): VirginActiveClub[] {
   return fallbackClubs
 }
 
+/**
+ * Loads the clubs from `VITE_VIRGIN_ACTIVE_CLUBS_URL`, or uses the built-in
+ * list when that is not set or fails. The result is cached until the page
+ * reloads.
+ */
 export async function loadVirginActiveClubs(): Promise<VirginActiveClub[]> {
   if (clubCache) {
     return clubCache

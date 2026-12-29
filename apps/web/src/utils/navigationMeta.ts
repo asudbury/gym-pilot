@@ -2,6 +2,7 @@ import type { UserRole } from '@gym-pilot/types'
 import type { TierVisibilityRules } from '../features/visibility/domain/tierDeviceVisibility'
 import type { DecorativeIconName } from '../components/ui/DecorativeIcon'
 
+/** A menu entry and who can see it. */
 export type NavMetaItem = {
   key: string
   label: string
@@ -13,6 +14,7 @@ export type NavMetaItem = {
   visibility?: TierVisibilityRules
 }
 
+/** Every entry in the navigation menus, in order. */
 export const navigationMeta: NavMetaItem[] = [
   {
     key: 'Home',

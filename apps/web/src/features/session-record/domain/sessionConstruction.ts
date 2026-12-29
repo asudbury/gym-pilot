@@ -2,6 +2,7 @@ import type { UserSession, UserSessionWorkoutItem } from '@gym-pilot/shared'
 import type { PlanSession } from '@gym-pilot/types'
 import { toUtcIsoStringFromLocalInputValue } from '../../../dateTimeFormatter'
 
+/** The kinds of session that can be recorded. */
 export type SessionType = 'class' | 'solo' | 'personal_training'
 
 /**
@@ -61,6 +62,7 @@ export function buildWorkoutItemsFromPlanSessions(
   return items
 }
 
+/** The form values a new session is built from. */
 export type BuildSessionParams = {
   sessionId: string
   userId: string

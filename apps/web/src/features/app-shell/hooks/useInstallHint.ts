@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { isAppleDevice, isInstalledAsApp } from '../../../utils/pwa'
 import { INSTALL_HINT_KEY } from '../../../constants/storageKeys'
 
+/**
+ * Whether to suggest installing the app: only on Apple devices where it is not
+ * installed and the hint has not been dismissed.
+ */
 export function useInstallHint() {
   const [showInstallHint, setShowInstallHint] = useState(false)
 

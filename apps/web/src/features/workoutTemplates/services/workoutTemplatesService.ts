@@ -8,6 +8,7 @@ import type { TablesInsert } from '@gym-pilot/shared/src/dataServices/databaseTy
 import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import { formatLabel } from '../../../utils/formatUtils'
 
+/** A workout template and its exercises. */
 export type WorkoutTemplateWithExercises = WorkoutTemplate & {
   workout_template_exercise: WorkoutTemplateExercise[]
 }

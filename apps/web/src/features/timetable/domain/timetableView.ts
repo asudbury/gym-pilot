@@ -1,3 +1,4 @@
+/** A class on the timetable. */
 export type TimetableSession = {
   id?: number | string
   classId?: number | string
@@ -20,6 +21,7 @@ type TimetableDayGroup = {
   sessions: TimetableSession[]
 }
 
+/** The timetable by day, with its filter options and the sessions on show. */
 export type TimetableViewModel = {
   groupedSessions: TimetableDayGroup[]
   instructorOptions: string[]
@@ -27,6 +29,7 @@ export type TimetableViewModel = {
   visibleSessions: TimetableSession[]
 }
 
+/** The text at the top of the timetable page. */
 export type TimetableHeaderViewModel = {
   title: string
   subtitle: string
@@ -39,6 +42,7 @@ type TimetableAttendanceOption = {
   label: string
 }
 
+/** The button for recording a class, depending on the user's roles. */
 export type TimetableAttendanceAction = {
   canShow: boolean
   kind: 'attended' | 'taught' | null
@@ -47,11 +51,13 @@ export type TimetableAttendanceAction = {
   options: TimetableAttendanceOption[]
 }
 
+/** Whether to show the club picker, and the help text for it. */
 export type TimetableClubSelectionViewModel = {
   showPicker: boolean
   helperText: string
 }
 
+/** Decides whether the user can pick a club. Members of other brands cannot. */
 export function resolveTimetableClubSelectionViewModel(input: {
   gymBrand?: string | null
   gymName?: string | null
@@ -80,12 +86,14 @@ export function resolveTimetableClubSelectionViewModel(input: {
   }
 }
 
+/** "Taught" or "Attended". */
 export function resolveAttendanceRoleLabel(
   attendanceType: 'attended' | 'taught' | null | undefined,
 ): string {
   return attendanceType === 'taught' ? 'Taught' : 'Attended'
 }
 
+/** Explains to the user why the timetable did not load. */
 export function resolveTimetableErrorMessage(input: {
   status?: number | null
   statusText?: string | null
@@ -110,6 +118,10 @@ export function resolveTimetableErrorMessage(input: {
   return `We could not load the timetable. ${summary}`
 }
 
+/**
+ * Chooses the recording button for the user's roles. `kind` is null for someone
+ * who is both a client and a trainer, as they must say which.
+ */
 export function resolveTimetableAttendanceAction(
   role?: string | null,
   roles?: Array<string | null | undefined> | null,
@@ -183,6 +195,7 @@ function resolveDisplayGymName(
   return rawGymName
 }
 
+/** Builds the page heading from the user's gym. */
 export function resolveTimetableHeaderViewModel(input: {
   gymBrand?: string | null
   gymName?: string | null
@@ -212,6 +225,10 @@ export function resolveTimetableHeaderViewModel(input: {
   }
 }
 
+/**
+ * Keeps the selected day if it still has sessions, otherwise picks the first
+ * day. "all" is always kept.
+ */
 export function resolveNextActiveDayKey(
   currentActiveDayKey: string,
   groupedSessions: Array<{ dateKey: string }>,
@@ -230,6 +247,10 @@ export function resolveNextActiveDayKey(
   return groupedSessions[0]?.dateKey ?? ''
 }
 
+/**
+ * Groups the sessions by UTC day and applies the day, instructor and class
+ * filters.
+ */
 export function resolveTimetableViewModel(input: {
   sessions: TimetableSession[]
   activeDayKey: string
@@ -330,6 +351,7 @@ export function resolveTimetableViewModel(input: {
   }
 }
 
+/** Orders sessions by start time, then by class name. */
 function compareSessions(left: TimetableSession, right: TimetableSession) {
   const leftTime = left.startTime ?? ''
   const rightTime = right.startTime ?? ''
@@ -344,6 +366,7 @@ function compareSessions(left: TimetableSession, right: TimetableSession) {
   return leftName.localeCompare(rightName)
 }
 
+/** Formats a session's day, in UTC. */
 export function formatTimetableDateLabel(value: string | null | undefined) {
   if (!value) {
     return 'Unknown date'
@@ -363,6 +386,7 @@ export function formatTimetableDateLabel(value: string | null | undefined) {
   }).format(parsed)
 }
 
+/** Formats a session's start time, in UTC. */
 export function formatTimetableTimeLabel(value: string | null | undefined) {
   if (!value) {
     return 'Time TBD'
@@ -381,6 +405,7 @@ export function formatTimetableTimeLabel(value: string | null | undefined) {
   }).format(parsed)
 }
 
+/** Formats how full a session is, such as "12/20 booked". */
 export function formatTimetableAvailability(session: TimetableSession) {
   const booked = typeof session.booked === 'number' ? session.booked : null
   const capacity =
@@ -393,6 +418,7 @@ export function formatTimetableAvailability(session: TimetableSession) {
   return 'Availability unavailable'
 }
 
+/** Whether the session has started. */
 export function isPastTimetableSession(session: TimetableSession) {
   if (!session.startTime) {
     return false

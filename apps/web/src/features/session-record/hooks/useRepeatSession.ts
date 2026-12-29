@@ -8,11 +8,13 @@ import {
 import { useEffect, useState } from 'react'
 import { buildRepeatedWorkoutItems } from '../domain/repeatSession'
 
+/** A past session and its exercises, to record again. */
 export type RepeatedSession = {
   session: UserSession
   workoutItems: Partial<UserSessionWorkoutItem>[]
 }
 
+/** Loads a past session and its exercises. Throws if it cannot be found. */
 async function loadRepeatedSession(
   sessionRowId: string,
   userId: string,

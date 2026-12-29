@@ -2,6 +2,7 @@ type UserRolesDisplayProps = {
   displayRoles: string[]
 }
 
+/** Shows a user's roles. */
 export function UserRolesDisplay({
   displayRoles,
 }: Readonly<UserRolesDisplayProps>) {

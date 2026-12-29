@@ -58,6 +58,10 @@ async function checkSupabaseSession(users: User[]): Promise<SessionCheck> {
   }
 }
 
+/**
+ * Holds the auth state: loads the saved session, keeps it in step with Supabase
+ * and provides the auth actions.
+ */
 export function useAuthModule(users: User[]) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [sessionExpired, setSessionExpired] = useState(false)

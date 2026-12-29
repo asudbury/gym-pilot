@@ -3,6 +3,7 @@ import { getImportedWorkouts, logger } from '@gym-pilot/shared'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 
+/** Loads the signed-in user's imported workouts. */
 export function useImportedWorkouts() {
   const { user } = useAuth()
   const [workouts, setWorkouts] = useState<ImportedWorkout[]>([])

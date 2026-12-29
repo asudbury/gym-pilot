@@ -13,6 +13,7 @@ import {
   type ExerciseProgress,
 } from '../../features/progress/domain/personalBests'
 
+/** Formats a YYYY-MM-DD day, such as "5 Jan 26". */
 function formatDay(day: string) {
   return new Date(`${day}T00:00:00`).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -21,6 +22,7 @@ function formatDay(day: string) {
   })
 }
 
+/** Chart of an exercise's best result per day. */
 export default function ProgressChart({
   metric,
   points,

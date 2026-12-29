@@ -41,6 +41,7 @@ const SETTING_FIELDS: Array<{
   },
 ]
 
+/** Login, messaging and logging settings for the whole app. */
 export function AdminAppSettingsPage() {
   const [settings, setSettings] = useState<Record<string, AppSettingValue>>({})
   const [saving, setSaving] = useState(false)

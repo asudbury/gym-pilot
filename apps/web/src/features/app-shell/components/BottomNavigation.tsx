@@ -3,6 +3,7 @@ import { DecorativeIcon } from '../../../components/ui/DecorativeIcon'
 import { MobileOnly } from '../../../components/visibility/DeviceVisibility'
 import { useAppShell } from '../hooks/useAppShell'
 
+/** Mobile navigation bar at the bottom of the screen. Switched off for now. */
 export function BottomNavigation() {
   const useBottomNavigation = false // Set this to false to disable the bottom navigation
   const { bottomNavigationItems } = useAppShell()

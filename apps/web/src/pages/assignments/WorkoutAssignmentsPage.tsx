@@ -11,6 +11,7 @@ import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 import { getListNotice } from '../../utils/listNotice'
 
+/** The list of workout assignments. */
 export function WorkoutAssignmentsPage() {
   const navigate = useNavigate()
   const [assignments, setAssignments] = useState<any[]>([])

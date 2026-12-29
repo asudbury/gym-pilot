@@ -7,6 +7,7 @@ import { isVisibleForTierAndDevice } from '../features/visibility/domain/tierDev
 import type { DeviceType } from '../features/visibility/domain/tierDeviceVisibility'
 import { navigationMeta } from './navigationMeta'
 
+/** Props for `NavigationMenuItem`. */
 export type NavigationMenuItemProps = {
   to: string
   children: ReactNode
@@ -15,6 +16,7 @@ export type NavigationMenuItemProps = {
   icon?: DecorativeIconName
 }
 
+/** An entry in a navigation menu. */
 export type NavigationMenuListItem = {
   to: string
   label: ReactNode
@@ -23,11 +25,13 @@ export type NavigationMenuListItem = {
   icon?: DecorativeIconName
 }
 
+/** Props for `NavigationMenuList`. */
 export type NavigationMenuListProps = {
   items: NavigationMenuListItem[]
   className?: string
 }
 
+/** Who the menu is for, and how its items look and behave. */
 export type BuildNavigationMenuItemsOptions = {
   onItemClick?: () => void
   itemClassName?: string
@@ -52,6 +56,7 @@ function hasRequiredRole(
   return required.some((role: UserRole) => userRoles.includes(role))
 }
 
+/** The menu entries this user can see on this device. */
 export function buildNavigationMenuItems({
   onItemClick,
   itemClassName,
@@ -76,6 +81,10 @@ export function buildNavigationMenuItems({
   }))
 }
 
+/**
+ * Copies the full link to an exercise's page. Rejects if the clipboard is
+ * unavailable.
+ */
 export async function copyExerciseLinkToClipboard(
   exerciseId: string,
 ): Promise<void> {

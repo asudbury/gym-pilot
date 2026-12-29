@@ -4,11 +4,13 @@ import type { UserSession, UserSessionWorkoutItem } from "./types";
 
 const PAGE_SIZE = 1000;
 
+/** The parts of a session that workout history needs. */
 export type WorkoutHistorySession = Pick<
   UserSession,
   "id" | "session_id" | "start_at" | "status" | "attendance_type"
 >;
 
+/** The parts of a workout item that workout history needs. */
 export type WorkoutHistoryItem = Pick<
   UserSessionWorkoutItem,
   | "id"

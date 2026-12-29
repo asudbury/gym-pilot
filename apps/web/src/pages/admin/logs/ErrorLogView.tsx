@@ -15,6 +15,7 @@ type ErrorLogViewProps = {
   reloadCounter: number
 }
 
+/** The error log. */
 export function ErrorLogView({
   logFilterText,
   reloadCounter,

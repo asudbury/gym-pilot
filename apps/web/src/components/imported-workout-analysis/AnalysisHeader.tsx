@@ -16,6 +16,7 @@ interface AnalysisHeaderProps {
   onFilterChange: (filter: FilterType) => void
 }
 
+/** Period filter for the analysis page: buttons, or a drop-down on mobile. */
 export function AnalysisHeader({
   filter,
   onFilterChange,

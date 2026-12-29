@@ -31,6 +31,7 @@ const statusBadgeClasses: Record<string, string> = {
   Waitlist: 'bg-amber-100 text-amber-700',
 }
 
+/** One labelled detail of a timetable session. */
 function DetailRow({
   label,
   children,

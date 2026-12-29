@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 
+/** Whether a CSS media query matches, updated as it changes. */
 function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -18,5 +19,6 @@ function useMediaQuery(query: string) {
   return matches
 }
 
+/** Whether the window is at least as wide as Tailwind's `lg` breakpoint. */
 // Pre-defined media queries for Tailwind CSS breakpoints
 export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)') // lg breakpoint

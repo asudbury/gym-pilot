@@ -37,6 +37,7 @@ async function loadWorkoutItems(sessionId: string) {
   }
 }
 
+/** Form for editing a recorded session. */
 export function SessionEditPage() {
   const { user } = useAuth()
   const navigate = useNavigate()

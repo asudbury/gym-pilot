@@ -83,6 +83,7 @@ async function importSpreadsheetSession(
   return sessionId
 }
 
+/** Last step of the spreadsheet import: creates the selected sessions. */
 export const SpreadsheetImportConfirmPage: React.FC = () => {
   const { user } = useAuth()
   const navigate = useNavigate()

@@ -17,6 +17,7 @@ import { StatusMessageNotification } from '../../components/ui/StatusMessageNoti
 import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 
+/** Links an imported workout to one of the user's sessions. */
 export function LinkAppleWorkoutPage() {
   const { user } = useAuth()
   const { workoutId } = useParams<{ workoutId: string }>()

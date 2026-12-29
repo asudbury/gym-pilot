@@ -11,6 +11,7 @@ type SessionActionsProps = {
   recordText?: string
 }
 
+/** Shortcuts for recording sessions and opening the pages about them. */
 function SessionActions({
   showViewSessionsButton = true,
   showViewWorkoutsTemplateButton = true,

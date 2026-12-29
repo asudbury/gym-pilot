@@ -6,6 +6,7 @@ type RatingSelectorProps = {
   className?: string
 }
 
+/** Lets the user pick a session rating. */
 export function RatingSelector({
   value,
   onChange,

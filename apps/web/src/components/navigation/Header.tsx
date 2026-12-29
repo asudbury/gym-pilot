@@ -189,6 +189,10 @@ function CompactMenu({
   )
 }
 
+/**
+ * The bar at the top of every page: app name, user and navigation for each
+ * screen size.
+ */
 export function Header({
   appName,
   desktopMenuItems,

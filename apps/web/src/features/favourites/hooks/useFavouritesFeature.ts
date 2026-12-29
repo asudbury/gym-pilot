@@ -9,6 +9,10 @@ import {
   saveFavouritesStorage,
 } from '../services/favouritesRepository'
 
+/**
+ * The user's favourites and folders, loaded from storage and saved when they
+ * change.
+ */
 export function useFavouritesFeature() {
   const [favorites, setFavorites] = useState<QuickLink[]>([])
   const [folders, setFolders] = useState<string[]>([])

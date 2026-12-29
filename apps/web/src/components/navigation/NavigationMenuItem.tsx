@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { DecorativeIcon } from '../ui/DecorativeIcon'
 import type { NavigationMenuItemProps } from '../../utils/navigationUtils'
 
+/** One link in a navigation menu. */
 export function NavigationMenuItem({
   to,
   children,

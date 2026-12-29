@@ -10,6 +10,7 @@ type BackLinkProps = {
   variant?: 'button' | 'inline'
 }
 
+/** Link to `to`, or back to the previous page when `to` is not given. */
 export function BackLink({
   to,
   label = 'Back',

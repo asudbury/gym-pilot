@@ -1,6 +1,7 @@
 import type { UserRole } from '@gym-pilot/types'
 import { normalizeUserRoles } from '@gym-pilot/shared'
 
+/** A user as shown on the admin pages. */
 export type AdminProfileRow = {
   id: string
   name: string
@@ -18,6 +19,7 @@ export type AdminProfileRow = {
   previousLastLoggedInAt?: string | null
 }
 
+/** A card linking to an admin page. */
 export type AdminActionCard = {
   title: string
   description: string
@@ -25,6 +27,7 @@ export type AdminActionCard = {
   label: string
 }
 
+/** The cards on the admin home page. */
 export const adminCards: AdminActionCard[] = [
   {
     title: 'Preferences',
@@ -60,12 +63,18 @@ export const adminCards: AdminActionCard[] = [
   },
 ]
 
+/** The roles an admin can give a user. */
 export const availableAdminRoles: UserRole[] = ['admin', 'trainer', 'client']
 
+/** The trimmed email, or a message when there is none. */
 export function getDisplayEmail(email?: string | null): string {
   return email?.trim() ? email.trim() : 'No email available'
 }
 
+/**
+ * The known roles in `roles`, or the fallback role; `client` when neither is
+ * given.
+ */
 export function getDisplayRoles(
   roles?: string[] | null,
   fallbackRole?: UserRole,

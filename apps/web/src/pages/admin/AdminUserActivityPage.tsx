@@ -19,6 +19,7 @@ import {
 import { StoredTimestamp } from '../../components/admin/StoredTimestamp'
 import { getListNotice } from '../../utils/listNotice'
 
+/** A user's sign-ins and recent activity. */
 export function AdminUserActivityPage() {
   const navigate = useNavigate()
   const { userId } = useParams<{ userId: string }>()

@@ -400,6 +400,7 @@ function useClubChange({
   return { isChangingClub, clubChangeMessage, handleClubChange }
 }
 
+/** A club's class timetable, where classes can be recorded. */
 export function TimetablePage() {
   const { user, updateGymName } = useAuth()
   const isLoggedIn = Boolean(user)

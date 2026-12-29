@@ -1,3 +1,6 @@
+/**
+ * Adds the app's base path to a public file's path. Full URLs are unchanged.
+ */
 export function getAssetUrl(path: string) {
   if (!path) {
     return path

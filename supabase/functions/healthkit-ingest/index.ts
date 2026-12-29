@@ -13,6 +13,7 @@ type HealthkitPayload = {
   active_energy?: string | number | null;
 };
 
+/** Builds a JSON response with the CORS headers. */
 function jsonResponse(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
     headers: {
@@ -23,6 +24,7 @@ function jsonResponse(body: unknown, status: number): Response {
   });
 }
 
+/** Reads a time as a UTC ISO string, or null when it is invalid. */
 function normalizeTimestamp(value: unknown): string | null {
   if (typeof value !== "string" || !value) {
     return null;
@@ -49,6 +51,7 @@ function normalizeMetric(value: unknown): string | null {
   return null;
 }
 
+/** The trimmed text, or null when it is blank or not text. */
 function normalizeText(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }

@@ -1,5 +1,9 @@
 import { useState, useCallback } from 'react'
 
+/**
+ * Copies text, setting `copied` for `timeout` milliseconds or `error` when it
+ * fails.
+ */
 export function useCopyToClipboard(timeout = 1500) {
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)

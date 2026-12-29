@@ -17,6 +17,7 @@ type FavouriteFolderGroupProps = {
   onRemoveLink: (link: QuickLink) => void
 }
 
+/** One favourites folder and the links in it. */
 export function FavouriteFolderGroup({
   folderName,
   items,

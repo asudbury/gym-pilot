@@ -63,6 +63,7 @@ function getSaveButtonLabel(isSaving: boolean, isEditMode: boolean): string {
   return isEditMode ? 'Save Changes' : 'Create Plan'
 }
 
+/** Form for creating or editing a workout plan. */
 export default function WorkoutPlanEditPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()

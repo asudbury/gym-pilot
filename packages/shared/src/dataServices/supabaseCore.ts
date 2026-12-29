@@ -3,6 +3,7 @@ import { getSupabaseClient } from "../supabase";
 
 export { getSupabaseClient };
 
+/** How to sort query results. */
 export type OrderByOptions = {
   ascending?: boolean;
   nullsFirst?: boolean;

@@ -77,28 +77,34 @@ export async function loadSupabaseProfileSnapshot(
   });
 }
 
+/** Loads the signed-in user's name. */
 export async function loadSupabaseProfileName(): Promise<string | null> {
   return (await loadSupabaseProfileSnapshot()).friendlyName;
 }
 
+/** Loads the signed-in user's name for the app. */
 export async function loadSupabaseApplicationName(): Promise<string | null> {
   return (await loadSupabaseProfileSnapshot()).applicationName;
 }
 
+/** Loads the signed-in user's gym brand. */
 export async function loadSupabaseGymBrand(): Promise<string | null> {
   return (await loadSupabaseProfileSnapshot()).gymBrand;
 }
 
+/** Loads the signed-in user's gym. */
 export async function loadSupabaseGymName(): Promise<string | null> {
   return (await loadSupabaseProfileSnapshot()).gymName;
 }
 
+/** Whether a user, by default the signed-in one, has accepted the terms. */
 export async function loadSupabaseProfileTermsAcceptance(
   userId?: string,
 ): Promise<boolean> {
   return (await loadSupabaseProfileSnapshot(userId)).termsAccepted;
 }
 
+/** Whether a user, by default the signed-in one, must change their password. */
 export async function loadSupabaseProfileFlag(
   _flag: "must_change_password",
   userId?: string,
@@ -213,6 +219,7 @@ export async function saveSupabaseProfile(
   await upsertProfileFields(payload, "profile", { userId, throwOnError: true });
 }
 
+/** Saves a user's name, by default the signed-in user's. */
 export async function saveSupabaseProfileName(
   friendlyName: string | null,
   userId?: string,
@@ -222,6 +229,10 @@ export async function saveSupabaseProfileName(
   });
 }
 
+/**
+ * Saves the email on a user's profile. Does not change the address they sign in
+ * with.
+ */
 export async function saveSupabaseProfileEmail(
   email: string | null,
   userId?: string,
@@ -255,6 +266,7 @@ export async function saveSupabaseGymName(
   );
 }
 
+/** Saves a user's account tier, access end date and frozen state. */
 export async function saveSupabaseProfileAccessSettings(
   accountTier: string | null,
   accessEndsAt: string | null,
@@ -272,6 +284,7 @@ export async function saveSupabaseProfileAccessSettings(
   );
 }
 
+/** Saves whether a user must change their password. */
 export async function saveSupabaseProfileFlag(
   _flag: "must_change_password",
   value: boolean,
@@ -297,6 +310,7 @@ export async function saveSupabaseProfileTermsAcceptance(
   );
 }
 
+/** Whether both lists hold the same roles, in any order. */
 function sameRoles(current: UserRole[], next: UserRole[]): boolean {
   const currentSet = new Set(current);
   return (

@@ -1,5 +1,6 @@
 import { looksLikeEmail, recordSupabaseUserActivity } from '@gym-pilot/shared'
 
+/** Describes the device, to store with an activity event. */
 function getDeviceContext() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return {
@@ -40,6 +41,7 @@ function getDeviceContext() {
   }
 }
 
+/** Removes secrets and phone numbers and masks email addresses. */
 function sanitizeWelcomeJourneyData(eventData: Record<string, unknown>) {
   const sanitizedPayload: Record<string, unknown> = { ...eventData }
 
@@ -69,6 +71,9 @@ function sanitizeWelcomeJourneyData(eventData: Record<string, unknown>) {
   return sanitizedPayload
 }
 
+/**
+ * Builds a sign-up or sign-in event with device details and no private data.
+ */
 export function buildWelcomeJourneyActivity(
   eventType: string,
   eventData: Record<string, unknown> = {},
@@ -84,6 +89,7 @@ export function buildWelcomeJourneyActivity(
   }
 }
 
+/** Records a sign-up or sign-in event. Does nothing without a user id. */
 export async function recordWelcomeJourneyActivity(
   eventType: string,
   eventData: Record<string, unknown> = {},

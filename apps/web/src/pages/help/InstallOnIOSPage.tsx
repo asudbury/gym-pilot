@@ -9,6 +9,7 @@ import { recordSupabaseUserActivity } from '@gym-pilot/shared'
 import { buildInstallIosPageActivity } from './installIosActivity'
 import { DecorativeIcon } from '../../components/ui/DecorativeIcon'
 
+/** How to add the app to an iPhone's Home Screen. */
 function InstallOnIOSPage() {
   const { user } = useAuth()
 

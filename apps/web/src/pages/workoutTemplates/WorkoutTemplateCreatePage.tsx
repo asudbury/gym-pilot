@@ -19,6 +19,7 @@ import { TEMPLATE_EXERCISES_KEY } from '../../constants/storageKeys'
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
 import { createWorkoutTemplate } from '../../features/workoutTemplates/services/workoutTemplatesService'
 
+/** Form for creating a workout template. */
 function WorkoutTemplateCreatePage() {
   const [selectedExercises, setSelectedExercises] = useState<
     { id: string; name: string }[]

@@ -2,6 +2,7 @@ import { getDisplayEmail, getDisplayRoles } from './adminUtils'
 import type { UserRole } from '@gym-pilot/types'
 import { textOrEmpty } from '../../../utils/formatUtils'
 
+/** One activity event of a user. */
 export type UserActivityRowViewModel = {
   id: string
   eventType: string
@@ -9,6 +10,7 @@ export type UserActivityRowViewModel = {
   eventData: Record<string, unknown>
 }
 
+/** The user whose activity is on show. */
 export type UserActivityProfileViewModel = {
   id: string
   name: string
@@ -18,6 +20,7 @@ export type UserActivityProfileViewModel = {
   previousLastLoggedInAt: string | null
 }
 
+/** Shapes a profile row and its activity rows for the user activity page. */
 export function resolveUserActivityViewModel(
   profileRow: Record<string, unknown> | null | undefined,
   activityRows: Array<Record<string, unknown>>,

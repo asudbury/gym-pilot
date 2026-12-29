@@ -10,6 +10,11 @@ type RequireAuthProps = {
   requireClubId?: boolean
 }
 
+/**
+ * Route guard. Redirects visitors to the login page, and signed-in users to the
+ * terms, password or home page when they have not accepted the terms, must
+ * change their password, or lack the required role or club.
+ */
 export function RequireAuth({
   requiredRole,
   requireClubId = false,

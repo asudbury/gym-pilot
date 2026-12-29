@@ -72,6 +72,9 @@ const WorkoutTemplatesPage = lazy(async () => ({
     .WorkoutTemplatesPage,
 }))
 
+/**
+ * Routes that need a sign-in. Recording and viewing sessions also needs a club.
+ */
 export function createProtectedRoutes() {
   return (
     <Route element={<RequireAuth />}>

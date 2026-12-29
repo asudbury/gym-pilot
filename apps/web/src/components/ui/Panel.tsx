@@ -16,6 +16,10 @@ type PanelProps = HTMLAttributes<HTMLElement> & {
   padding?: PanelPadding
 }
 
+/**
+ * Bordered box. A `bg-*` class in `className` replaces the variant's
+ * background.
+ */
 export function Panel({
   children,
   className = '',

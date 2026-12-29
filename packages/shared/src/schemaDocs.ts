@@ -1,3 +1,4 @@
+/** Describes the fields of the app's main data types. */
 export const dataSchemaDocs = {
   exercises: {
     description: "Browsable exercise catalogue entries",
@@ -63,6 +64,7 @@ export const dataSchemaDocs = {
   },
 } as const;
 
+/** What each of the app's main data types is for. */
 export const dataSchemaSummary = [
   {
     entity: "Exercise",

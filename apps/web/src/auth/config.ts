@@ -6,6 +6,10 @@ type AuthProtectionOptions = {
   isDevelopment: boolean
 }
 
+/**
+ * Whether routes need a sign-in. The bypass only works in a development build
+ * on a local host.
+ */
 export function resolveAuthProtectionEnabled({
   bypassRequested,
   hostname,
@@ -18,6 +22,10 @@ export function resolveAuthProtectionEnabled({
   return !(isDevelopment && bypassRequested && isSafeLocalDevelopmentHost)
 }
 
+/**
+ * False only when `VITE_AUTH_PROTECTION_ENABLED` is "false" in local
+ * development.
+ */
 export const AUTH_PROTECTION_ENABLED = resolveAuthProtectionEnabled({
   bypassRequested: import.meta.env?.VITE_AUTH_PROTECTION_ENABLED === 'false',
   hostname:

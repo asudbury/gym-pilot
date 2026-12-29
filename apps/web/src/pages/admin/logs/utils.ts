@@ -1,3 +1,4 @@
+/** An error or audit log entry. */
 export type LogEntryRow = {
   id: string
   message: string
@@ -5,6 +6,7 @@ export type LogEntryRow = {
   created_at: string | null
 }
 
+/** A user activity log entry. */
 export type ActivityLogEntryRow = {
   id: string
   event_type: string | null
@@ -12,6 +14,7 @@ export type ActivityLogEntryRow = {
   created_at: string | null
 }
 
+/** Formats an entry's details as text, using JSON for objects. */
 export function formatDetails(details: unknown): string {
   if (!details) {
     return '—'
@@ -29,6 +32,7 @@ export function formatDetails(details: unknown): string {
   }
 }
 
+/** Formats an entry's time, returning text that is not a date unchanged. */
 export function formatTimestamp(value: string | null): string {
   if (!value) {
     return '—'
@@ -43,6 +47,7 @@ export function formatTimestamp(value: string | null): string {
   return date.toLocaleString()
 }
 
+/** Keeps the entries whose message, details or event contain the text. */
 export function filterLogEntriesByText<T extends Record<string, unknown>>(
   entries: T[],
   filterText: string,

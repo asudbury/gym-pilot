@@ -76,6 +76,7 @@ export async function loadWorkoutPlan(id: string): Promise<{
   }
 }
 
+/** The plan to save, and whether it already exists. */
 export type PersistPlanOptions = {
   planId: string | undefined
   planName: string

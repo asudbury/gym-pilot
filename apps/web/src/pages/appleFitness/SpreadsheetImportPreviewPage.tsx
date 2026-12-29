@@ -26,6 +26,7 @@ type SpreadsheetImportPreviewLocationState = {
   spreadsheetInput?: string
 }
 
+/** Second step of the spreadsheet import: choosing the sessions. */
 export const SpreadsheetImportPreviewPage: React.FC = () => {
   const { user } = useAuth()
   const location = useLocation()

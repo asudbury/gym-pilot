@@ -8,6 +8,7 @@ type OptionSelectorProps<T extends string> = {
   className?: string
 }
 
+/** A row of chips for picking one option. */
 export function OptionSelector<T extends string>({
   options,
   value,

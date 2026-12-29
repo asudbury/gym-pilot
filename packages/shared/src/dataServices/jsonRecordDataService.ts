@@ -15,6 +15,7 @@ import { TableNames } from "./tableNames";
 
 export { normalizeFavoriteStorageValue } from "./jsonRecords/favouriteRecords";
 
+/** The result of loading a record: whether it exists, and its value. */
 export type SupabaseRecordResponse<T> = {
   found: boolean;
   value: T | null;

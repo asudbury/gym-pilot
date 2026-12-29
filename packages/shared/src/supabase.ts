@@ -5,6 +5,7 @@ import { logger } from "./logging";
 let supabaseClient: SupabaseClient | null = null;
 let supabaseClientNoPersist: SupabaseClient | null = null;
 
+/** The configured Supabase URL, or undefined. */
 function getSupabaseUrl() {
   return (
     (import.meta.env?.VITE_SUPABASE_URL as string | undefined)?.trim() ||
@@ -12,6 +13,7 @@ function getSupabaseUrl() {
   );
 }
 
+/** The configured Supabase anon key, or a placeholder. */
 function getSupabaseAnonKey() {
   return (
     (import.meta.env?.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
@@ -24,6 +26,12 @@ type SupabaseClientOptions = {
   autoRefreshToken?: boolean;
 };
 
+/**
+ * Returns the shared Supabase client, creating it on first use. Throws when
+ * `VITE_SUPABASE_URL` is not set. `persistSession: false` returns a second
+ * client that leaves the signed-in user's session alone. The options only count
+ * when a client is created.
+ */
 export function getSupabaseClient(options?: SupabaseClientOptions) {
   const shouldPersistSession = options?.persistSession ?? true;
   const shouldAutoRefreshToken = options?.autoRefreshToken ?? true;
@@ -67,6 +75,7 @@ export function getSupabaseClient(options?: SupabaseClientOptions) {
   return targetClient;
 }
 
+/** Signs in with an email and password. */
 export async function signInWithPassword(email: string, password: string) {
   logger.info("[Supabase] Starting password sign-in");
   const client = getSupabaseClient();
@@ -81,6 +90,10 @@ export async function signInWithPassword(email: string, password: string) {
   return client.auth.signInWithPassword({ email, password });
 }
 
+/**
+ * Lower-cases an email, making up a gym-pilot.local address when the text is
+ * not one.
+ */
 function normalizeAuthEmail(email: string) {
   const trimmedEmail = email?.trim().toLowerCase() ?? "";
 
@@ -98,6 +111,7 @@ function normalizeAuthEmail(email: string) {
   return `${safeBase}@gym-pilot.local`;
 }
 
+/** Creates an account. By default this does not replace the current session. */
 export async function signUpWithPassword(
   email: string,
   password: string,
@@ -132,6 +146,10 @@ export async function signUpWithPassword(
   });
 }
 
+/**
+ * Signs in after a sign-up that did not return a session. Returns the sign-up
+ * result unchanged if it failed or already has one.
+ */
 export async function ensureAuthenticatedSupabaseSession(
   client: SupabaseClient,
   email: string,
@@ -169,6 +187,7 @@ export async function ensureAuthenticatedSupabaseSession(
   return signInResult;
 }
 
+/** Emails a link for setting a new password. */
 export async function resetSupabasePassword(email: string) {
   logger.info("[Supabase] Sending password reset email");
   const client = getSupabaseClient();
@@ -185,6 +204,7 @@ export async function resetSupabasePassword(email: string) {
   });
 }
 
+/** Changes the signed-in user's password. */
 export async function changeSupabasePassword(newPassword: string) {
   logger.info("[Supabase] Changing password for current user");
   const client = getSupabaseClient();
@@ -199,6 +219,7 @@ export async function changeSupabasePassword(newPassword: string) {
   return client.auth.updateUser({ password: newPassword });
 }
 
+/** Signs out. Failures are logged and returned, not thrown. */
 export async function signOutFromSupabase() {
   logger.info("[Supabase] Signing out");
   const client = getSupabaseClient();

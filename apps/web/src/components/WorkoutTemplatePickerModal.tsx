@@ -17,6 +17,7 @@ interface WorkoutTemplatePickerModalProps {
   onCancel: () => void
 }
 
+/** Dialog for searching and picking a workout template. */
 export function WorkoutTemplatePickerModal({
   isOpen,
   onSelectTemplate,

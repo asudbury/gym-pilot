@@ -3,6 +3,7 @@ import { getDisplayRoles } from './adminUtils'
 import type { AdminProfileRow } from './adminUtils'
 import { textOrEmpty } from '../../../utils/formatUtils'
 
+/** A user's profile as edited in the admin form. */
 export type ProfileDraft = {
   name: string
   applicationName: string
@@ -33,6 +34,7 @@ export const EMPTY_PROFILE_DRAFT: ProfileDraft = {
   mustChangePassword: false,
 }
 
+/** Fills the edit form from a saved profile. */
 export function createInitialProfileDraft(
   profile: AdminProfileRow,
 ): ProfileDraft {
@@ -52,6 +54,10 @@ export function createInitialProfileDraft(
   }
 }
 
+/**
+ * Maps a raw profile row to an admin profile. The name falls back to the user
+ * id, the email to `emailLookup`. `gymName` holds the club id.
+ */
 export function mapProfileRow(
   row: Record<string, unknown>,
   emailLookup: Map<string, string | null>,
@@ -105,6 +111,9 @@ export function mapAdminProfileRows(
   }))
 }
 
+/**
+ * The trainers a user can be assigned to. A trainer can also pick themselves.
+ */
 export function resolveTrainerOptions(
   profile: AdminProfileRow,
   users: Array<{ id: string; name: string; roles: string[] }>,
@@ -126,6 +135,7 @@ export function resolveTrainerOptions(
   return [{ id: profile.id, name: profile.name }, ...baseOptions]
 }
 
+/** Adds the role if it is missing, otherwise removes it. */
 export function toggleRoleSelection(currentRoles: UserRole[], role: UserRole) {
   return currentRoles.includes(role)
     ? currentRoles.filter((value) => value !== role)

@@ -6,10 +6,12 @@ type ToastDetail = Omit<Toast, 'id'>
 
 const TOAST_DURATION_MS = 3000
 
+/** Returns the toasts without the one with this id. */
 function withoutToast(toasts: Toast[], id: number): Toast[] {
   return toasts.filter((toast) => toast.id !== id)
 }
 
+/** Shows a short-lived toast for each `gym-pilot-notification` window event. */
 export default function ToastContainer() {
   const [toasts, setToasts] = useState<Toast[]>([])
 

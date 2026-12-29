@@ -2,8 +2,10 @@ import type { TimetableSession } from './timetableView'
 
 /** Used when the timetable gives no end time. */
 const DEFAULT_LENGTH_MINUTES = 60
+/** How long before a class its calendar reminder goes off. */
 export const REMINDER_MINUTES = 30
 
+/** Reads a date, or null when it is missing or invalid. */
 function parseDate(value: string | null | undefined): Date | null {
   if (!value) {
     return null

@@ -6,6 +6,7 @@ type ExerciseImageProps = {
   className?: string
 }
 
+/** An exercise's demonstration image. */
 export function ExerciseImage({
   mediaGif,
   exerciseName,

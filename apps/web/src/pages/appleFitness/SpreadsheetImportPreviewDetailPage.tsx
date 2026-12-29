@@ -12,6 +12,7 @@ import { PageCardLayout } from '../../layouts/PageCardLayout'
 import { PageLayout } from '../../layouts/PageLayout'
 import { SPREADSHEET_PREVIEW_KEY } from '../../constants/storageKeys'
 
+/** Edits one session in the spreadsheet import preview. */
 export const SpreadsheetImportPreviewDetailPage: React.FC = () => {
   const { user } = useAuth()
   const navigate = useNavigate()

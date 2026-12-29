@@ -11,6 +11,10 @@ type ExerciseSearchFieldProps = {
   onClear?: () => void
 }
 
+/**
+ * Search box for exercises, with a clear button when `onClear` is given. The
+ * ref points at the input.
+ */
 export const ExerciseSearchField = forwardRef<
   HTMLInputElement,
   ExerciseSearchFieldProps

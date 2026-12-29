@@ -13,6 +13,9 @@ type ButtonProps<T extends ElementType = 'button'> = {
   loadingLabel?: string
 } & Omit<ComponentPropsWithoutRef<T>, 'as' | 'children' | 'className' | 'type'>
 
+/**
+ * The standard button. `as` renders it as another component, such as a link.
+ */
 export function Button<T extends ElementType = 'button'>({
   as,
   type = 'button',

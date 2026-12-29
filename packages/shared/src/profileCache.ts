@@ -22,10 +22,15 @@ type LocalCacheEntry = {
 
 const inMemory = new Map<string, Promise<SupabaseProfileSnapshot>>();
 
+/** IndexedDB key for a user's cached profile. */
 function localKey(userId: string) {
   return `profile:${userId}`;
 }
 
+/**
+ * The profile cached in IndexedDB, or null when there is none or it cannot be
+ * read.
+ */
 async function loadLocal(
   userId: string,
 ): Promise<SupabaseProfileSnapshot | null> {
@@ -44,6 +49,7 @@ async function loadLocal(
   }
 }
 
+/** Caches a profile in IndexedDB. Failures are only logged. */
 async function saveLocal(userId: string, snapshot: SupabaseProfileSnapshot) {
   try {
     const entry: LocalCacheEntry = {

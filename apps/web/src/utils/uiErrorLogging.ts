@@ -16,6 +16,7 @@ function describeError(error: unknown): string {
   return 'Unknown error'
 }
 
+/** Logs an error caught in the UI, with its name and message. */
 export function reportUiError(
   message: string,
   error: unknown,

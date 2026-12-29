@@ -3,11 +3,13 @@ import { formatLabel } from '../../utils/formatUtils'
 import { DecorativeIcon } from '../ui/DecorativeIcon'
 import { ExercisePickerBase } from './ExercisePickerBase'
 
+/** Props for `ExercisePicker`. */
 export interface ExercisePickerProps {
   isOpen: boolean
   onSelectExercise: (exercise: Exercise) => void
 }
 
+/** Dialog for picking one exercise. */
 export function ExercisePicker({
   onSelectExercise,
   isOpen,

@@ -3,6 +3,7 @@ type ExerciseStepsProps = {
   className?: string
 }
 
+/** An exercise's instructions, step by step. */
 export function ExerciseSteps({
   steps,
   className,

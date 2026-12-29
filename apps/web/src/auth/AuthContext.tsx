@@ -43,6 +43,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 const persistence = new DexiePersistence()
 
+/** Provides the signed-in user and the auth actions to the app. */
 export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
   const { users } = useUsers()
   const navigate = useNavigate()
@@ -203,6 +204,7 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
+/** Returns the auth state and actions. Throws outside an `AuthProvider`. */
 export function useAuth() {
   const context = useContext(AuthContext)
 

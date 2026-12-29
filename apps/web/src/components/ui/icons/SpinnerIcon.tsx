@@ -4,6 +4,7 @@ type SpinnerIconProps = {
   className?: string
 }
 
+/** Spinning loading indicator, hidden from screen readers. */
 export function SpinnerIcon({ className }: Readonly<SpinnerIconProps>) {
   return (
     <svg

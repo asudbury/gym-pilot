@@ -1,5 +1,6 @@
 import { createUUID } from "../utils";
 
+/** A plan session to copy into an assignment. */
 export type WorkoutAssignmentPlanSessionInput = {
   id?: string;
   name?: string;
@@ -9,6 +10,7 @@ export type WorkoutAssignmentPlanSessionInput = {
   exercises?: WorkoutAssignmentPlanExerciseInput[];
 };
 
+/** A plan exercise to copy into an assignment. */
 export type WorkoutAssignmentPlanExerciseInput = {
   id?: string;
   exercise_id?: string;
@@ -20,6 +22,7 @@ export type WorkoutAssignmentPlanExerciseInput = {
   goal?: string | null;
 };
 
+/** The plan to copy and who the assignment is for. */
 export type WorkoutAssignmentCopyInput = {
   plan: {
     id: string;
@@ -35,6 +38,7 @@ export type WorkoutAssignmentCopyInput = {
   notes?: string | null;
 };
 
+/** The database rows that make up the copied assignment. */
 export type WorkoutAssignmentCopyPayload = {
   assignment: {
     id: string;
@@ -75,6 +79,10 @@ export type WorkoutAssignmentCopyPayload = {
   }>;
 };
 
+/**
+ * Copies a plan into assignment rows. Session ids are kept when the plan has
+ * them.
+ */
 export function buildWorkoutAssignmentCopyPayload(
   input: WorkoutAssignmentCopyInput,
 ): WorkoutAssignmentCopyPayload {

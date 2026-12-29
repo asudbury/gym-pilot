@@ -16,6 +16,10 @@ interface ItemControlsProps {
   className?: string
 }
 
+/**
+ * Move up, move down and remove buttons for a list item. Removing asks for
+ * confirmation first.
+ */
 export const ItemControls = ({
   itemName,
   onReorder,

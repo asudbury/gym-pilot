@@ -7,6 +7,7 @@ type CreateFolderFormProps = {
   onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void
 }
 
+/** Form for adding a favourites folder. */
 export function CreateFolderForm({
   newFolderName,
   onNewFolderNameChange,

@@ -10,6 +10,7 @@ import type { WorkoutTemplateWithExercises } from '../../features/workoutTemplat
 import { loadWorkoutTemplates } from '../../features/workoutTemplates/services/workoutTemplatesService'
 import { getListNotice } from '../../utils/listNotice'
 
+/** The list of workout templates. */
 export function WorkoutTemplatesPage() {
   const navigate = useNavigate()
   const [templates, setTemplates] = useState<WorkoutTemplateWithExercises[]>([])

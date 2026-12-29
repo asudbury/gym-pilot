@@ -1,6 +1,7 @@
 /** Shapes of `gym_pilot_profile` data as the app reads and writes it. */
 import type { UserRole } from "@gym-pilot/types";
 
+/** Account tiers, lowest first. */
 export type SupabaseAccessTier = "free" | "bronze" | "silver" | "gold";
 
 /** A user's profile in app-friendly form. Missing values are null or false. */

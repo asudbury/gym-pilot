@@ -9,6 +9,7 @@ import { parseSpreadsheet } from '../../features/import/spreadsheet-importer'
 import { PageLayout } from '../../layouts/PageLayout'
 import { SPREADSHEET_INPUT_KEY } from '../../constants/storageKeys'
 
+/** First step of the spreadsheet import: pasting the content. */
 export const SpreadsheetImportPage: React.FC = () => {
   const { user } = useAuth()
   const navigate = useNavigate()

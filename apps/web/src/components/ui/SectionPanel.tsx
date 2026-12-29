@@ -6,6 +6,7 @@ type SectionPanelProps = HTMLAttributes<HTMLElement> & {
   className?: string
 }
 
+/** A muted `Panel` with medium padding, for sections of a page. */
 export function SectionPanel({
   children,
   className = '',

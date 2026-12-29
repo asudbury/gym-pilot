@@ -10,6 +10,7 @@ type FavouritesPageViewModel = {
   groupedFavorites: Array<[string, QuickLink[]]>
 }
 
+/** Sorts and groups the links for the favourites page. */
 export function resolveFavouritesPageViewModel(
   favorites: QuickLink[],
   folders: string[],
@@ -24,6 +25,7 @@ export function resolveFavouritesPageViewModel(
   }
 }
 
+/** Every folder name, including those only found on links, in order. */
 function getFolderOptions(folders: string[], favorites: QuickLink[]) {
   const names = new Set<string>(folders)
 

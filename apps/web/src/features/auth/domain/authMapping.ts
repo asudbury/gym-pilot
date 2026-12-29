@@ -1,6 +1,7 @@
 import type { User } from '@gym-pilot/types'
 import type { AuthUser } from './authTypes'
 
+/** Converts a user record to the signed-in user, filling in defaults. */
 export function toAuthUser(user: User | null | undefined): AuthUser | null {
   if (!user) {
     return null

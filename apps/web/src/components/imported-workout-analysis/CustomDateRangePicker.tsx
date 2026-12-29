@@ -11,6 +11,10 @@ type DateRangePickerProps = {
   onCustomRangeChange: (range: DateRange | null) => void
 }
 
+/**
+ * Two calendars for picking a custom range. Picking the first date sets both
+ * ends of the range to it.
+ */
 export function CustomDateRangePicker({
   customRange,
   onCustomRangeChange,

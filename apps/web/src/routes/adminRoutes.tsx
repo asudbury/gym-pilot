@@ -34,6 +34,7 @@ const AdminLogsPage = lazy(async () => ({
   default: (await import('../pages/admin/AdminLogsPage')).AdminLogsPage,
 }))
 
+/** Routes that only admins can open. */
 export function createAdminRoutes() {
   return (
     <>

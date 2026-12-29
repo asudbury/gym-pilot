@@ -24,6 +24,10 @@ type ExercisePickerBaseProps = {
   header?: ReactNode
 }
 
+/**
+ * The search dialog shared by the exercise pickers. `children` renders the
+ * matches; previewing an exercise replaces the list until it is closed.
+ */
 export function ExercisePickerBase({
   isOpen,
   onCancel,

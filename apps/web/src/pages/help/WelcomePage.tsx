@@ -17,6 +17,7 @@ import { StatusMessageNotification } from '../../components/ui/StatusMessageNoti
 import { appTokens } from '../../constants/tokens'
 import { recordWelcomeJourneyActivity } from '../../features/auth/domain/welcomeJourneyLogging'
 
+/** Label for the button that accepts the terms. */
 function getAcceptButtonLabel(
   isAccepting: boolean,
   hasAccepted: boolean,
@@ -27,6 +28,7 @@ function getAcceptButtonLabel(
   return hasAccepted ? 'Accepted' : 'Accept and continue'
 }
 
+/** Asks a new user to accept the terms and conditions. */
 export function WelcomePage() {
   const navigate = useNavigate()
   const { user } = useAuth()

@@ -42,6 +42,7 @@ async function fetchProfiles(
   );
 }
 
+/** Loads the roles of several users, or none when that fails. */
 async function loadRolesByUserId(client: SupabaseClient, userIds: string[]) {
   if (userIds.length === 0) {
     return new Map();

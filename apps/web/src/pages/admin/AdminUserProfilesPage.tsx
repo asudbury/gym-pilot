@@ -110,6 +110,7 @@ function buildInviteUrl(email: string): string {
   return inviteUrl.toString()
 }
 
+/** A user's profile details, for an admin to manage. */
 export function AdminUserProfilesPage() {
   const navigate = useNavigate()
   const { userId } = useParams<{ userId: string }>()

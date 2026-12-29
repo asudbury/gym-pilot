@@ -1,3 +1,4 @@
+/** A session and its workout items, ready to import. */
 export interface SpreadsheetWorkoutImportSessionPayload {
   session: {
     user_id: string
@@ -36,16 +37,22 @@ export interface SpreadsheetWorkoutImportSessionPayload {
   }>
 }
 
+/**
+ * Who the sessions are for, and the year of their dates, which the spreadsheet
+ * leaves out.
+ */
 export interface SpreadsheetWorkoutImportOptions {
   userId: string
   referenceYear: number
 }
 
+/** A session in the import preview and whether it will be imported. */
 export interface SpreadsheetWorkoutImportPreviewItem {
   payload: SpreadsheetWorkoutImportSessionPayload
   selected: boolean
 }
 
+/** The sessions the user chose to import. */
 export function getSelectedSpreadsheetImportPayloads(
   previewItems: SpreadsheetWorkoutImportPreviewItem[],
 ): SpreadsheetWorkoutImportSessionPayload[] {
@@ -54,6 +61,7 @@ export function getSelectedSpreadsheetImportPayloads(
     .map((item) => item.payload)
 }
 
+/** Returns the session with a new duration. */
 export function updateSpreadsheetImportPreviewDuration(
   payload: SpreadsheetWorkoutImportSessionPayload,
   durationMinutes: number | null,
@@ -67,6 +75,7 @@ export function updateSpreadsheetImportPreviewDuration(
   }
 }
 
+/** Returns the session with a new start time. */
 export function updateSpreadsheetImportPreviewDate(
   payload: SpreadsheetWorkoutImportSessionPayload,
   startAt: string,
@@ -80,6 +89,7 @@ export function updateSpreadsheetImportPreviewDate(
   }
 }
 
+/** Selects or deselects the preview item at `index`. */
 export function toggleSpreadsheetImportPreviewSelection(
   previewItems: SpreadsheetWorkoutImportPreviewItem[],
   index: number,
@@ -89,6 +99,7 @@ export function toggleSpreadsheetImportPreviewSelection(
   )
 }
 
+/** Applies `updates` to the preview item at `index`. */
 export function updateSpreadsheetImportPreviewItem(
   previewItems: SpreadsheetWorkoutImportPreviewItem[],
   index: number,
@@ -133,6 +144,7 @@ function splitCsvLine(line: string): string[] {
   return cells
 }
 
+/** Splits pasted text into rows of cells, by tab or comma. */
 function splitRows(content: string): string[][] {
   const normalized = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n')
   const lines = normalized.split('\n').filter((line) => line.trim().length > 0)
@@ -155,6 +167,9 @@ function splitRows(content: string): string[][] {
   return lines.map((line) => [line.trim()])
 }
 
+/**
+ * Reads a date such as "3rd Jan" in the given year. Null when it is not one.
+ */
 function parseDateLabel(value: string, referenceYear: number): string | null {
   const trimmed = value.trim()
   if (!trimmed || trimmed === '-') {
@@ -205,6 +220,7 @@ function parseDateLabel(value: string, referenceYear: number): string | null {
   return date.toISOString()
 }
 
+/** Works out an exercise's category from words in its name. */
 function normalizeCategory(
   exerciseName: string,
 ): SpreadsheetWorkoutImportSessionPayload['workout_items'][number]['category'] {
@@ -227,6 +243,7 @@ function normalizeCategory(
   return 'exercise'
 }
 
+/** The trimmed cell, or null when it is blank or "-". */
 function parseCellValue(value: string): string | null {
   if (!value || value.trim() === '-' || value.trim() === '') {
     return null
@@ -235,6 +252,7 @@ function parseCellValue(value: string): string | null {
   return value.trim()
 }
 
+/** Finds a weight such as "20kg" in a cell. */
 function extractWeight(value: string | null): string | null {
   if (!value) {
     return null
@@ -244,6 +262,7 @@ function extractWeight(value: string | null): string | null {
   return match ? `${match[1]}${match[2].toLowerCase()}` : null
 }
 
+/** Reads a duration in minutes from text such as "25 min" or "0:52". */
 function parseDurationMinutes(value: string | null): number | null {
   if (!value) {
     return null
@@ -269,6 +288,7 @@ function parseDurationMinutes(value: string | null): number | null {
   return Number.isFinite(minutes) ? minutes : null
 }
 
+/** Whether a row is a table's row of dates. */
 function isDateRow(row: string[]): boolean {
   if (row.length < 4) {
     return false
@@ -282,6 +302,7 @@ function isDateRow(row: string[]): boolean {
   return row.slice(3).some((cell) => parseDateLabel(cell, 2000) !== null)
 }
 
+/** The first row of dates, or null. */
 function findDateRow(rows: string[][]): string[] | null {
   const candidateRows = rows.filter((row) =>
     row.some((cell) => cell.trim().length > 0),
@@ -296,6 +317,7 @@ function findDateRow(rows: string[][]): string[] | null {
   return null
 }
 
+/** The first row headed "Exercise" or "Name", or null. */
 function findHeaderRow(rows: string[][]): string[] | null {
   const candidateRows = rows.filter((row) =>
     row.some((cell) => cell.trim().length > 0),
@@ -458,6 +480,7 @@ function buildSheetPayloads(
   return payloads
 }
 
+/** Reads the sessions to import from pasted text or a workbook's sheets. */
 export function buildSpreadsheetWorkoutImportPayloads(
   content: string | WorkbookInput,
   options: SpreadsheetWorkoutImportOptions,

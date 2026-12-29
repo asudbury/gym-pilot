@@ -2,15 +2,19 @@ import type { Tables } from '@gym-pilot/shared/src/dataServices/databaseTypes'
 import type { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import { createUUID } from '@gym-pilot/shared/src/utils'
 
+/** A row of the plan session table. */
 export type PlanSessionRow = Tables<typeof TableNames.WorkoutPlanSession>
+/** A row of the plan exercise table. */
 export type PlanExerciseRow = Tables<typeof TableNames.WorkoutPlanExercise> & {
   session_id?: string | null
 }
 
+/** A plan session and its exercises, as edited. */
 export type PlanSessionState = PlanSessionRow & {
   planItems: PlanExerciseRow[]
 }
 
+/** A plan session as it is saved. */
 export type PersistedPlanSessionRow = {
   id: string
   plan_id: string
@@ -18,6 +22,7 @@ export type PersistedPlanSessionRow = {
   position: number
 }
 
+/** A plan exercise as it is saved. */
 export type PersistedPlanExerciseRow = {
   id: string
   plan_id: string
@@ -27,6 +32,10 @@ export type PersistedPlanExerciseRow = {
   position: number
 }
 
+/**
+ * Builds the rows to save for a plan. Positions follow the order on screen, and
+ * exercises get new ids.
+ */
 export function buildPersistedPlanRows(
   sessions: PlanSessionState[],
   planId: string,
@@ -59,6 +68,7 @@ export function buildPersistedPlanRows(
   }
 }
 
+/** Puts saved exercises back into their sessions, all in order. */
 export function buildPlanSessionsFromRows(
   sessions: PlanSessionRow[],
   exercises: PlanExerciseRow[],

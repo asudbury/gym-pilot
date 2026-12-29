@@ -8,6 +8,7 @@ import {
 import { Button } from '../ui/Button'
 import { DecorativeIcon } from '../ui/DecorativeIcon'
 
+/** Formats a session date, returning text that is not a date unchanged. */
 function formatAttendanceDate(value?: string | null) {
   if (!value) {
     return 'Unknown date'
@@ -46,6 +47,7 @@ type SessionEntryCardProps = {
   extendedDetails?: boolean
 }
 
+/** One recorded session in the session history. */
 export function SessionEntryCard({
   entry,
   onDelete,

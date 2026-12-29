@@ -2,6 +2,7 @@ import { listJsonRecords } from '@gym-pilot/shared'
 import { useEffect, useMemo, useState } from 'react'
 import { AdminSectionShell } from '../../components/admin/AdminSectionShell'
 
+/** Lists the JSON records stored in this browser. */
 export function AdminDatabasePage() {
   const [databaseEntries, setDatabaseEntries] = useState<
     Array<{ key: string; value: unknown }>

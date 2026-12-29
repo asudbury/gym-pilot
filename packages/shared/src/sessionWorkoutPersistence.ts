@@ -5,6 +5,10 @@ import { getSupabaseClient } from "./supabase";
 import { getAuthenticatedUserId } from "./supabaseAuth";
 import { createUUID, isValidUuid } from "./utils";
 
+/**
+ * Loads a session's workout items in order. Empty when nobody is signed in or
+ * the load fails.
+ */
 export async function loadWorkoutItemsForSession(
   sessionId: string,
   userId?: string,
@@ -35,6 +39,10 @@ export async function loadWorkoutItemsForSession(
   return (Array.isArray(data) ? data : []) as UserSessionWorkoutItem[];
 }
 
+/**
+ * Replaces a session's workout items. The old rows are deleted before the new
+ * ones are added, so a failed insert leaves the session with none.
+ */
 export async function saveWorkoutItemsForSession(
   sessionId: string,
   workoutItems: Partial<UserSessionWorkoutItem>[],

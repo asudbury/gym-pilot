@@ -8,6 +8,7 @@ type ExerciseResultsHeaderProps = {
   normalizedCategory?: string | null
 }
 
+/** Heading above the exercise results, with the count and current filters. */
 export function ExerciseResultsHeader({
   filteredExercisesCount,
   totalExercises,

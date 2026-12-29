@@ -1,3 +1,4 @@
+/** Why a sign-in failed. */
 export type LoginFailureReason =
   | 'invalid_credentials'
   | 'email_not_confirmed'
@@ -5,6 +6,7 @@ export type LoginFailureReason =
   | 'session_expired'
   | 'unknown'
 
+/** Finds the message in an error of any shape. */
 function getErrorText(input: unknown): string {
   if (input instanceof Error) {
     return input.message
@@ -30,6 +32,7 @@ function getErrorText(input: unknown): string {
   return ''
 }
 
+/** Works out why a sign-in failed from the error's text. */
 export function resolveLoginFailureReason(input: unknown): LoginFailureReason {
   const message = getErrorText(input).toLowerCase()
 
@@ -68,6 +71,7 @@ export function resolveLoginFailureReason(input: unknown): LoginFailureReason {
   return 'unknown'
 }
 
+/** The message to show the user for a failed sign-in. */
 export function resolveLoginFailureMessage(input: unknown): string {
   const reason = resolveLoginFailureReason(input)
 
@@ -85,6 +89,7 @@ export function resolveLoginFailureMessage(input: unknown): string {
   }
 }
 
+/** The reason for a failed sign-in and the message to show. */
 export function resolveLoginFailureDetails(input: unknown) {
   return {
     reason: resolveLoginFailureReason(input),

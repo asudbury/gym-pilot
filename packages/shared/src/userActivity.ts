@@ -5,6 +5,7 @@ import { getSupabaseClient } from "./supabase";
 import { getAuthenticatedUserId } from "./supabaseAuth";
 import { looksLikeEmail } from "./utils";
 
+/** Whether a host name is this machine. */
 function isLocalhostHost(hostname?: string) {
   if (!hostname) {
     return false;
@@ -20,6 +21,7 @@ function isLocalhostHost(hostname?: string) {
   );
 }
 
+/** Describes the device, to store with an activity event. */
 function getDeviceContext() {
   if (typeof window === "undefined" || typeof navigator === "undefined") {
     return {
@@ -60,6 +62,7 @@ function getDeviceContext() {
   };
 }
 
+/** Masks an email address in a field whose name mentions email. */
 function sanitizeActivityValue(key: string, value: unknown) {
   if (typeof value !== "string") {
     return value;

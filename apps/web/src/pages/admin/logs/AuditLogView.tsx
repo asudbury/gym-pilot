@@ -15,6 +15,7 @@ type AuditLogViewProps = {
   reloadCounter: number
 }
 
+/** The audit log. */
 export function AuditLogView({
   logFilterText,
   reloadCounter,

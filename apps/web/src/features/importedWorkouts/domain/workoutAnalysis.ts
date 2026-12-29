@@ -17,6 +17,10 @@ type TimelineChartPoint = {
   count: number
 }
 
+/**
+ * Totals, averages and chart data for a period. Durations are in seconds,
+ * except `avgDuration`, which is in minutes.
+ */
 export type ImportedWorkoutAnalysisViewModel = {
   filteredWorkouts: ImportedWorkout[]
   currentDateRangeString: string
@@ -32,6 +36,7 @@ export type ImportedWorkoutAnalysisViewModel = {
   nameChartData: Array<{ name: string; count: number }>
 }
 
+/** Builds the CSV download of the analysis. */
 export function buildImportedWorkoutAnalysisCsv(
   workoutAnalysis: ImportedWorkoutAnalysisViewModel,
 ): string {
@@ -58,6 +63,7 @@ export function buildImportedWorkoutAnalysisCsv(
   return rows.map((row) => row.join(',')).join('\n')
 }
 
+/** Works out the statistics and chart data for the chosen period. */
 export function buildImportedWorkoutAnalysisViewModel({
   workouts,
   filter,

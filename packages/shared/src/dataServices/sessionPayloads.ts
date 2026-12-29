@@ -3,6 +3,7 @@
  * sessionDataService.ts.
  */
 
+/** The kinds of session that can be stored. */
 export type SessionType = "class" | "personal_training" | "solo";
 
 /** Unknown session types are stored as "solo". */
@@ -28,14 +29,17 @@ export function normalizeSessionRating(
     : null;
 }
 
+/** The trimmed text, or null when it is blank. */
 function trimmedOrNull(value: string | null | undefined): string | null {
   return value?.trim() || null;
 }
 
+/** An id as text, or null when there is none. */
 function idOrNull(value: string | number | null | undefined): string | null {
   return value == null ? null : String(value);
 }
 
+/** A timetable class the user attended or taught. */
 export type AttendanceInput = {
   sessionId?: string | number | null;
   classId?: string | number | null;

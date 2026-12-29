@@ -16,6 +16,7 @@ import { mapAdminProfileRows } from '../../features/admin/domain/userProfiles'
 import { getListNotice } from '../../utils/listNotice'
 import { useCopyToClipboard } from './useCopyToClipboard'
 
+/** The list of users. */
 export function AdminUsersPage() {
   const location = useLocation()
   const navigate = useNavigate()

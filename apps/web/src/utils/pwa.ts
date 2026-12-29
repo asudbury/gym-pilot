@@ -1,11 +1,15 @@
 type NavigatorWithStandalone = Navigator & { standalone?: boolean }
 
+/** Whether the browser is on an iPhone, iPad or iPod. */
 export function isAppleDevice(
   userAgent = globalThis.navigator.userAgent,
 ): boolean {
   return /iPhone|iPad|iPod/i.test(userAgent)
 }
 
+/**
+ * Whether the app was opened from the Home Screen rather than a browser tab.
+ */
 export function isInstalledAsApp(
   navigatorRef: NavigatorWithStandalone = globalThis.navigator,
 ): boolean {
@@ -15,6 +19,7 @@ export function isInstalledAsApp(
   )
 }
 
+/** Advice on installing the app on this device. */
 export function getInstallHint(isApple: boolean, isInstalled: boolean): string {
   if (isInstalled) {
     return 'You already have this app installed.'

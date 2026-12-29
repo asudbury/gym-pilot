@@ -11,10 +11,12 @@ import {
   collectTrainingDates,
 } from '../../features/streaks/domain/workoutStreak'
 
+/** Formats a week count, such as "1 week" or "3 weeks". */
 function formatWeeks(weeks: number) {
   return `${weeks} ${weeks === 1 ? 'week' : 'weeks'}`
 }
 
+/** Dashboard card with the user's weekly workout streak. */
 export function WorkoutStreakCard({
   userId,
   importedWorkouts,

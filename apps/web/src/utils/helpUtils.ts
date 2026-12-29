@@ -1,3 +1,4 @@
+/** The topics on the help page. */
 export const helpSections = [
   {
     title: 'Terms and conditions',

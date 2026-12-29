@@ -4,6 +4,9 @@ import { createUUID } from "./utils";
 
 const loggerAppName = "gym-pilot";
 
+/**
+ * Adds the signed-in user, read from session storage, to a log entry's details.
+ */
 function buildErrorLogDetails(details?: unknown) {
   const currentUserContext =
     typeof window === "undefined"
@@ -58,6 +61,7 @@ function buildErrorLogDetails(details?: unknown) {
   };
 }
 
+/** A log call kept in memory. */
 export interface LogEntry {
   id: string;
   level: "trace" | "debug" | "info" | "warn" | "error" | "silent";
@@ -86,6 +90,7 @@ function describeLogMessage(value: unknown): string {
   }
 }
 
+/** Builds a log entry with an id and the current time. */
 export function createEntry(
   level: LogEntry["level"],
   args: unknown[],
@@ -98,6 +103,7 @@ export function createEntry(
   };
 }
 
+/** Keeps an entry in memory. Only the latest 500 are kept. */
 export function addLog(entry: LogEntry) {
   logs.push(entry);
   if (logs.length > 500) {
@@ -105,16 +111,20 @@ export function addLog(entry: LogEntry) {
   }
 }
 
+/** The log entries in memory, oldest first. */
 export function getLogs(): LogEntry[] {
   return [...logs];
 }
 
+/** Removes the log entries from memory. */
 export function clearLogs() {
   logs.length = 0;
 }
 
+/** How serious a log entry is. */
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error" | "silent";
 
+/** Rank of each level, for deciding which ones to log. */
 export const levels: Record<LogLevel, number> = {
   debug: 0,
   info: 1,
@@ -124,11 +134,13 @@ export const levels: Record<LogLevel, number> = {
   silent: 0,
 };
 
+/** The current time as HH:MM:SS. */
 export function getTime(): string {
   const d = new Date();
   return d.toLocaleTimeString("en-GB", { hour12: false });
 }
 
+/** Puts the app name, time and level in front of the logged values. */
 export function formatConsolePretty(
   appName: string,
   level: LogLevel,
@@ -142,6 +154,7 @@ export function formatConsolePretty(
   ];
 }
 
+/** What a logger can do. */
 export interface ILoggingService {
   debug: (...args: unknown[]) => void;
   info: (...args: unknown[]) => void;
@@ -252,16 +265,19 @@ export async function persistAuditLog(
   );
 }
 
+/** The lowest level that is logged. */
 export const currentLogLevel: LogLevel = "debug";
 
 let singletonLogger: ILoggingService | null = null;
 
+/** Returns the shared logger, creating it on first use. */
 export function getLogger(): ILoggingService {
   singletonLogger ??= new LoggingService();
 
   return singletonLogger;
 }
 
+/** `getLogger`, for callers that expect a promise. */
 export async function createLogger(): Promise<ILoggingService> {
   return getLogger();
 }
@@ -281,6 +297,7 @@ function writeLog(
   console[consoleMethod](...formatConsolePretty(loggerAppName, level, args));
 }
 
+/** Logs to the console and to memory. Errors are also saved to Supabase. */
 export class LoggingService implements ILoggingService {
   debug = (...args: unknown[]): void => writeLog("debug", "debug", args);
 
@@ -301,8 +318,10 @@ export class LoggingService implements ILoggingService {
   log = (...args: unknown[]): void => writeLog("info", "log", args);
 }
 
+/** The shared logger. */
 export const logger: ILoggingService = getLogger();
 
+/** A logger that does nothing. */
 export class NoLoggingService implements ILoggingService {
   debug: () => void = () => {
     /* empty */

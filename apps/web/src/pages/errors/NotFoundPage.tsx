@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { PageLayout } from '../../layouts/PageLayout'
 
+/** Shown for an address that does not exist. */
 export function NotFoundPage() {
   return (
     <PageLayout>

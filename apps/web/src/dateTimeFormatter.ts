@@ -1,5 +1,6 @@
 import dayjs from 'dayjs'
 
+/** Formats a date, in local time, as the value of a `datetime-local` input. */
 export function formatDateTimeLocalInputValue(date: Date): string {
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -10,6 +11,10 @@ export function formatDateTimeLocalInputValue(date: Date): string {
   return `${year}-${month}-${day}T${hours}:${minutes}`
 }
 
+/**
+ * `formatDateTimeLocalInputValue` for a stored date, or '' when it is missing
+ * or invalid.
+ */
 export function formatDateTimeLocalInputValueFromValue(
   value?: string | null,
 ): string {
@@ -25,6 +30,10 @@ export function formatDateTimeLocalInputValueFromValue(
   return formatDateTimeLocalInputValue(parsed)
 }
 
+/**
+ * Converts a `datetime-local` value to a UTC ISO string, or '' when it is
+ * missing or invalid.
+ */
 export function toUtcIsoStringFromLocalInputValue(value: string): string {
   if (!value) {
     return ''
@@ -38,6 +47,7 @@ export function toUtcIsoStringFromLocalInputValue(value: string): string {
   return parsed.toISOString()
 }
 
+/** The ending for a day of the month, such as "st" for 1. */
 function getOrdinalSuffix(day: number): string {
   if (day > 3 && day < 21) return 'th'
   switch (day % 10) {

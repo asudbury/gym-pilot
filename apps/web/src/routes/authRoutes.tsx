@@ -19,6 +19,7 @@ const AdminChangePasswordPage = lazy(async () => ({
     .AdminChangePasswordPage,
 }))
 
+/** Routes for signing in and managing the account. */
 export function createAuthRoutes() {
   return (
     <>

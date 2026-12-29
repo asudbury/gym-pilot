@@ -20,10 +20,18 @@ interface ImportedWorkoutRecord {
   energy_unit: string;
 }
 
+/**
+ * Rounds to six decimal places so that stored and incoming values compare
+ * equal.
+ */
 function normalizeEnergy(value: number): number {
   return Number(value.toFixed(6));
 }
 
+/**
+ * Converts a date to a UTC ISO string, or returns it unchanged when it is
+ * invalid.
+ */
 function normalizeDate(value: string): string {
   try {
     return new Date(value).toISOString();
@@ -32,6 +40,7 @@ function normalizeDate(value: string): string {
   }
 }
 
+/** Whether an incoming workout matches one already imported. */
 function areWorkoutsEquivalent(
   existingWorkout: ImportedWorkoutRecord,
   incomingWorkout: Workout,

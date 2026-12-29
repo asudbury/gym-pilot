@@ -42,6 +42,7 @@ async function restoreResetSession(
   return session ? error : new Error('No active session found.')
 }
 
+/** Logs that the user set a new password. */
 async function recordPasswordResetSuccess(
   user: { id: string; email?: string | null },
   source: ResetSource,
@@ -71,6 +72,7 @@ async function clearMustChangePasswordFlag() {
   }
 }
 
+/** Form for setting a new password. */
 export function ResetPasswordPage() {
   const navigate = useNavigate()
   const location = useLocation()
