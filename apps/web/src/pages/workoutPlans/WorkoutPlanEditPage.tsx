@@ -83,6 +83,8 @@ export default function WorkoutPlanEditPage() {
   const [movedItemId, setMovedItemId] = useState<string | null>(null)
   const [movedSessionId, setMovedSessionId] = useState<string | null>(null)
   const [isLoadingPlan, setIsLoadingPlan] = useState(isEditMode)
+  // Saving replaces the whole plan, so a plan that did not load must not be saved.
+  const [hasLoadFailed, setHasLoadFailed] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(false)
   const { isDirty, markClean } = useChangeTracker({ planName, planSessions })
   const { prompt: unsavedChangesPrompt, allowLeave } =
@@ -103,7 +105,9 @@ export default function WorkoutPlanEditPage() {
     void loadWorkoutPlan(id).then(({ data, error }) => {
       if (error || !data) {
         setError(error ?? 'Failed to load plan for editing.')
+        setHasLoadFailed(true)
       } else {
+        setHasLoadFailed(false)
         setPlanName(data.planName)
         setPlanSessions(data.sessions)
         setActiveSessionIndex(0)
@@ -337,7 +341,7 @@ export default function WorkoutPlanEditPage() {
               tone="emerald"
               className="w-fit rounded-full px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:bg-slate-400"
               onClick={handleSavePlan}
-              disabled={isSaving || isLoadingPlan}
+              disabled={isSaving || isLoadingPlan || hasLoadFailed}
             >
               {getSaveButtonLabel(isSaving, isEditMode)}
             </Button>

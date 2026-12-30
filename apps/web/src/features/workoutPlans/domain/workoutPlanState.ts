@@ -33,8 +33,8 @@ export type PersistedPlanExerciseRow = {
 }
 
 /**
- * Builds the rows to save for a plan. Positions follow the order on screen, and
- * exercises get new ids.
+ * Builds the rows to save for a plan. Positions follow the order on screen.
+ * Sessions and exercises get new ids, so they can be saved alongside the old rows.
  */
 export function buildPersistedPlanRows(
   sessions: PlanSessionState[],
@@ -45,17 +45,17 @@ export function buildPersistedPlanRows(
   persistedExercises: PersistedPlanExerciseRow[]
 } {
   const persistedSessions = sessions.map((session, index) => ({
-    id: session.id,
+    id: createId(),
     plan_id: planId,
     name: session.name.trim(),
     position: index,
   }))
 
-  const persistedExercises = sessions.flatMap((session) =>
+  const persistedExercises = sessions.flatMap((session, sessionIndex) =>
     session.planItems.map((item, itemIndex) => ({
       id: createId(),
       plan_id: planId,
-      session_id: session.id,
+      session_id: persistedSessions[sessionIndex].id,
       exercise_id: item.exercise_id,
       exercise_name: item.exercise_name ?? null,
       position: itemIndex,

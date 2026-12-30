@@ -123,24 +123,45 @@ async function savePlanRow(
     : { planId: input.planId, error: null }
 }
 
-/** Deletes a plan's sessions and exercises. Returns an error message, or null. */
-async function deletePlanContents(
+/** The ids of a plan's saved sessions. */
+async function loadPlanSessionIds(
   client: SupabaseClientInstance,
   planId: string,
-): Promise<string | null> {
-  for (const table of [
-    TableNames.WorkoutPlanSession,
-    TableNames.WorkoutPlanExercise,
-  ]) {
-    const { error } = await client.from(table).delete().eq('plan_id', planId)
-    if (error) {
-      return error.message
-    }
+): Promise<{ ids: string[]; error: string | null }> {
+  const { data, error } = await client
+    .from(TableNames.WorkoutPlanSession)
+    .select('id')
+    .eq('plan_id', planId)
+
+  return {
+    ids: (data ?? []).map((session) => session.id),
+    error: error?.message ?? null,
   }
-  return null
 }
 
-/** Inserts a plan's sessions and exercises. Returns an error message, or null. */
+/**
+ * Deletes these sessions. The database deletes their exercises with them.
+ * Returns an error message, or null.
+ */
+async function deletePlanSessions(
+  client: SupabaseClientInstance,
+  sessionIds: string[],
+): Promise<string | null> {
+  if (sessionIds.length === 0) {
+    return null
+  }
+
+  const { error } = await client
+    .from(TableNames.WorkoutPlanSession)
+    .delete()
+    .in('id', sessionIds)
+  return error?.message ?? null
+}
+
+/**
+ * Inserts a plan's sessions and exercises. If that fails, removes the sessions
+ * it added. Returns an error message, or null.
+ */
 async function insertPlanContents(
   client: SupabaseClientInstance,
   sessions: PlanSessionState[],
@@ -151,32 +172,54 @@ async function insertPlanContents(
     planId,
   )
 
-  const sessionsToInsert: TablesInsert<typeof TableNames.WorkoutPlanSession>[] =
-    persistedSessions
-  if (sessionsToInsert.length > 0) {
-    const { error } = await client
-      .from(TableNames.WorkoutPlanSession)
-      .insert(sessionsToInsert)
-    if (error) {
-      return error.message
-    }
+  if (persistedSessions.length === 0) {
+    return null
   }
 
-  const exercisesToInsert: Array<
-    TablesInsert<typeof TableNames.WorkoutPlanExercise> & {
-      session_id?: string | null
-    }
-  > = persistedExercises
-  if (exercisesToInsert.length > 0) {
-    const { error } = await client
-      .from(TableNames.WorkoutPlanExercise)
-      .insert(exercisesToInsert)
-    if (error) {
-      return error.message
-    }
+  const { error: sessionsError } = await client
+    .from(TableNames.WorkoutPlanSession)
+    .insert(persistedSessions)
+
+  const { error } =
+    sessionsError || persistedExercises.length === 0
+      ? { error: sessionsError }
+      : await client
+          .from(TableNames.WorkoutPlanExercise)
+          .insert(persistedExercises)
+
+  if (!error) {
+    return null
   }
 
-  return null
+  const cleanupError = await deletePlanSessions(
+    client,
+    persistedSessions.map((session) => session.id),
+  )
+  if (cleanupError) {
+    logger.warn(
+      '[workoutPlansService] Could not remove partly saved sessions',
+      cleanupError,
+    )
+  }
+  return error.message
+}
+
+/**
+ * Replaces a plan's sessions and exercises. The old ones are deleted only once
+ * the new ones are saved, so a failed save cannot lose them. Returns an error
+ * message, or null.
+ */
+async function replacePlanContents(
+  client: SupabaseClientInstance,
+  sessions: PlanSessionState[],
+  planId: string,
+): Promise<string | null> {
+  const saved = await loadPlanSessionIds(client, planId)
+  return (
+    saved.error ??
+    (await insertPlanContents(client, sessions, planId)) ??
+    (await deletePlanSessions(client, saved.ids))
+  )
 }
 
 /**
@@ -211,11 +254,14 @@ export async function persistWorkoutPlan(
     return { planId: null, error: saved.error }
   }
 
-  // Sessions and exercises are replaced wholesale on every save.
-  const contentError =
-    (isEditMode ? await deletePlanContents(client, saved.planId) : null) ??
-    (await insertPlanContents(client, sessions, saved.planId))
+  const contentError = isEditMode
+    ? await replacePlanContents(client, sessions, saved.planId)
+    : await insertPlanContents(client, sessions, saved.planId)
   if (contentError) {
+    if (!isEditMode) {
+      // Clean up the empty plan, so that trying again does not leave two.
+      await client.from(TableNames.WorkoutPlan).delete().eq('id', saved.planId)
+    }
     return { planId: null, error: contentError }
   }
 
