@@ -1,8 +1,4 @@
-import type {
-  Exercise,
-  WorkoutTemplate,
-  WorkoutTemplateExercise,
-} from '@gym-pilot/shared'
+import type { Exercise, WorkoutTemplateExercise } from '@gym-pilot/shared'
 import { clsx } from 'clsx'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -20,19 +16,26 @@ import { formatLabel } from '../../utils/formatUtils'
 import { useIsDesktop } from '../../utils/useMediaQuery'
 import { reorder } from '../../utils/arrayUtils'
 import {
+  getRemovedExerciseIds,
+  mergeReloadedExercises,
+} from '../../features/workoutTemplates/domain/templateEditState'
+import {
   addExercisesToTemplate,
   copyWorkoutTemplate,
   deleteWorkoutTemplate,
   loadWorkoutTemplate,
   removeTemplateExercise,
   saveWorkoutTemplate,
+  type WorkoutTemplateWithExercises,
 } from '../../features/workoutTemplates/services/workoutTemplatesService'
 
 /** Form for editing a workout template. */
 export default function WorkoutTemplateEditPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [template, setTemplate] = useState<WorkoutTemplate | null>(null)
+  const [template, setTemplate] = useState<WorkoutTemplateWithExercises | null>(
+    null,
+  )
   const [loading, setLoading] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -55,6 +58,9 @@ export default function WorkoutTemplateEditPage() {
   const { prompt: unsavedChangesPrompt, allowLeave } =
     useUnsavedChangesGuard(isDirty)
 
+  const loadedExercises = template?.workout_template_exercise ?? []
+
+  /** Loads the template into the form. */
   async function refreshTemplate() {
     if (!id) return
     setLoading(true)
@@ -76,6 +82,30 @@ export default function WorkoutTemplateEditPage() {
     setLoading(false)
   }
 
+  /** Reloads the exercises after one is added or removed, keeping unsaved edits. */
+  async function refreshExercises() {
+    if (!id) return
+    const { data, error } = await loadWorkoutTemplate(id)
+    if (error || !data) {
+      setStatusTone('error')
+      setStatusMessage(error ?? 'Could not reload the exercises.')
+      return
+    }
+    setTemplate(data)
+    setLocalExercises((current) =>
+      mergeReloadedExercises(
+        loadedExercises,
+        current,
+        data.workout_template_exercise,
+      ),
+    )
+    markClean({
+      name: data.name ?? '',
+      description: data.description ?? '',
+      localExercises: data.workout_template_exercise,
+    })
+  }
+
   useEffect(() => {
     void refreshTemplate()
   }, [id])
@@ -88,6 +118,7 @@ export default function WorkoutTemplateEditPage() {
       name,
       description,
       localExercises,
+      getRemovedExerciseIds(loadedExercises, localExercises),
     )
     if (error) {
       setStatusTone('error')
@@ -131,7 +162,7 @@ export default function WorkoutTemplateEditPage() {
     }
     setStatusTone('success')
     setStatusMessage('Exercise removed')
-    void refreshTemplate()
+    await refreshExercises()
   }
 
   const handleReorder = (index: number, direction: 'up' | 'down') => {
@@ -151,7 +182,7 @@ export default function WorkoutTemplateEditPage() {
     const { error } = await addExercisesToTemplate(
       id,
       exercises,
-      localExercises.length,
+      Math.max(-1, ...loadedExercises.map((row) => row.position)) + 1,
     )
     if (error) {
       setStatusTone('error')
@@ -159,7 +190,7 @@ export default function WorkoutTemplateEditPage() {
       return
     }
     setShowExercisePicker(false)
-    void refreshTemplate()
+    await refreshExercises()
   }
 
   return (

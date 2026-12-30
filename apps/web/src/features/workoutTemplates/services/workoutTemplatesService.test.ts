@@ -9,7 +9,10 @@ import {
   createFakeDatabase,
   type FakeDatabase,
 } from '../../../test/fakeSupabase'
-import { saveWorkoutTemplate } from './workoutTemplatesService'
+import {
+  removeTemplateExercise,
+  saveWorkoutTemplate,
+} from './workoutTemplatesService'
 
 vi.mock('@gym-pilot/shared', () => ({
   getSupabaseClient: vi.fn(),
@@ -21,14 +24,17 @@ const { WorkoutTemplate: TEMPLATE, WorkoutTemplateExercise: EXERCISE } =
 
 let db: FakeDatabase
 
-/** Saves the template with its exercises in this order. */
-const saveInOrder = (...ids: string[]) =>
+/** Saves the template with these exercises, having removed the others. */
+const save = (ids: string[], removedIds: string[]) =>
   saveWorkoutTemplate(
     't1',
     'New name',
     '',
     ids.map((id) => ({ id }) as WorkoutTemplateExercise),
+    removedIds,
   )
+
+const saveInOrder = (...ids: string[]) => save(ids, [])
 
 const storedOrder = () =>
   [...db.tables[EXERCISE]]
@@ -78,5 +84,54 @@ describe('saveWorkoutTemplate', () => {
 
     expect(await saveInOrder('a', 'b', 'c')).toEqual({ error: null })
     expect(db.tables[TEMPLATE][0].name).toBe('New name')
+  })
+
+  it('deletes the removed exercises and closes the gap', async () => {
+    expect(await save(['b', 'c'], ['a'])).toEqual({ error: null })
+    expect(db.tables[EXERCISE]).toMatchObject([
+      { id: 'b', position: 0 },
+      { id: 'c', position: 1 },
+    ])
+  })
+
+  it('deletes all exercises when all are removed', async () => {
+    expect(await save([], ['a', 'b', 'c'])).toEqual({ error: null })
+    expect(db.tables[EXERCISE]).toEqual([])
+  })
+
+  it('keeps an exercise that was added elsewhere', async () => {
+    db.tables[EXERCISE].push({ id: 'd', template_id: 't1', position: 3 })
+
+    await save([], ['a', 'b', 'c'])
+
+    expect(storedOrder()).toEqual(['d'])
+  })
+
+  it.each(['failOn', 'blocked'] as const)(
+    'reports an error when removed exercises are not deleted (%s)',
+    async (problem) => {
+      db[problem].add(`delete ${EXERCISE}`)
+
+      expect((await save([], ['a', 'b', 'c'])).error).toContain('exercises')
+    },
+  )
+})
+
+describe('removeTemplateExercise', () => {
+  beforeEach(() => {
+    db = createFakeDatabase()
+    db.tables = { [EXERCISE]: [{ id: 'a' }, { id: 'b' }] }
+    vi.mocked(getSupabaseClient).mockReturnValue(createFakeClient(db) as never)
+  })
+
+  it('deletes only that exercise', async () => {
+    expect(await removeTemplateExercise('a')).toEqual({ error: null })
+    expect(db.tables[EXERCISE]).toEqual([{ id: 'b' }])
+  })
+
+  it('reports an error when the database ignores the delete', async () => {
+    db.blocked.add(`delete ${EXERCISE}`)
+
+    expect((await removeTemplateExercise('a')).error).toContain('not removed')
   })
 })

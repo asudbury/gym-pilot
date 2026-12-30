@@ -8,6 +8,8 @@ import type { TablesInsert } from '@gym-pilot/shared/src/dataServices/databaseTy
 import { TableNames } from '@gym-pilot/shared/src/dataServices/tableNames'
 import { formatLabel } from '../../../utils/formatUtils'
 
+const CHANGE_NOT_ACCEPTED = 'The database did not accept the change.'
+
 /** A workout template and its exercises. */
 export type WorkoutTemplateWithExercises = WorkoutTemplate & {
   workout_template_exercise: WorkoutTemplateExercise[]
@@ -85,14 +87,27 @@ export async function loadWorkoutTemplate(id: string): Promise<{
 }
 
 /**
- * Saves the order of a template's exercises, updating only those that moved.
- * Returns an error message, or null.
+ * Deletes the removed exercises and saves the order of the rest, updating only
+ * those that moved. Returns an error message, or null.
  */
-async function saveExercisePositions(
+async function saveTemplateExercises(
   client: NonNullable<ReturnType<typeof getSupabaseClient>>,
   templateId: string,
   exercises: WorkoutTemplateExercise[],
+  removedIds: string[],
 ): Promise<string | null> {
+  if (removedIds.length > 0) {
+    const { error: deleteError } = await client
+      .from(TableNames.WorkoutTemplateExercise)
+      .delete()
+      .eq('template_id', templateId)
+      .in('id', removedIds)
+
+    if (deleteError) {
+      return deleteError.message
+    }
+  }
+
   const { data, error } = await client
     .from(TableNames.WorkoutTemplateExercise)
     .select('id, position')
@@ -103,6 +118,12 @@ async function saveExercisePositions(
   }
 
   const savedPositions = new Map(data.map((row) => [row.id, row.position]))
+
+  // A change that the access rules block affects no rows and gives no error.
+  if (removedIds.some((id) => savedPositions.has(id))) {
+    return CHANGE_NOT_ACCEPTED
+  }
+
   const moved = exercises
     .map(({ id }, position) => ({ id, position }))
     .filter(
@@ -125,20 +146,21 @@ async function saveExercisePositions(
     return failed.error.message
   }
 
-  // An update that the access rules block changes no rows and gives no error.
   return results.some((result) => !result.data?.length)
-    ? 'The database did not accept the change.'
+    ? CHANGE_NOT_ACCEPTED
     : null
 }
 
 /**
- * Updates a template's name and description, and persists the current exercise positions.
+ * Updates a template's name and description, deletes the exercises in
+ * `removedIds` and saves the order of the rest.
  */
 export async function saveWorkoutTemplate(
   id: string,
   name: string,
   description: string,
   exercises: WorkoutTemplateExercise[],
+  removedIds: string[],
 ): Promise<{ error: string | null }> {
   const client = getSupabaseClient()
   if (!client) {
@@ -154,14 +176,19 @@ export async function saveWorkoutTemplate(
     return { error: updateError.message }
   }
 
-  const orderError = await saveExercisePositions(client, id, exercises)
-  if (orderError) {
+  const exercisesError = await saveTemplateExercises(
+    client,
+    id,
+    exercises,
+    removedIds,
+  )
+  if (exercisesError) {
     logger.error(
-      '[workoutTemplatesService] Could not save exercise order',
-      orderError,
+      '[workoutTemplatesService] Could not save exercises',
+      exercisesError,
     )
     return {
-      error: `The name and description were saved, but the exercise order was not: ${orderError}`,
+      error: `The name and description were saved, but the changes to the exercises (order or removals) were not: ${exercisesError}`,
     }
   }
 
@@ -274,12 +301,21 @@ export async function removeTemplateExercise(
     return { error: 'Supabase client not available.' }
   }
 
-  const { error } = await client
+  const { data, error } = await client
     .from(TableNames.WorkoutTemplateExercise)
     .delete()
     .eq('id', rowId)
+    .select('id')
 
-  return { error: error?.message ?? null }
+  if (error) {
+    return { error: error.message }
+  }
+
+  // A delete that the access rules block affects no rows and gives no error.
+  return {
+    error:
+      data.length > 0 ? null : `Exercise not removed. ${CHANGE_NOT_ACCEPTED}`,
+  }
 }
 
 /**
