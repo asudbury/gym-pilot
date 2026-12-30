@@ -85,6 +85,53 @@ export async function loadWorkoutTemplate(id: string): Promise<{
 }
 
 /**
+ * Saves the order of a template's exercises, updating only those that moved.
+ * Returns an error message, or null.
+ */
+async function saveExercisePositions(
+  client: NonNullable<ReturnType<typeof getSupabaseClient>>,
+  templateId: string,
+  exercises: WorkoutTemplateExercise[],
+): Promise<string | null> {
+  const { data, error } = await client
+    .from(TableNames.WorkoutTemplateExercise)
+    .select('id, position')
+    .eq('template_id', templateId)
+
+  if (error) {
+    return error.message
+  }
+
+  const savedPositions = new Map(data.map((row) => [row.id, row.position]))
+  const moved = exercises
+    .map(({ id }, position) => ({ id, position }))
+    .filter(
+      ({ id, position }) =>
+        savedPositions.has(id) && savedPositions.get(id) !== position,
+    )
+
+  const results = await Promise.all(
+    moved.map(({ id, position }) =>
+      client
+        .from(TableNames.WorkoutTemplateExercise)
+        .update({ position })
+        .eq('id', id)
+        .select('id'),
+    ),
+  )
+
+  const failed = results.find((result) => result.error)
+  if (failed?.error) {
+    return failed.error.message
+  }
+
+  // An update that the access rules block changes no rows and gives no error.
+  return results.some((result) => !result.data?.length)
+    ? 'The database did not accept the change.'
+    : null
+}
+
+/**
  * Updates a template's name and description, and persists the current exercise positions.
  */
 export async function saveWorkoutTemplate(
@@ -107,21 +154,15 @@ export async function saveWorkoutTemplate(
     return { error: updateError.message }
   }
 
-  try {
-    await Promise.all(
-      exercises.map((row, idx) => {
-        if (!row.id) return Promise.resolve(null)
-        return client
-          .from(TableNames.WorkoutTemplateExercise)
-          .update({ position: idx })
-          .eq('id', row.id)
-      }),
+  const orderError = await saveExercisePositions(client, id, exercises)
+  if (orderError) {
+    logger.error(
+      '[workoutTemplatesService] Could not save exercise order',
+      orderError,
     )
-  } catch (posErr) {
-    logger.warn(
-      '[workoutTemplatesService] Could not persist exercise positions',
-      posErr,
-    )
+    return {
+      error: `The name and description were saved, but the exercise order was not: ${orderError}`,
+    }
   }
 
   return { error: null }
