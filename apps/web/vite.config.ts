@@ -1,7 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { loadEnv } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -14,6 +15,11 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     base: command === 'build' ? '/gym-pilot/' : '/',
+
+    test: {
+      // Tests must never reach the real database, whatever .env holds.
+      env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+    },
 
     build: {
       rollupOptions: {

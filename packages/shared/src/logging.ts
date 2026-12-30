@@ -183,8 +183,8 @@ export function shouldPersistAuditLogs(
  * Inserts one row into a log table, adding the current user's details.
  *
  * Does nothing when `shouldPersist` says the log is switched off in the app
- * settings. Insert failures only reach the console: sending them to `logger`
- * would try to persist them again.
+ * settings. Failures, including a missing Supabase configuration, only reach the
+ * console: sending them to `logger` would try to persist them again.
  */
 async function insertLogRow(
   tableName: typeof TableNames.ErrorLog | typeof TableNames.AuditLog,
@@ -193,22 +193,22 @@ async function insertLogRow(
   message: string,
   details?: unknown,
 ): Promise<void> {
-  // Imported on use because both modules import this one.
-  const { getSupabaseClient } = await import("./supabase");
-  const { loadAppSettings } = await import("./appSettingsService");
-  const settings = await loadAppSettings();
-
-  if (!shouldPersist(settings)) {
-    return;
-  }
-
-  const client = getSupabaseClient();
-
-  if (!client) {
-    return;
-  }
-
   try {
+    // Imported on use because both modules import this one.
+    const { getSupabaseClient } = await import("./supabase");
+    const { loadAppSettings } = await import("./appSettingsService");
+    const settings = await loadAppSettings();
+
+    if (!shouldPersist(settings)) {
+      return;
+    }
+
+    const client = getSupabaseClient();
+
+    if (!client) {
+      return;
+    }
+
     const { error } = await client.from(tableName).insert({
       message,
       details: buildErrorLogDetails(details) ?? null,

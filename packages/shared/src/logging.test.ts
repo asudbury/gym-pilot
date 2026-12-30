@@ -6,6 +6,7 @@ import {
   formatConsolePretty,
   getLogs,
   logger,
+  persistErrorLog,
   shouldPersistAuditLogs,
   shouldPersistErrorLogs,
 } from "./logging";
@@ -63,5 +64,18 @@ describe("logging helpers", () => {
     expect(shouldPersistAuditLogs({ audit_logging_enabled: false })).toBe(
       false,
     );
+  });
+});
+
+describe("persistErrorLog", () => {
+  it("does not throw when Supabase is not configured", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(persistErrorLog("failed")).resolves.toBeUndefined();
+
+    expect(warn).toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 });
