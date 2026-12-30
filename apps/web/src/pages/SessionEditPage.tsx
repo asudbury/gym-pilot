@@ -40,6 +40,14 @@ async function loadWorkoutItems(sessionId: string) {
   return data ?? []
 }
 
+/**
+ * The id a session's exercises are stored under. Class sessions have no
+ * `session_id`, so theirs use the row's own id.
+ */
+function getWorkoutSessionId(session: UserSession) {
+  return session.session_id ?? session.id
+}
+
 /** Form for editing a recorded session. */
 export function SessionEditPage() {
   const { user } = useAuth()
@@ -82,14 +90,20 @@ export function SessionEditPage() {
 
     void (async () => {
       try {
-        const { data: nextEntry } = await getUserSession(entryId, userId || '')
+        const { data: nextEntry, error } = await getUserSession(
+          entryId,
+          userId || '',
+        )
+        if (error) {
+          throw new Error(`Could not load the session: ${error.message}`)
+        }
 
         if (!isActive) {
           return
         }
 
-        const nextItems = nextEntry?.session_id
-          ? await loadWorkoutItems(nextEntry.session_id)
+        const nextItems = nextEntry
+          ? await loadWorkoutItems(getWorkoutSessionId(nextEntry))
           : []
         if (!isActive) {
           return
@@ -173,9 +187,9 @@ export function SessionEditPage() {
         updated_at: new Date().toISOString(),
       }
 
-      if (userId && entry.session_id) {
+      if (userId) {
         const workoutSaveResult = await saveWorkoutItemsForSession(
-          entry.session_id,
+          getWorkoutSessionId(entry),
           workoutItems,
           userId,
         )
@@ -187,7 +201,10 @@ export function SessionEditPage() {
         }
       }
 
-      await updateUserSession(nextEntry)
+      const { error } = await updateUserSession(nextEntry)
+      if (error) {
+        throw new Error(`Could not save the session: ${error.message}`)
+      }
       allowLeave()
       void navigate(-1)
     } catch (error) {
