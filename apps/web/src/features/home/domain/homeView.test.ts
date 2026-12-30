@@ -1,4 +1,4 @@
-import type { exercises } from '@gym-pilot/shared'
+import type { exercises } from '@gym-pilot/shared/src/exerciseData'
 import { describe, expect, it } from 'vitest'
 import {
   filterExercises,

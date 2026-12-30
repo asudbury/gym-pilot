@@ -1,5 +1,5 @@
 import { useMemo, useDeferredValue, useState } from 'react'
-import { exercises } from '@gym-pilot/shared'
+import { exercises } from '@gym-pilot/shared/src/exerciseData'
 import { MIN_SEARCH_CHARS } from '../constants/home'
 
 /**

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { exerciseLookupById } from '@gym-pilot/shared'
+import { logger, type Exercise } from '@gym-pilot/shared'
 import { HOME_FILTER_KEY } from '../../../constants/storageKeys'
 import {
   getQuickLinkForPath,
@@ -13,6 +13,42 @@ import { useFavouritesFeature } from './useFavouritesFeature'
 
 type UseFavouriteLinksMenuOptions = {
   onMenuOpenChange?: (open: boolean) => void
+}
+
+const EXERCISE_PATH = '/exercise/'
+
+/**
+ * The exercise whose page is open, by its slug, so it can be saved under its
+ * name. The exercise list is large, so it is only loaded on an exercise page,
+ * which needs it anyway.
+ */
+function useOpenExercise(pathname: string): Map<string, Exercise> {
+  const [lookup, setLookup] = useState(() => new Map<string, Exercise>())
+
+  useEffect(() => {
+    if (!pathname.startsWith(EXERCISE_PATH)) {
+      return
+    }
+
+    let isActive = true
+    const slug = pathname.slice(EXERCISE_PATH.length)
+    import('../../exercises/domain/exerciseView')
+      .then(({ resolveExercisePageViewModel }) => {
+        const { exercise } = resolveExercisePageViewModel(slug)
+        if (isActive && exercise) {
+          setLookup(new Map([[slug, exercise]]))
+        }
+      })
+      .catch((error: unknown) => {
+        logger.warn('[useFavouriteLinksMenu] Could not load exercises', error)
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [pathname])
+
+  return lookup
 }
 
 /** State and actions for the favourites menu. */
@@ -120,9 +156,7 @@ export function useFavouriteLinksMenu({
     }
   }, [menuOpen])
 
-  const exerciseLookup = useMemo(() => {
-    return exerciseLookupById
-  }, [])
+  const exerciseLookup = useOpenExercise(location.pathname)
 
   const currentQuickLink = useMemo(() => {
     return getQuickLinkForPath(location.pathname, exerciseLookup)

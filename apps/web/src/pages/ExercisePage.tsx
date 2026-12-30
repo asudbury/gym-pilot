@@ -38,11 +38,11 @@ export function ExercisePage() {
 
   const handleCopyUrl = async () => {
     try {
-      if (!exercise?.id) {
+      if (!exercise) {
         return
       }
 
-      await copyExerciseLinkToClipboard(exercise.id)
+      await copyExerciseLinkToClipboard(exercise)
       setCopied(true)
       globalThis.setTimeout(() => setCopied(false), 1500)
     } catch {
@@ -51,7 +51,9 @@ export function ExercisePage() {
   }
 
   const handleOpenFavouritePicker = () => {
-    onToggleFavoriteExercise?.(exercise?.id ?? '')
+    if (exercise) {
+      onToggleFavoriteExercise(exercise)
+    }
   }
 
   if (!exercise) {
@@ -109,12 +111,12 @@ export function ExercisePage() {
           <Button
             onClick={handleOpenFavouritePicker}
             className={
-              isExerciseFavorite?.(exercise.id)
+              isExerciseFavorite(exercise)
                 ? 'rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium'
                 : 'rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 transition-colors dark:bg-slate-800 dark:text-slate-100'
             }
           >
-            {isExerciseFavorite?.(exercise.id)
+            {isExerciseFavorite(exercise)
               ? 'Remove Favourite'
               : 'Add to Favourites'}
           </Button>

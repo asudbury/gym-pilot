@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import type { UserRole } from '@gym-pilot/types'
 import type { DecorativeIconName } from '../components/ui/DecorativeIcon'
-import { getExercisePath, getExerciseSlug } from './exerciseRouteUtils'
-import { findExerciseById } from '@gym-pilot/shared'
+import { getExercisePath, type ExerciseLink } from './exerciseRouteUtils'
 import { isVisibleForTierAndDevice } from '../features/visibility/domain/tierDeviceVisibility'
 import type { DeviceType } from '../features/visibility/domain/tierDeviceVisibility'
 import { navigationMeta } from './navigationMeta'
@@ -86,16 +85,13 @@ export function buildNavigationMenuItems({
  * unavailable.
  */
 export async function copyExerciseLinkToClipboard(
-  exerciseId: string,
+  exercise: ExerciseLink,
 ): Promise<void> {
-  const exercise = findExerciseById(exerciseId)
-  const slug = exercise ? getExerciseSlug(exercise) : exerciseId
-  const path = exercise ? getExercisePath(exercise) : `/exercise/${slug}`
   const baseUrl = new URL(
     import.meta.env.BASE_URL || '/',
     globalThis.location.origin,
   )
-  baseUrl.hash = path
+  baseUrl.hash = getExercisePath(exercise)
 
   // Rejects where the Clipboard API is unavailable; callers show that as a failed copy.
   await navigator.clipboard.writeText(baseUrl.toString())

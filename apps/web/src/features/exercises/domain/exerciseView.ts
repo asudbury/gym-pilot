@@ -1,4 +1,4 @@
-import { exercises } from '@gym-pilot/shared'
+import { exercises } from '@gym-pilot/shared/src/exerciseData'
 import { getExerciseSlug } from '../../../utils/exerciseRouteUtils'
 
 type ExercisePageViewModel = {

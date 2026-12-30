@@ -12,6 +12,7 @@ import {
   resolveHomeViewModel,
 } from '../features/home/domain/homeView'
 import { PageLayout } from '../layouts/PageLayout'
+import type { ExerciseLink } from '../utils/exerciseRouteUtils'
 import { copyExerciseLinkToClipboard } from '../utils/navigationUtils'
 
 /** The exercise catalogue with search and category filters. */
@@ -87,11 +88,12 @@ export function ExercisesPage() {
 
   const { exerciseList, categories, totalExercises } = viewModel
 
-  const handleCopyUrl = async (exerciseId: string) => {
+  const handleCopyUrl = async (exercise: ExerciseLink) => {
+    const exerciseId = exercise.id
     logger.debug(`Copying URL for exercise: ${exerciseId}`)
 
     try {
-      await copyExerciseLinkToClipboard(exerciseId)
+      await copyExerciseLinkToClipboard(exercise)
       setCopiedId(exerciseId)
       globalThis.setTimeout(
         () =>

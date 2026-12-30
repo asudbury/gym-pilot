@@ -1,17 +1,19 @@
-import type { exercises } from '@gym-pilot/shared'
+import type { Exercise } from '@gym-pilot/shared'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { getExercisePath } from '../../utils/exerciseRouteUtils'
+import {
+  getExercisePath,
+  type ExerciseLink,
+} from '../../utils/exerciseRouteUtils'
 import { ExerciseListItem } from './ExerciseListItem'
-type ExerciseListItemType = (typeof exercises)[number]
 
 type ExerciseListProps = {
-  exercises: ExerciseListItemType[]
+  exercises: Exercise[]
   isLargeScreen: boolean
   showExerciseImages: boolean
   copiedId: string | null
-  isExerciseFavorite?: (exerciseId: string) => boolean
-  onToggleFavoriteExercise?: (exerciseId: string) => void
-  onCopyUrl: (exerciseId: string) => Promise<void>
+  isExerciseFavorite?: (exercise: ExerciseLink) => boolean
+  onToggleFavoriteExercise?: (exercise: ExerciseLink) => void
+  onCopyUrl: (exercise: ExerciseLink) => Promise<void>
 }
 
 /** The list of exercises matching the current filters. */
@@ -30,9 +32,7 @@ export function ExerciseList({
 
   const exerciseRows = useMemo(() => {
     const columns = isLargeScreen ? 3 : 1
-    const rows: Array<
-      Array<{ exercise: ExerciseListItemType; position: number }>
-    > = []
+    const rows: Array<Array<{ exercise: Exercise; position: number }>> = []
 
     for (let index = 0; index < exercises.length; index += columns) {
       const rowItems = exercises.slice(index, index + columns)

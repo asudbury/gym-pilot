@@ -1,12 +1,10 @@
-import { exercises } from '@gym-pilot/shared'
+import type { Exercise } from '@gym-pilot/shared'
 import { formatLabel } from '../../utils/formatUtils'
 import { Button } from '../ui/Button'
 import { ExerciseImage } from './ExerciseImage'
 import { ExerciseMetaBadges } from './ExerciseMetaBadges'
 import { ExerciseSteps } from './ExerciseSteps'
 import { DecorativeIcon } from '../ui/DecorativeIcon'
-
-type Exercise = (typeof exercises)[number]
 
 type ExercisePreviewProps = {
   exercise: Exercise

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resolveExercisePageViewModel } from './exerciseView'
-import { exercises, exercisesSchema } from '@gym-pilot/shared'
+import { exercisesSchema } from '@gym-pilot/shared/src/exerciseSchema'
+import { exercises } from '@gym-pilot/shared/src/exerciseData'
 
 describe('resolveExercisePageViewModel', () => {
   it('finds the matching exercise by slug', () => {

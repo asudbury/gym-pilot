@@ -1,5 +1,11 @@
 import { formatLabel } from './formatUtils'
 
+/** What is needed to link to an exercise. */
+export type ExerciseLink = {
+  id: string
+  name?: string | null
+}
+
 /** Turns text into a URL slug, dropping accents and punctuation. */
 function slugify(value: string) {
   return value
@@ -14,19 +20,13 @@ function slugify(value: string) {
 /**
  * The URL slug for an exercise: its name, or its id when the name is unusable.
  */
-export function getExerciseSlug(exercise: {
-  id: string
-  name?: string | null
-}) {
+export function getExerciseSlug(exercise: ExerciseLink) {
   const label = exercise.name ?? exercise.id
   const slug = slugify(formatLabel(label))
   return slug || exercise.id
 }
 
 /** The path of an exercise's page. */
-export function getExercisePath(exercise: {
-  id: string
-  name?: string | null
-}) {
+export function getExercisePath(exercise: ExerciseLink) {
   return `/exercise/${getExerciseSlug(exercise)}`
 }

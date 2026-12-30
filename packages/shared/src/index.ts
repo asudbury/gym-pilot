@@ -2,7 +2,8 @@ export * from "./appSettings";
 export * from "./appSettingsService";
 export * from "./adminAuth";
 export * from "./connectivity";
-export * from "./data";
+// "./exerciseData" is left out on purpose: it holds the 2 MB exercise list, so
+// only code that loads on demand should import it, by its own path.
 export * from "./dataServices/auditLogDataService";
 export * from "./dataServices/errorLogDataService";
 export * from "./dataServices/importedWorkoutsDataService";
@@ -12,7 +13,7 @@ export * from "./dataServices/userSessionDataService";
 export * from "./dataServices/userSessionWorkItemDataService";
 export * from "./dataServices/workoutAssignmentDataService";
 export * from "./dataServices/workoutHistoryDataService";
-export * from "./exerciseSchema";
+export type * from "./exerciseSchema";
 export {
   loadSupabaseJsonRecord,
   removeSupabaseJsonRecord,

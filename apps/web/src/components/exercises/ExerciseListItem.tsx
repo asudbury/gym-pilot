@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { appTokens } from '../../constants/tokens'
+import type { ExerciseLink } from '../../utils/exerciseRouteUtils'
 import { formatLabel } from '../../utils/formatUtils'
 import { Button } from '../ui/Button'
 import { ResponsiveVisibility } from '../visibility/ResponsiveVisibility'
@@ -7,16 +8,16 @@ import { ExerciseImage } from './ExerciseImage'
 import { ExerciseMetaBadges } from './ExerciseMetaBadges'
 
 type ExerciseActionButtonsProps = {
-  exerciseId: string
+  exercise: ExerciseLink
   isFavorite: boolean
   copiedId: string | null
-  onToggleFavoriteExercise?: (exerciseId: string) => void
-  onCopyUrl: (exerciseId: string) => Promise<void>
+  onToggleFavoriteExercise?: (exercise: ExerciseLink) => void
+  onCopyUrl: (exercise: ExerciseLink) => Promise<void>
 }
 
 /** Buttons for favouriting an exercise and copying its link. */
 function ExerciseActionButtons({
-  exerciseId,
+  exercise,
   isFavorite,
   copiedId,
   onToggleFavoriteExercise,
@@ -28,7 +29,7 @@ function ExerciseActionButtons({
         onClick={(event) => {
           event.preventDefault()
           event.stopPropagation()
-          onToggleFavoriteExercise?.(exerciseId)
+          onToggleFavoriteExercise?.(exercise)
         }}
         tone="chip"
         className={`${isFavorite ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : ''}`}
@@ -39,12 +40,12 @@ function ExerciseActionButtons({
         onClick={(event) => {
           event.preventDefault()
           event.stopPropagation()
-          void onCopyUrl(exerciseId)
+          void onCopyUrl(exercise)
         }}
         tone="chip"
-        className={`${copiedId === exerciseId ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : ''}`}
+        className={`${copiedId === exercise.id ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : ''}`}
       >
-        {copiedId === exerciseId ? 'Copied!' : 'Copy URL'}
+        {copiedId === exercise.id ? 'Copied!' : 'Copy URL'}
       </Button>
     </div>
   )
@@ -60,10 +61,10 @@ interface ExerciseListItemProps {
   }
   position: number
   showExerciseImages: boolean
-  isExerciseFavorite?: (exerciseId: string) => boolean | undefined
+  isExerciseFavorite?: (exercise: ExerciseLink) => boolean | undefined
   copiedId: string | null
-  onToggleFavoriteExercise?: (exerciseId: string) => void
-  onCopyUrl: (exerciseId: string) => Promise<void>
+  onToggleFavoriteExercise?: (exercise: ExerciseLink) => void
+  onCopyUrl: (exercise: ExerciseLink) => Promise<void>
   getExercisePath: (exercise: { id: string; name: string }) => string
 }
 
@@ -115,8 +116,8 @@ export function ExerciseListItem({
         </Link>
         <ResponsiveVisibility visibleOn="desktop">
           <ExerciseActionButtons
-            exerciseId={exercise.id}
-            isFavorite={Boolean(isExerciseFavorite?.(exercise.id))}
+            exercise={exercise}
+            isFavorite={Boolean(isExerciseFavorite?.(exercise))}
             copiedId={copiedId}
             onToggleFavoriteExercise={onToggleFavoriteExercise}
             onCopyUrl={onCopyUrl}
@@ -159,8 +160,8 @@ export function ExerciseListItem({
       </Link>
       <ResponsiveVisibility visibleOn="desktop">
         <ExerciseActionButtons
-          exerciseId={exercise.id}
-          isFavorite={Boolean(isExerciseFavorite?.(exercise.id))}
+          exercise={exercise}
+          isFavorite={Boolean(isExerciseFavorite?.(exercise))}
           copiedId={copiedId}
           onToggleFavoriteExercise={onToggleFavoriteExercise}
           onCopyUrl={onCopyUrl}

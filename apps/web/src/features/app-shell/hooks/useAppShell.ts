@@ -1,16 +1,14 @@
-import {
-  findExerciseById,
-  getSupabaseClient,
-  logger,
-  useUsers,
-} from '@gym-pilot/shared'
+import { getSupabaseClient, logger, useUsers } from '@gym-pilot/shared'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../auth/AuthContext'
 import { useDeviceType } from '../../visibility/hooks/useDeviceType'
 import { HOME_FILTER_KEY } from '../../../constants/storageKeys'
 import { isVisibleForTierAndDevice } from '../../../features/visibility/domain/tierDeviceVisibility'
-import { getExercisePath } from '../../../utils/exerciseRouteUtils'
+import {
+  getExercisePath,
+  type ExerciseLink,
+} from '../../../utils/exerciseRouteUtils'
 import { formatLabel } from '../../../utils/formatUtils'
 import { navigationMeta } from '../../../utils/navigationMeta'
 import {
@@ -154,18 +152,12 @@ export function useAppShell() {
     setMobileMenuOpen(false)
   }, [pathname, user?.id, user?.email])
 
-  const handleToggleFavoriteExercise = (exerciseId: string) => {
-    logger.debug(`Toggling favorite exercise: ${exerciseId}`)
-
-    const exercise = findExerciseById(exerciseId)
-
-    if (!exercise) {
-      return
-    }
+  const handleToggleFavoriteExercise = (exercise: ExerciseLink) => {
+    logger.debug(`Toggling favorite exercise: ${exercise.id}`)
 
     const favoriteLink: QuickLink = {
       id: `exercise-${exercise.id}`,
-      label: formatLabel(exercise.name),
+      label: formatLabel(exercise.name ?? exercise.id),
       path: getExercisePath(exercise),
     }
 
@@ -187,14 +179,8 @@ export function useAppShell() {
     )
   }
 
-  const isExerciseFavorite = (exerciseId: string) => {
-    const exercise = findExerciseById(exerciseId)
-
-    return Boolean(
-      exercise &&
-      favorites.some((item) => item.path === getExercisePath(exercise)),
-    )
-  }
+  const isExerciseFavorite = (exercise: ExerciseLink) =>
+    favorites.some((item) => item.path === getExercisePath(exercise))
 
   const isTrainer = Boolean(
     user && (user.role === 'trainer' || user.roles?.includes('trainer')),
